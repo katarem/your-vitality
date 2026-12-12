@@ -3,10 +3,20 @@
 Android app to plan and track workouts, get training reminders and log daily calories —
 including on-device food recognition from a photo. Everything runs offline; data stays on the phone.
 
+## Features
+
+- **Calorie target** (Profile tab): from date of birth, sex, weight, height, activity level and goal, the app
+  computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
+  + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
+  max(BMR, 1200 kcal for women / 1500 kcal for men); the screen says so when that floor applies.
+- **Offline and private**: no network permission or networking library; the profile is stored in a
+  Preferences DataStore in the app private storage, excluded from cloud backup (device-to-device transfer is allowed).
+
 ## Tech stack
 
 - Kotlin Multiplatform + Compose Multiplatform (Android target for now, see [ADR 0001](docs/adr/0001-android-only-target.md))
 - Material 3, Navigation Compose (type-safe routes), lifecycle `ViewModel`, Koin
+- DataStore Preferences, `kotlinx-datetime` with an injected `kotlin.time.Clock` and time zone
 - Tests: `kotlin-test`, `kotlinx-coroutines-test`, Turbine, Robolectric + Compose UI test
 - Quality: ktlint (via Spotless), detekt, Android Lint
 
@@ -14,7 +24,7 @@ including on-device food recognition from a photo. Everything runs offline; data
 
 | Module | Content |
 |--------|---------|
-| `shared/` | KMP library with all platform-independent code, UI included (`commonMain`) |
+| `shared/` | KMP library with all platform-independent code, UI included (`commonMain`: `domain/`, `data/`, `ui/`, `di/`), and Android implementations of platform dependencies (`androidMain`: `androidPlatformModule`) |
 | `androidApp/` | Android application entry point (`Application`, `MainActivity`) |
 
 ## Requirements
@@ -30,6 +40,10 @@ including on-device food recognition from a photo. Everything runs offline; data
 ./gradlew :androidApp:assembleDebug  # debug APK in androidApp/build/outputs/apk/debug/
 ./gradlew :androidApp:installDebug   # install on a connected device or emulator
 ```
+
+Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
+`robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
+`Europe/Madrid` time zone and a fresh DataStore file per test.
 
 ## CI/CD
 

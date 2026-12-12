@@ -97,4 +97,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Types used by TestYourVitalityApplication to override the platform module.
+    testImplementation(libs.kotlinx.datetime)
+    testImplementation(libs.androidx.datastore.preferences.core)
 }

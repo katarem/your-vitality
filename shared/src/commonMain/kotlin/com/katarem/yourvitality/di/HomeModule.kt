@@ -4,7 +4,7 @@ import com.katarem.yourvitality.ui.home.HomeViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val appModule =
+val homeModule =
     module {
         viewModelOf(::HomeViewModel)
     }

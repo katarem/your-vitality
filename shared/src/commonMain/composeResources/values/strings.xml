@@ -2,4 +2,42 @@
     <string name="home_title">Your Vitality</string>
     <string name="home_greeting">Ready to train today?</string>
     <string name="home_streak">Current streak: %1$d days</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="profile_title">Your profile</string>
+    <string name="profile_birth_date_label">Date of birth</string>
+    <string name="profile_birth_date_format">Format: YYYY-MM-DD</string>
+    <string name="profile_birth_date_pick">Pick date of birth</string>
+    <string name="profile_date_picker_confirm">OK</string>
+    <string name="profile_date_picker_cancel">Cancel</string>
+    <string name="profile_sex_label">Sex</string>
+    <string name="profile_sex_male">Male</string>
+    <string name="profile_sex_female">Female</string>
+    <string name="profile_weight_label">Weight (kg)</string>
+    <string name="profile_height_label">Height (cm)</string>
+    <string name="profile_activity_label">Activity level</string>
+    <string name="profile_activity_sedentary">Sedentary</string>
+    <string name="profile_activity_light">Light</string>
+    <string name="profile_activity_moderate">Moderate</string>
+    <string name="profile_activity_active">Active</string>
+    <string name="profile_activity_very_active">Very active</string>
+    <string name="profile_goal_label">Goal</string>
+    <string name="profile_goal_lose">Lose weight</string>
+    <string name="profile_goal_maintain">Maintain weight</string>
+    <string name="profile_goal_gain">Gain weight</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_target_label">Daily calorie target</string>
+    <string name="profile_target_value">%1$d kcal/day</string>
+    <string name="profile_floor_notice">Your target was raised to a safe minimum: it never goes below your basal metabolic rate or 1200 kcal (women) / 1500 kcal (men).</string>
+    <string name="profile_storage_error">Your profile could not be read or saved. Please try again.</string>
+
+    <string name="profile_error_required">This field is required</string>
+    <string name="profile_error_invalid_date">Enter a valid date as YYYY-MM-DD</string>
+    <string name="profile_error_future_date">The date cannot be in the future</string>
+    <string name="profile_error_age_out_of_range">Age must be between 14 and 100</string>
+    <string name="profile_error_invalid_number">Enter a valid number</string>
+    <string name="profile_error_weight_out_of_range">Weight must be between 30 and 300 kg</string>
+    <string name="profile_error_height_out_of_range">Height must be between 100 and 250 cm</string>
 </resources>
