@@ -20,6 +20,17 @@ data class ProfileUiState(
     val floorApplied: Boolean = false,
     val isSaving: Boolean = false,
     val storageError: Boolean = false,
+    val birthDatePicker: BirthDatePickerUiState? = null,
+)
+
+/**
+ * Birth date picker dialog while it is open. Dates are UTC midnight epoch milliseconds (Material 3 convention);
+ * the latest selectable day is "today" in the user's time zone, so future dates cannot be picked.
+ */
+data class BirthDatePickerUiState(
+    val initialSelectedDateMillis: Long?,
+    val maxSelectableDateMillis: Long,
+    val maxSelectableYear: Int,
 )
 
 /** Validation error per form field; `null` means the field is valid. */
@@ -50,7 +61,11 @@ sealed interface ProfileEvent {
         val text: String,
     ) : ProfileEvent
 
-    /** Date chosen in the date picker, as UTC midnight epoch milliseconds (Material 3 convention). */
+    data object BirthDatePickerOpened : ProfileEvent
+
+    data object BirthDatePickerDismissed : ProfileEvent
+
+    /** Date chosen in the date picker, as UTC midnight epoch milliseconds (Material 3 convention). Closes it. */
     data class BirthDatePicked(
         val utcEpochMillis: Long,
     ) : ProfileEvent

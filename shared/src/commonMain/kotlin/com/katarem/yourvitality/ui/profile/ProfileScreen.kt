@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -15,11 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -28,14 +26,9 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -48,13 +41,7 @@ import com.katarem.yourvitality.domain.profile.ActivityLevel
 import com.katarem.yourvitality.domain.profile.Sex
 import com.katarem.yourvitality.domain.profile.WeightGoal
 import com.katarem.yourvitality.resources.Res
-import com.katarem.yourvitality.resources.ic_calendar
 import com.katarem.yourvitality.resources.profile_activity_label
-import com.katarem.yourvitality.resources.profile_birth_date_format
-import com.katarem.yourvitality.resources.profile_birth_date_label
-import com.katarem.yourvitality.resources.profile_birth_date_pick
-import com.katarem.yourvitality.resources.profile_date_picker_cancel
-import com.katarem.yourvitality.resources.profile_date_picker_confirm
 import com.katarem.yourvitality.resources.profile_floor_notice
 import com.katarem.yourvitality.resources.profile_goal_label
 import com.katarem.yourvitality.resources.profile_height_label
@@ -66,7 +53,6 @@ import com.katarem.yourvitality.resources.profile_target_value
 import com.katarem.yourvitality.resources.profile_title
 import com.katarem.yourvitality.resources.profile_weight_label
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -95,7 +81,14 @@ fun ProfileContent(
         ProfileForm(
             state = state,
             onEvent = onEvent,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            // The keyboard covers the form under edge-to-edge, so the scroll viewport shrinks by the IME height
+            // not already taken by the bars around it (consumed as part of the scaffold padding).
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .imePadding(),
         )
     }
 }
@@ -116,8 +109,8 @@ private fun ProfileForm(
         BirthDateField(
             value = state.birthDate,
             error = state.errors.birthDate,
-            onValueChange = { onEvent(ProfileEvent.BirthDateChanged(it)) },
-            onDatePicked = { onEvent(ProfileEvent.BirthDatePicked(it)) },
+            picker = state.birthDatePicker,
+            onEvent = onEvent,
         )
         SexSelector(
             selected = state.sex,
@@ -192,62 +185,6 @@ private fun ActivityAndGoalSelectors(
         modifier = Modifier.testTag(ProfileTags.GOAL),
         onSelect = { onEvent(ProfileEvent.GoalSelected(it)) },
     )
-}
-
-/** ISO text field (robust to type and to test) plus a Material 3 date picker for comfortable selection. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BirthDateField(
-    value: String,
-    error: ProfileFieldError?,
-    onValueChange: (String) -> Unit,
-    onDatePicked: (Long) -> Unit,
-) {
-    var showPicker by rememberSaveable { mutableStateOf(false) }
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(stringResource(Res.string.profile_birth_date_label)) },
-        supportingText = { Text(stringResource(error?.let(::errorMessage) ?: Res.string.profile_birth_date_format)) },
-        isError = error != null,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
-        trailingIcon = {
-            IconButton(
-                onClick = { showPicker = true },
-                modifier = Modifier.testTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_calendar),
-                    contentDescription = stringResource(Res.string.profile_birth_date_pick),
-                )
-            }
-        },
-        modifier = Modifier.fillMaxWidth().testTag(ProfileTags.BIRTH_DATE),
-    )
-    if (showPicker) {
-        val pickerState = rememberDatePickerState()
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pickerState.selectedDateMillis?.let(onDatePicked)
-                        showPicker = false
-                    },
-                ) {
-                    Text(stringResource(Res.string.profile_date_picker_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) {
-                    Text(stringResource(Res.string.profile_date_picker_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = pickerState)
-        }
-    }
 }
 
 @Composable

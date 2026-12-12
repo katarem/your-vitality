@@ -6,10 +6,12 @@ import com.katarem.yourvitality.domain.profile.Sex
 import com.katarem.yourvitality.domain.profile.UserProfile
 import com.katarem.yourvitality.domain.profile.UserProfileRepository
 import com.katarem.yourvitality.domain.profile.WeightGoal
+import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -17,10 +19,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import okio.IOException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -266,6 +270,123 @@ class ProfileViewModelTest {
             assertEquals(2759, state.targetKcal)
         }
 
+    @Test
+    fun readFailureShowsStorageErrorAndKeepsTheFormUsable() =
+        runTest {
+            val viewModel = createViewModel(repository = FailingUserProfileRepository(failOnRead = true))
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertTrue(state.storageError)
+            assertEquals(ProfileUiState(storageError = true), state)
+        }
+
+    @Test
+    fun writeFailureShowsStorageErrorAndNoTarget() =
+        runTest {
+            val viewModel = createViewModel(repository = FailingUserProfileRepository(failOnSave = true))
+            viewModel.fillForm(validMaleForm)
+
+            viewModel.onEvent(ProfileEvent.Save)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertTrue(state.storageError)
+            assertFalse(state.isSaving)
+            assertNull(state.targetKcal)
+            assertEquals("1996-06-15", state.birthDate)
+        }
+
+    @Test
+    fun successfulSaveAfterWriteFailureClearsTheStorageError() =
+        runTest {
+            val failingRepository = FailingUserProfileRepository(failOnSave = true)
+            val viewModel = createViewModel(repository = failingRepository)
+            viewModel.fillForm(validMaleForm)
+            viewModel.onEvent(ProfileEvent.Save)
+            advanceUntilIdle()
+
+            failingRepository.failOnSave = false
+            viewModel.onEvent(ProfileEvent.Save)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.storageError)
+            assertEquals(2759, viewModel.state.value.targetKcal)
+        }
+
+    @Test
+    fun nonIoReadFailureIsNotTurnedIntoAStorageError() {
+        val failure = IllegalStateException("bug")
+        assertFailsWith<IllegalStateException> {
+            runTest {
+                createViewModel(repository = FailingUserProfileRepository(failOnRead = true, readFailure = failure))
+                advanceUntilIdle()
+            }
+        }
+    }
+
+    @Test
+    fun pickedDateIsStoredAsTheUtcCalendarDayWhateverTheUserTimeZone() =
+        runTest {
+            // Material 3 reports a picked day as UTC midnight; a negative-offset zone must not shift it to the 14th.
+            val viewModel = createViewModel(timeZone = TimeZone.of("America/Los_Angeles"))
+
+            viewModel.onEvent(ProfileEvent.BirthDatePicked(Instant.parse("1996-06-15T00:00:00Z").toEpochMilliseconds()))
+
+            assertEquals("1996-06-15", viewModel.state.value.birthDate)
+        }
+
+    @Test
+    fun pickingADateClearsTheBirthDateErrorAndClosesThePicker() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.onEvent(ProfileEvent.Save)
+            viewModel.onEvent(ProfileEvent.BirthDatePickerOpened)
+
+            viewModel.onEvent(ProfileEvent.BirthDatePicked(Instant.parse("1996-06-15T00:00:00Z").toEpochMilliseconds()))
+
+            assertNull(viewModel.state.value.errors.birthDate)
+            assertNull(viewModel.state.value.birthDatePicker)
+        }
+
+    @Test
+    fun pickerOpensOnTheTypedDateAndStopsAtTodayInTheUserTimeZone() =
+        runTest {
+            // 23:30 UTC on 4 January is already 5 January in Madrid.
+            val viewModel = createViewModel(now = Instant.parse("2027-01-04T23:30:00Z"))
+            viewModel.onEvent(ProfileEvent.BirthDateChanged("1996-06-15"))
+
+            viewModel.onEvent(ProfileEvent.BirthDatePickerOpened)
+
+            assertEquals(
+                BirthDatePickerUiState(
+                    initialSelectedDateMillis = Instant.parse("1996-06-15T00:00:00Z").toEpochMilliseconds(),
+                    maxSelectableDateMillis = Instant.parse("2027-01-05T00:00:00Z").toEpochMilliseconds(),
+                    maxSelectableYear = 2027,
+                ),
+                viewModel.state.value.birthDatePicker,
+            )
+        }
+
+    @Test
+    fun pickerOpensWithoutSelectionWhenTheTypedDateIsInvalidOrInTheFuture() =
+        runTest {
+            val viewModel = createViewModel()
+            listOf("", "15/06/1996", "2027-01-05").forEach { typed ->
+                viewModel.onEvent(ProfileEvent.BirthDateChanged(typed))
+
+                viewModel.onEvent(ProfileEvent.BirthDatePickerOpened)
+
+                assertNull(
+                    viewModel.state.value.birthDatePicker
+                        ?.initialSelectedDateMillis,
+                    "typed '$typed'",
+                )
+                viewModel.onEvent(ProfileEvent.BirthDatePickerDismissed)
+                assertNull(viewModel.state.value.birthDatePicker)
+            }
+        }
+
     private fun assertOnlyFieldRejected(
         form: ProfileForm,
         expected: ProfileFormErrors,
@@ -284,7 +405,12 @@ class ProfileViewModelTest {
     private fun createViewModel(
         now: Instant = Instant.parse("2027-01-04T09:00:00Z"),
         timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
-    ) = ProfileViewModel(repository = repository, clock = FixedClock(now), timeZone = { timeZone })
+        repository: UserProfileRepository = this.repository,
+    ) = ProfileViewModel(
+        repository = repository,
+        clock = FixedClock(now),
+        timeZoneProvider = TimeZoneProvider { timeZone },
+    )
 
     private fun ProfileViewModel.fillForm(form: ProfileForm) {
         onEvent(ProfileEvent.BirthDateChanged(form.birthDate))
@@ -313,6 +439,22 @@ class ProfileViewModelTest {
         override suspend fun save(profile: UserProfile) {
             savedProfiles += profile
             stored.value = profile
+        }
+    }
+
+    private class FailingUserProfileRepository(
+        private val failOnRead: Boolean = false,
+        var failOnSave: Boolean = false,
+        private val readFailure: Throwable = IOException("read failed"),
+    ) : UserProfileRepository {
+        override val profile: Flow<UserProfile?> =
+            flow {
+                if (failOnRead) throw readFailure
+                emit(null)
+            }
+
+        override suspend fun save(profile: UserProfile) {
+            if (failOnSave) throw IOException("write failed")
         }
     }
 

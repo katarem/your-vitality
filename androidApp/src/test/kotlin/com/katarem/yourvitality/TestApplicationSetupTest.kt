@@ -1,6 +1,6 @@
 package com.katarem.yourvitality
 
-import kotlinx.datetime.TimeZone
+import com.katarem.yourvitality.platform.TimeZoneProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,6 +27,6 @@ class TestApplicationSetupTest {
 
         val koin = GlobalContext.get()
         assertEquals(TestYourVitalityApplication.FIXED_NOW, koin.get<Clock>().now())
-        assertEquals(TestYourVitalityApplication.FIXED_TIME_ZONE, koin.get<() -> TimeZone>().invoke())
+        assertEquals(TestYourVitalityApplication.FIXED_TIME_ZONE, koin.get<TimeZoneProvider>().current())
     }
 }

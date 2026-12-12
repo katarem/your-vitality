@@ -80,3 +80,23 @@ private fun ProfileContentErrorsPreview() {
         )
     }
 }
+
+@Preview
+@Composable
+private fun ProfileContentBirthDatePickerPreview() {
+    YourVitalityTheme(darkTheme = false) {
+        ProfileContent(
+            state =
+                previewFilledState.copy(
+                    birthDatePicker =
+                        BirthDatePickerUiState(
+                            // 1996-06-15 and 2027-01-04 as UTC midnight epoch milliseconds.
+                            initialSelectedDateMillis = 834_796_800_000L,
+                            maxSelectableDateMillis = 1_799_020_800_000L,
+                            maxSelectableYear = 2027,
+                        ),
+                ),
+            onEvent = {},
+        )
+    }
+}

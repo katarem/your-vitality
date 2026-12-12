@@ -6,6 +6,7 @@ import com.katarem.yourvitality.domain.profile.AgeCalculator
 import com.katarem.yourvitality.domain.profile.CalorieTargetCalculator
 import com.katarem.yourvitality.domain.profile.UserProfile
 import com.katarem.yourvitality.domain.profile.UserProfileRepository
+import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,16 +15,14 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import okio.IOException
 import kotlin.time.Clock
-import kotlin.time.Instant
 
 class ProfileViewModel(
     private val repository: UserProfileRepository,
     private val clock: Clock,
-    private val timeZone: () -> TimeZone,
+    private val timeZoneProvider: TimeZoneProvider,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = mutableState.asStateFlow()
@@ -38,8 +37,17 @@ class ProfileViewModel(
                 updateBirthDate(event.text)
             }
 
+            ProfileEvent.BirthDatePickerOpened -> {
+                openBirthDatePicker()
+            }
+
+            ProfileEvent.BirthDatePickerDismissed -> {
+                mutableState.update { it.copy(birthDatePicker = null) }
+            }
+
             is ProfileEvent.BirthDatePicked -> {
-                updateBirthDate(utcMillisToIsoDate(event.utcEpochMillis))
+                updateBirthDate(DatePickerDates.toLocalDate(event.utcEpochMillis).toString())
+                mutableState.update { it.copy(birthDatePicker = null) }
             }
 
             is ProfileEvent.SexSelected -> {
@@ -106,6 +114,25 @@ class ProfileViewModel(
         }
     }
 
+    /** Opens the picker on the typed date when it is a valid past date, and limits it to today. */
+    private fun openBirthDatePicker() {
+        val today = today()
+        mutableState.update { current ->
+            val typedDate =
+                LocalDate.Formats.ISO
+                    .parseOrNull(current.birthDate.trim())
+                    ?.takeIf { it <= today }
+            current.copy(
+                birthDatePicker =
+                    BirthDatePickerUiState(
+                        initialSelectedDateMillis = typedDate?.let(DatePickerDates::toUtcEpochMillis),
+                        maxSelectableDateMillis = DatePickerDates.toUtcEpochMillis(today),
+                        maxSelectableYear = today.year,
+                    ),
+            )
+        }
+    }
+
     private fun updateBirthDate(text: String) {
         mutableState.update { it.copy(birthDate = text, errors = it.errors.copy(birthDate = null)) }
     }
@@ -129,14 +156,7 @@ class ProfileViewModel(
         return copy(targetKcal = target.kcal, floorApplied = target.floorApplied)
     }
 
-    private fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
-
-    private fun utcMillisToIsoDate(utcEpochMillis: Long): String =
-        Instant
-            .fromEpochMilliseconds(utcEpochMillis)
-            .toLocalDateTime(TimeZone.UTC)
-            .date
-            .toString()
+    private fun today(): LocalDate = clock.now().toLocalDateTime(timeZoneProvider.current()).date
 
     /** Shows whole numbers without a trailing `.0`, as the user typed them. */
     private fun Double.toInputText(): String = if (this % 1.0 == 0.0) toLong().toString() else toString()

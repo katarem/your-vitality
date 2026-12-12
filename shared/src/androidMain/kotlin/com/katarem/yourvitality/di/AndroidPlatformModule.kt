@@ -3,6 +3,7 @@ package com.katarem.yourvitality.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,7 @@ val androidPlatformModule =
     module {
         single<Clock> { Clock.System }
         // Read on every call so a time zone change is picked up without restarting the app.
-        single<() -> TimeZone> { { TimeZone.currentSystemDefault() } }
+        single<TimeZoneProvider> { TimeZoneProvider { TimeZone.currentSystemDefault() } }
         single<CoroutineDispatcher>(IoDispatcher) { Dispatchers.IO }
         single<DataStore<Preferences>>(UserProfileDataStore) {
             val ioDispatcher = get<CoroutineDispatcher>(IoDispatcher)

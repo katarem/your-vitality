@@ -9,5 +9,5 @@ import org.koin.dsl.module
 val profileModule =
     module {
         single<UserProfileRepository> { DataStoreUserProfileRepository(dataStore = get(UserProfileDataStore)) }
-        viewModel { ProfileViewModel(repository = get(), clock = get(), timeZone = get()) }
+        viewModel { ProfileViewModel(repository = get(), clock = get(), timeZoneProvider = get()) }
     }

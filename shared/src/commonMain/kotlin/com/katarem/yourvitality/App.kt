@@ -1,7 +1,11 @@
 package com.katarem.yourvitality
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -41,13 +45,14 @@ fun App() {
                     onNavigate = { destination -> navController.navigateToTopLevel(destination) },
                 )
             },
-            // Each screen draws its own top bar and status bar insets; only the bottom bar is reserved here.
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            // Each screen draws its own top bar and status bar insets; here only the bottom bar and the side
+            // insets (landscape navigation bar, display cutout) are reserved, then consumed for the screens.
+            contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         ) { padding ->
             NavHost(
                 navController = navController,
                 startDestination = HomeRoute,
-                modifier = Modifier.padding(padding),
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             ) {
                 composable<HomeRoute> { HomeScreen() }
                 composable<ProfileRoute> { ProfileScreen() }
