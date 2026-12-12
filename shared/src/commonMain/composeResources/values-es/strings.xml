@@ -2,4 +2,42 @@
     <string name="home_title">Your Vitality</string>
     <string name="home_greeting">¿Listo para entrenar hoy?</string>
     <string name="home_streak">Racha actual: %1$d días</string>
+
+    <string name="nav_home">Inicio</string>
+    <string name="nav_profile">Perfil</string>
+
+    <string name="profile_title">Tu perfil</string>
+    <string name="profile_birth_date_label">Fecha de nacimiento</string>
+    <string name="profile_birth_date_format">Formato: AAAA-MM-DD</string>
+    <string name="profile_birth_date_pick">Elegir fecha de nacimiento</string>
+    <string name="profile_date_picker_confirm">Aceptar</string>
+    <string name="profile_date_picker_cancel">Cancelar</string>
+    <string name="profile_sex_label">Sexo</string>
+    <string name="profile_sex_male">Hombre</string>
+    <string name="profile_sex_female">Mujer</string>
+    <string name="profile_weight_label">Peso (kg)</string>
+    <string name="profile_height_label">Altura (cm)</string>
+    <string name="profile_activity_label">Nivel de actividad</string>
+    <string name="profile_activity_sedentary">Sedentaria</string>
+    <string name="profile_activity_light">Ligera</string>
+    <string name="profile_activity_moderate">Moderada</string>
+    <string name="profile_activity_active">Alta</string>
+    <string name="profile_activity_very_active">Muy alta</string>
+    <string name="profile_goal_label">Objetivo</string>
+    <string name="profile_goal_lose">Perder peso</string>
+    <string name="profile_goal_maintain">Mantener peso</string>
+    <string name="profile_goal_gain">Ganar peso</string>
+    <string name="profile_save">Guardar</string>
+    <string name="profile_target_label">Objetivo calórico diario</string>
+    <string name="profile_target_value">%1$d kcal/día</string>
+    <string name="profile_floor_notice">Tu objetivo se ha elevado a un mínimo seguro: nunca baja de tu metabolismo basal ni de 1200 kcal (mujeres) / 1500 kcal (hombres).</string>
+    <string name="profile_storage_error">No se ha podido leer o guardar tu perfil. Inténtalo de nuevo.</string>
+
+    <string name="profile_error_required">Este campo es obligatorio</string>
+    <string name="profile_error_invalid_date">Introduce una fecha válida con formato AAAA-MM-DD</string>
+    <string name="profile_error_future_date">La fecha no puede ser futura</string>
+    <string name="profile_error_age_out_of_range">La edad debe estar entre 14 y 100 años</string>
+    <string name="profile_error_invalid_number">Introduce un número válido</string>
+    <string name="profile_error_weight_out_of_range">El peso debe estar entre 30 y 300 kg</string>
+    <string name="profile_error_height_out_of_range">La altura debe estar entre 100 y 250 cm</string>
 </resources>

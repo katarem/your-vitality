@@ -2,6 +2,7 @@ package com.katarem.yourvitality.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +42,8 @@ fun HomeContent(
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(Res.string.home_title)) }) },
+        // The app scaffold around this screen already consumes the navigation bar insets.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
