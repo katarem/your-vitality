@@ -100,4 +100,5 @@ dependencies {
     // Types used by TestYourVitalityApplication to override the platform module.
     testImplementation(libs.kotlinx.datetime)
     testImplementation(libs.androidx.datastore.preferences.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
