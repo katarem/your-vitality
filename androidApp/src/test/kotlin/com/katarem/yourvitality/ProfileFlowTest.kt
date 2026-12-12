@@ -1,7 +1,14 @@
 package com.katarem.yourvitality
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -106,13 +113,41 @@ class ProfileFlowTest {
         composeRule.onNodeWithTag(ProfileTags.TARGET).assertDoesNotExist()
     }
 
+    /** A text field inside the dialog brings up a keyboard, and every keyboard change makes the dialog jump. */
     @Test
-    fun calendarButtonNextToBirthDateOpensDatePicker() {
+    fun datePickerDialogHasNoTextInput() {
         openProfileTab()
 
-        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON).performScrollTo().performClick()
+        openDatePicker()
+
+        val insidePicker = hasAnyAncestor(hasTestTag(ProfileTags.BIRTH_DATE_PICKER))
+        composeRule.onAllNodes(hasSetTextAction() and insidePicker).assertCountEquals(0)
+        composeRule
+            .onAllNodes(hasContentDescription("input mode", substring = true, ignoreCase = true) and insidePicker)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun pickingDayInCalendarFillsBirthDateField() {
+        openProfileTab()
+        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE).performScrollTo().performTextReplacement("1996-06-15")
+
+        openDatePicker()
+        composeRule
+            .onNode(
+                hasText("June 20, 1996", substring = true) and hasClickAction() and
+                    hasAnyAncestor(hasTestTag(ProfileTags.BIRTH_DATE_PICKER)),
+            ).performClick()
+        composeRule.onNodeWithText("OK").performClick()
         composeRule.waitForIdle()
 
+        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE_PICKER).assertDoesNotExist()
+        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE).assert(hasText("1996-06-20"))
+    }
+
+    private fun openDatePicker() {
+        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON).performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE_PICKER).assertExists()
     }
 

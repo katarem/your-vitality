@@ -1,7 +1,9 @@
 package com.katarem.yourvitality.ui.profile
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
@@ -16,9 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -32,6 +40,8 @@ import com.katarem.yourvitality.resources.profile_birth_date_label
 import com.katarem.yourvitality.resources.profile_birth_date_pick
 import com.katarem.yourvitality.resources.profile_date_picker_cancel
 import com.katarem.yourvitality.resources.profile_date_picker_confirm
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,6 +55,20 @@ internal fun BirthDateField(
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val imeInsets = WindowInsets.ime
+    val density = LocalDensity.current
+    var openRequested by remember { mutableStateOf(false) }
+    if (openRequested) {
+        // Show the dialog only once the field's keyboard has finished closing: a dialog laid out while the keyboard
+        // is still animating away gets re-positioned and visibly jumps.
+        LaunchedEffect(Unit) {
+            withTimeoutOrNull(KEYBOARD_HIDE_TIMEOUT) {
+                snapshotFlow { imeInsets.getBottom(density) }.first { it == 0 }
+            }
+            onEvent(ProfileEvent.BirthDatePickerOpened)
+            openRequested = false
+        }
+    }
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = value,
@@ -60,12 +84,12 @@ internal fun BirthDateField(
             modifier = Modifier.weight(1f).testTag(ProfileTags.BIRTH_DATE),
         )
         // Outside the text field on purpose: as a trailing icon, the tap also focused the field and opened its
-        // keyboard, which then fought with the dialog's own input keyboard and made the dialog jump up and down.
+        // keyboard.
         IconButton(
             onClick = {
                 focusManager.clearFocus()
                 keyboardController?.hide()
-                onEvent(ProfileEvent.BirthDatePickerOpened)
+                openRequested = true
             },
             modifier = Modifier.padding(top = PickerButtonTopPadding).testTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON),
         ) {
@@ -87,7 +111,14 @@ internal fun BirthDateField(
 /** Centres the 48 dp button on the 56 dp field, which sits 8 dp below the top to leave room for its label. */
 private val PickerButtonTopPadding = 12.dp
 
-/** Opens in text input mode (typing a birth date is faster than scrolling decades) and never allows future dates. */
+/** Upper bound to wait for the keyboard to close, so the dialog still opens if the insets never report it gone. */
+private const val KEYBOARD_HIDE_TIMEOUT = 600L
+
+/**
+ * Calendar only, never allows future dates. There is no text input mode on purpose: a text field inside the dialog
+ * brings up its own keyboard, and the dialog jumps every time that keyboard shows or hides. Typing stays available
+ * in the ISO field; the year can be picked quickly from the month/year header.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthDatePickerDialog(
@@ -102,7 +133,7 @@ private fun BirthDatePickerDialog(
     val pickerState =
         rememberDatePickerState(
             initialSelectedDateMillis = picker.initialSelectedDateMillis,
-            initialDisplayMode = DisplayMode.Input,
+            initialDisplayMode = DisplayMode.Picker,
             selectableDates = selectableDates,
         )
     DatePickerDialog(
@@ -121,7 +152,11 @@ private fun BirthDatePickerDialog(
             }
         },
     ) {
-        DatePicker(state = pickerState, modifier = Modifier.testTag(ProfileTags.BIRTH_DATE_PICKER))
+        DatePicker(
+            state = pickerState,
+            showModeToggle = false,
+            modifier = Modifier.testTag(ProfileTags.BIRTH_DATE_PICKER),
+        )
     }
 }
 
