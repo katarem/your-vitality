@@ -24,9 +24,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state = state)
+    HomeContent(state = state, modifier = modifier)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +61,15 @@ fun HomeContent(
 @Preview
 @Composable
 private fun HomeContentPreview() {
-    YourVitalityTheme {
+    YourVitalityTheme(darkTheme = false) {
+        HomeContent(state = HomeUiState(streakDays = 3))
+    }
+}
+
+@Preview
+@Composable
+private fun HomeContentDarkPreview() {
+    YourVitalityTheme(darkTheme = true) {
         HomeContent(state = HomeUiState(streakDays = 3))
     }
 }

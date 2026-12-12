@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Your Vitality</string>
     <string name="home_title">Your Vitality</string>
     <string name="home_greeting">¿Listo para entrenar hoy?</string>
     <string name="home_streak">Racha actual: %1$d días</string>

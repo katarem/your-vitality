@@ -7,7 +7,7 @@
       "groupName": "minor and patch dependencies"
     },
     {
-      "matchPackagePrefixes": ["org.jetbrains.kotlin", "com.google.devtools.ksp", "org.jetbrains.compose"],
+      "matchPackageNames": ["/^org\\.jetbrains\\.kotlin/", "/^org\\.jetbrains\\.compose/"],
       "groupName": "kotlin and compose"
     }
   ]

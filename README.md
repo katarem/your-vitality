@@ -36,9 +36,11 @@ including on-device food recognition from a photo. Everything runs offline; data
 - **CI** (`.github/workflows/ci.yml`, every PR to `master`): validates the PR title (Conventional Commits),
   runs `./gradlew check` and uploads the debug APK as a workflow artifact.
 - **Release** (`.github/workflows/release.yml`, every merge to `master`): semantic-release computes the
-  next SemVer version from Conventional Commits, builds a signed release APK with it
-  (`-PreleaseVersion=X.Y.Z` → `versionName`, `versionCode = major*10000 + minor*100 + patch`), updates
-  `CHANGELOG.md`, tags `vX.Y.Z` and attaches `your-vitality-X.Y.Z.apk` to the GitHub Release.
+  next SemVer version from Conventional Commits, updates `CHANGELOG.md`, tags `vX.Y.Z` and creates the
+  GitHub Release. A separate Gradle step (the only one that sees the signing secrets) then builds the
+  signed APK (`-PreleaseVersion=X.Y.Z` → `versionName`, `versionCode = major*1000000 + minor*1000 + patch`)
+  and attaches `your-vitality-X.Y.Z.apk` to the release. Merges with only non-releasable commits
+  (`chore`, `docs`, `ci`…) build but publish nothing.
 
 ### Required repository secrets
 

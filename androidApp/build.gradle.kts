@@ -6,14 +6,18 @@ plugins {
 val releaseVersion: String? = providers.gradleProperty("releaseVersion").orNull
 val releaseKeystorePath: String? = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
-/** Maps a SemVer `major.minor.patch` to a monotonically increasing Android versionCode. */
+/**
+ * Maps a SemVer `major.minor.patch` to a monotonically increasing Android versionCode.
+ * Minor and patch get three digits each; fail fast instead of silently colliding.
+ */
 fun versionCodeOf(version: String): Int {
     val (major, minor, patch) =
         version
             .substringBefore('-')
             .split('.')
             .map(String::toInt)
-    return major * 10_000 + minor * 100 + patch
+    require(minor < 1_000 && patch < 1_000) { "Cannot derive a versionCode from $version" }
+    return major * 1_000_000 + minor * 1_000 + patch
 }
 
 android {
@@ -49,6 +53,12 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    lint {
+        // All UI lives in :shared, so lint it through the app.
+        checkDependencies = true
+        warningsAsErrors = false
     }
 
     testOptions {

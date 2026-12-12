@@ -16,9 +16,7 @@ jobs:
     name: Build and release
     runs-on: ubuntu-latest
     permissions:
-      contents: write       # tags, GitHub Release and CHANGELOG.md commit
-      issues: write         # comments on issues fixed by the release
-      pull-requests: write  # comments on PRs included in the release
+      contents: write  # gh release upload with GITHUB_TOKEN; semantic-release itself uses RELEASE_TOKEN
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,14 +26,35 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version-file: .java-version
       - uses: gradle/actions/setup-gradle@v6
 
       # Build on every merge, even when no new version is released.
       - name: Build
         run: ./gradlew check
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      # Computes the version from Conventional Commits, updates CHANGELOG.md, tags and creates the
+      # GitHub Release. Signing secrets are deliberately NOT exposed to this npm-based step.
+      - name: Release
+        id: semantic-release
+        env:
+          # Token allowed to push CHANGELOG.md to the protected branch (see README).
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: >
+          npx --yes
+          -p semantic-release@26.0.2
+          -p @semantic-release/changelog@7.0.0
+          -p @semantic-release/git@11.0.1
+          -p @semantic-release/exec@7.1.0
+          -p conventional-changelog-conventionalcommits@10.4.1
+          semantic-release
+
       - name: Prepare signing keystore
+        if: steps.semantic-release.outputs.version != ''
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -44,26 +63,22 @@ jobs:
             exit 1
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-
-      # Computes the version from Conventional Commits, builds the signed APK with it
-      # (prepareCmd in .releaserc.json), updates CHANGELOG.md, tags and publishes the release.
-      - name: Release
+      - name: Build signed APK
+        if: steps.semantic-release.outputs.version != ''
         env:
-          # Token allowed to push CHANGELOG.md to the protected branch (see README).
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.semantic-release.outputs.version }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: >
-          npx --yes
-          -p semantic-release@26
-          -p @semantic-release/changelog@7
-          -p @semantic-release/git@11
-          -p @semantic-release/exec@7
-          -p conventional-changelog-conventionalcommits@10
-          semantic-release
+        run: |
+          ./gradlew :androidApp:assembleRelease -PreleaseVersion="$VERSION"
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "$RUNNER_TEMP/your-vitality-$VERSION.apk"
+
+      - name: Attach APK to the GitHub Release
+        if: steps.semantic-release.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.semantic-release.outputs.version }}
+        run: gh release upload "v$VERSION" "$RUNNER_TEMP/your-vitality-$VERSION.apk" --repo "$GITHUB_REPOSITORY"
