@@ -8,6 +8,7 @@ import com.katarem.yourvitality.domain.profile.WeightGoal
 object ProfileTags {
     const val BIRTH_DATE = "profile_birth_date"
     const val BIRTH_DATE_PICKER_BUTTON = "profile_birth_date_picker_button"
+    const val BIRTH_DATE_PICKER = "profile_birth_date_picker"
     const val SEX = "profile_sex"
     const val WEIGHT = "profile_weight"
     const val HEIGHT = "profile_height"

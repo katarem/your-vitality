@@ -106,6 +106,16 @@ class ProfileFlowTest {
         composeRule.onNodeWithTag(ProfileTags.TARGET).assertDoesNotExist()
     }
 
+    @Test
+    fun calendarButtonNextToBirthDateOpensDatePicker() {
+        openProfileTab()
+
+        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON).performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(ProfileTags.BIRTH_DATE_PICKER).assertExists()
+    }
+
     private fun openProfileTab() {
         composeRule.onNodeWithTag(TopLevelDestination.PROFILE.testTag).performClick()
         composeRule.waitForIdle()

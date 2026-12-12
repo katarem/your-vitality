@@ -1,6 +1,8 @@
 package com.katarem.yourvitality.ui.profile
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -15,10 +17,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.ic_calendar
 import com.katarem.yourvitality.resources.profile_birth_date_format
@@ -37,28 +43,38 @@ internal fun BirthDateField(
     picker: BirthDatePickerUiState?,
     onEvent: (ProfileEvent) -> Unit,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onEvent(ProfileEvent.BirthDateChanged(it)) },
-        label = { Text(stringResource(Res.string.profile_birth_date_label)) },
-        supportingText = { Text(stringResource(error?.let(::errorMessage) ?: Res.string.profile_birth_date_format)) },
-        isError = error != null,
-        singleLine = true,
-        // Ascii instead of Number: some numeric keyboards have no '-' key, needed for the ISO format.
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
-        trailingIcon = {
-            IconButton(
-                onClick = { onEvent(ProfileEvent.BirthDatePickerOpened) },
-                modifier = Modifier.testTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_calendar),
-                    contentDescription = stringResource(Res.string.profile_birth_date_pick),
-                )
-            }
-        },
-        modifier = Modifier.fillMaxWidth().testTag(ProfileTags.BIRTH_DATE),
-    )
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { onEvent(ProfileEvent.BirthDateChanged(it)) },
+            label = { Text(stringResource(Res.string.profile_birth_date_label)) },
+            supportingText = {
+                Text(stringResource(error?.let(::errorMessage) ?: Res.string.profile_birth_date_format))
+            },
+            isError = error != null,
+            singleLine = true,
+            // Ascii instead of Number: some numeric keyboards have no '-' key, needed for the ISO format.
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
+            modifier = Modifier.weight(1f).testTag(ProfileTags.BIRTH_DATE),
+        )
+        // Outside the text field on purpose: as a trailing icon, the tap also focused the field and opened its
+        // keyboard, which then fought with the dialog's own input keyboard and made the dialog jump up and down.
+        IconButton(
+            onClick = {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+                onEvent(ProfileEvent.BirthDatePickerOpened)
+            },
+            modifier = Modifier.padding(top = PickerButtonTopPadding).testTag(ProfileTags.BIRTH_DATE_PICKER_BUTTON),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_calendar),
+                contentDescription = stringResource(Res.string.profile_birth_date_pick),
+            )
+        }
+    }
     if (picker != null) {
         BirthDatePickerDialog(
             picker = picker,
@@ -67,6 +83,9 @@ internal fun BirthDateField(
         )
     }
 }
+
+/** Centres the 48 dp button on the 56 dp field, which sits 8 dp below the top to leave room for its label. */
+private val PickerButtonTopPadding = 12.dp
 
 /** Opens in text input mode (typing a birth date is faster than scrolling decades) and never allows future dates. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +121,7 @@ private fun BirthDatePickerDialog(
             }
         },
     ) {
-        DatePicker(state = pickerState)
+        DatePicker(state = pickerState, modifier = Modifier.testTag(ProfileTags.BIRTH_DATE_PICKER))
     }
 }
 
