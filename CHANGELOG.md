@@ -1,3 +1,19 @@
+## [1.3.0](https://github.com/katarem/your-vitality/compare/v1.2.0...v1.3.0) (2026-12-13)
+
+### Features
+
+* **home:** show today's calories ([428aad7](https://github.com/katarem/your-vitality/commit/428aad7db446bd10ce62ed5977db3883e152ddcc))
+* **meal:** add daily meal log with calorie balance ([a3a429c](https://github.com/katarem/your-vitality/commit/a3a429c74b5a9518252f5bd10f7d2627c49e07bc))
+* **meal:** add meal entry form ([8441a86](https://github.com/katarem/your-vitality/commit/8441a86e5e8fe6a513b8344ac0eeae13a3e0d8f0))
+* **meal:** add meal log domain ([155a8bf](https://github.com/katarem/your-vitality/commit/155a8bf30769edc0e40ce8e340cd4ebdd649452d))
+* **meal:** store meal entries in Room schema v2 ([aa00f78](https://github.com/katarem/your-vitality/commit/aa00f783c6429a1300fba63067d43d0c4f1c4144))
+
+### Bug Fixes
+
+* **home:** retry today's calories on resume after a read failure ([6db5f94](https://github.com/katarem/your-vitality/commit/6db5f94b1095070d91fb20e01499b493050bad85))
+* **meal:** open today's day view after logging a meal from Home ([9f53cc3](https://github.com/katarem/your-vitality/commit/9f53cc37dd45ab39d5a8e4d20fcece19026e313b))
+* **meal:** treat saving an entry deleted meanwhile as not found ([1214788](https://github.com/katarem/your-vitality/commit/1214788e9d596340ebe9fe5858ceea640c71ef55))
+
 ## [1.2.0](https://github.com/katarem/your-vitality/compare/v1.1.0...v1.2.0) (2026-12-13)
 
 ### Features
