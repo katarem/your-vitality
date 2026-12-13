@@ -15,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -71,16 +73,20 @@ private fun AppNavHost(
     modifier: Modifier = Modifier,
 ) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
+        // Navigation callbacks of a screen run only while its entry is resumed, so a double tap navigates once.
         composable<HomeRoute> {
             HomeScreen(
-                onOpenPlans = { navController.navigateToTopLevel(TopLevelDestination.PLANS) },
+                onOpenPlans = dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PLANS) },
             )
         }
         navigation<PlansGraph>(startDestination = WorkoutPlansRoute) {
-            composable<WorkoutPlansRoute> {
+            composable<WorkoutPlansRoute> { backStackEntry ->
                 WorkoutPlansScreen(
-                    onOpenPlan = { planId -> navController.navigate(WorkoutPlanEditorRoute(planId)) },
-                    onCreatePlan = { navController.navigate(WorkoutPlanEditorRoute()) },
+                    onOpenPlan =
+                        backStackEntry.dropUnlessResumed { planId ->
+                            navController.navigate(WorkoutPlanEditorRoute(planId))
+                        },
+                    onCreatePlan = dropUnlessResumed { navController.navigate(WorkoutPlanEditorRoute()) },
                 )
             }
             composable<WorkoutPlanEditorRoute> { backStackEntry ->
@@ -116,6 +122,10 @@ private fun AppNavigationBar(
         }
     }
 }
+
+/** [dropUnlessResumed] for callbacks with an argument, which the lifecycle library only offers without one. */
+private fun <T> NavBackStackEntry.dropUnlessResumed(block: (T) -> Unit): (T) -> Unit =
+    { value -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block(value) }
 
 /** Switches tab keeping a single copy of each tab on the back stack and restoring its state. */
 private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
