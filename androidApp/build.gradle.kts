@@ -63,9 +63,14 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        // The migration test builds a v1 database from the committed schema JSON.
         unitTests.all { test ->
+            // The migration test builds a v1 database from the committed schema JSON.
             test.systemProperty("room.schemaDirectory", rootProject.file("shared/schemas").absolutePath)
+            // The string parity test compares the English and Spanish resource files.
+            test.systemProperty(
+                "composeResources.directory",
+                rootProject.file("shared/src/commonMain/composeResources").absolutePath,
+            )
         }
     }
 
