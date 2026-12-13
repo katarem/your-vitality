@@ -4,6 +4,7 @@
     <string name="home_streak">Current streak: %1$d days</string>
 
     <string name="nav_home">Home</string>
+    <string name="nav_plans">Plans</string>
     <string name="nav_profile">Profile</string>
 
     <string name="profile_title">Your profile</string>
@@ -86,4 +87,15 @@
     <string name="workout_error_weight_out_of_range">Weight must be between 0.5 and 500 kg</string>
     <string name="workout_error_no_training_days">Select at least one training day</string>
     <string name="workout_error_day_without_exercises">Add at least one exercise to this day</string>
+
+    <string name="workout_plans_title">Workout plans</string>
+    <string name="workout_plans_new">New plan</string>
+    <string name="workout_plans_empty">You have no workout plans yet. Create one to see today's workout on Home.</string>
+    <string name="workout_plans_active">Active</string>
+    <string name="workout_plans_set_active">Set as active</string>
+    <plurals name="workout_plans_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="workout_plans_storage_error">Your plans could not be read or updated. Please try again.</string>
 </resources>

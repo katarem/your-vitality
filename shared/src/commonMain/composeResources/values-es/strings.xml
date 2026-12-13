@@ -4,6 +4,7 @@
     <string name="home_streak">Racha actual: %1$d días</string>
 
     <string name="nav_home">Inicio</string>
+    <string name="nav_plans">Planes</string>
     <string name="nav_profile">Perfil</string>
 
     <string name="profile_title">Tu perfil</string>
@@ -86,4 +87,15 @@
     <string name="workout_error_weight_out_of_range">El peso debe estar entre 0,5 y 500 kg</string>
     <string name="workout_error_no_training_days">Selecciona al menos un día de entrenamiento</string>
     <string name="workout_error_day_without_exercises">Añade al menos un ejercicio a este día</string>
+
+    <string name="workout_plans_title">Planes de entrenamiento</string>
+    <string name="workout_plans_new">Nuevo plan</string>
+    <string name="workout_plans_empty">Aún no tienes planes de entrenamiento. Crea uno para ver el entrenamiento de hoy en Inicio.</string>
+    <string name="workout_plans_active">Activo</string>
+    <string name="workout_plans_set_active">Marcar como activo</string>
+    <plurals name="workout_plans_exercise_count">
+        <item quantity="one">%1$d ejercicio</item>
+        <item quantity="other">%1$d ejercicios</item>
+    </plurals>
+    <string name="workout_plans_storage_error">No se han podido leer o actualizar tus planes. Inténtalo de nuevo.</string>
 </resources>

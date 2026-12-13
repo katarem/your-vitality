@@ -7,6 +7,10 @@ import kotlinx.datetime.DayOfWeek
  * Exercise rows are addressed by weekday and position within the day (0-based, in the order they were added).
  */
 object WorkoutTags {
+    const val PLAN_LIST = "workout_plan_list"
+    const val NEW_PLAN = "workout_new_plan"
+    const val PLANS_EMPTY = "workout_plans_empty"
+    const val PLANS_STORAGE_ERROR = "workout_plans_storage_error"
     const val NAME = "workout_name"
     const val NO_TRAINING_DAYS_ERROR = "workout_no_training_days_error"
     const val SAVE = "workout_save"
@@ -16,6 +20,15 @@ object WorkoutTags {
     const val DELETE_CONFIRM = "workout_delete_confirm"
     const val DELETE_CANCEL = "workout_delete_cancel"
     const val EDITOR_STORAGE_ERROR = "workout_editor_storage_error"
+
+    /** `workout_plan_1`: the list item of a plan, which opens it in the editor. */
+    fun plan(planId: Long): String = "workout_plan_$planId"
+
+    /** `workout_active_1`: "Active" label, shown only on the active plan's list item. */
+    fun activeLabel(planId: Long): String = "workout_active_$planId"
+
+    /** `workout_set_active_1`: "Set as active" button, shown on every other list item. */
+    fun setActive(planId: Long): String = "workout_set_active_$planId"
 
     /** `workout_day_monday` ... `workout_day_sunday`: the weekday filter chip. */
     fun day(dayOfWeek: DayOfWeek): String = "workout_day_${dayOfWeek.tagName()}"

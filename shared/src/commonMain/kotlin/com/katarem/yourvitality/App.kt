@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -23,13 +24,20 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.katarem.yourvitality.navigation.HomeRoute
+import com.katarem.yourvitality.navigation.PlansGraph
 import com.katarem.yourvitality.navigation.ProfileRoute
 import com.katarem.yourvitality.navigation.TopLevelDestination
+import com.katarem.yourvitality.navigation.WorkoutPlanEditorRoute
+import com.katarem.yourvitality.navigation.WorkoutPlansRoute
 import com.katarem.yourvitality.ui.home.HomeScreen
 import com.katarem.yourvitality.ui.profile.ProfileScreen
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorScreen
+import com.katarem.yourvitality.ui.workout.list.WorkoutPlansScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,15 +57,38 @@ fun App() {
             // insets (landscape navigation bar, display cutout) are reserved, then consumed for the screens.
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         ) { padding ->
-            NavHost(
+            AppNavHost(
                 navController = navController,
-                startDestination = HomeRoute,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            ) {
-                composable<HomeRoute> { HomeScreen() }
-                composable<ProfileRoute> { ProfileScreen() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
+        composable<HomeRoute> { HomeScreen() }
+        navigation<PlansGraph>(startDestination = WorkoutPlansRoute) {
+            composable<WorkoutPlansRoute> {
+                WorkoutPlansScreen(
+                    onOpenPlan = { planId -> navController.navigate(WorkoutPlanEditorRoute(planId)) },
+                    onCreatePlan = { navController.navigate(WorkoutPlanEditorRoute()) },
+                )
+            }
+            composable<WorkoutPlanEditorRoute> { backStackEntry ->
+                WorkoutPlanEditorScreen(
+                    planId = backStackEntry.toRoute<WorkoutPlanEditorRoute>().planId,
+                    // Ignores repeated taps once the editor starts leaving, so the list is not popped too.
+                    onNavigateUp = dropUnlessResumed { navController.popBackStack() },
+                    onFinished = { navController.popBackStack() },
+                )
             }
         }
+        composable<ProfileRoute> { ProfileScreen() }
     }
 }
 
