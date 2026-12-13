@@ -10,6 +10,8 @@ import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DayTogg
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DeleteConfirmed
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DeleteDismissed
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DeleteRequested
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.EditCancelled
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.EditRequested
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseAdded
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseNameChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseRemoved
@@ -17,6 +19,7 @@ import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.Exercis
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseSetsChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseUsesWeightChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseWeightChanged
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.FormEdit
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.NameChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.Save
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,17 +31,27 @@ import kotlinx.coroutines.launch
 import okio.IOException
 
 /**
- * Creates a plan when [planId] is `null`, otherwise edits that plan. The form is filled once from storage;
- * later storage updates only refresh whether the plan can be deleted.
+ * Views and edits a plan. An existing plan ([planId]) opens read-only and switches to edit mode on Edit; a new plan
+ * (`null`) opens in edit mode. Save stores the form and returns to view mode on the same screen; Cancel discards it.
+ * Storage updates refresh the read-only view but never the form being edited.
  */
 class WorkoutPlanEditorViewModel(
-    private val planId: Long?,
+    planId: Long?,
     private val repository: WorkoutPlanRepository,
 ) : ViewModel() {
     private val mutableState =
-        MutableStateFlow(WorkoutPlanEditorUiState(isNew = planId == null, isLoading = planId != null))
+        MutableStateFlow(
+            WorkoutPlanEditorUiState(isNew = planId == null, isEditing = planId == null, isLoading = planId != null),
+        )
     val state: StateFlow<WorkoutPlanEditorUiState> = mutableState.asStateFlow()
 
+    /** Id of the plan on this screen; assigned by storage when a new plan is saved for the first time. */
+    private var currentPlanId: Long? = planId
+
+    /** Last stored version of this plan, the source of the form when the user taps Edit. */
+    private var storedPlan: WorkoutPlan? = null
+
+    private var latestPlans: WorkoutPlans? = null
     private var nextRowId = 0L
 
     init {
@@ -46,6 +59,42 @@ class WorkoutPlanEditorViewModel(
     }
 
     fun onEvent(event: WorkoutPlanEditorEvent) {
+        when (event) {
+            is FormEdit -> {
+                onFormEdit(event)
+            }
+
+            EditRequested -> {
+                startEditing()
+            }
+
+            EditCancelled -> {
+                cancelEditing()
+            }
+
+            Save -> {
+                save()
+            }
+
+            DeleteRequested -> {
+                mutableState.update {
+                    it.copy(
+                        isDeleteConfirmationVisible = it.canDelete && !it.isEditing,
+                    )
+                }
+            }
+
+            DeleteConfirmed -> {
+                confirmDelete()
+            }
+
+            DeleteDismissed -> {
+                mutableState.update { it.copy(isDeleteConfirmationVisible = false) }
+            }
+        }
+    }
+
+    private fun onFormEdit(event: FormEdit) {
         when (event) {
             is NameChanged -> {
                 mutableState.update { it.withName(event.text) }
@@ -76,80 +125,53 @@ class WorkoutPlanEditorViewModel(
             }
 
             is ExerciseUsesWeightChanged -> {
-                updateUsesWeight(event.rowId, event.usesWeight)
+                updateExercise(
+                    rowId = event.rowId,
+                    update = {
+                        it.copy(
+                            usesWeight = event.usesWeight,
+                            weightKg = if (event.usesWeight) it.weightKg else "",
+                        )
+                    },
+                    clearError = { it.copy(weightKg = null) },
+                )
             }
 
             is ExerciseWeightChanged -> {
                 updateExercise(event.rowId, { it.copy(weightKg = event.text) }) { it.copy(weightKg = null) }
-            }
-
-            Save -> {
-                save()
-            }
-
-            DeleteRequested -> {
-                mutableState.update { it.copy(isDeleteConfirmationVisible = it.canDelete) }
-            }
-
-            DeleteConfirmed -> {
-                confirmDelete()
-            }
-
-            DeleteDismissed -> {
-                mutableState.update { it.copy(isDeleteConfirmationVisible = false) }
             }
         }
     }
 
     private fun observePlans() {
         viewModelScope.launch {
-            var isFormFilled = planId == null
+            var isFirstEmission = true
             repository.plans
                 .catch { error ->
                     if (error !is IOException) throw error
-                    // An existing plan that could not be read stays "loading" so it cannot be overwritten.
-                    mutableState.update { it.copy(isLoading = !isFormFilled, storageError = true) }
+                    // An existing plan that was never read stays "loading", so it can be neither edited nor deleted.
+                    mutableState.update { it.copy(storageError = true) }
                 }.collect { plans ->
-                    val fillForm = !isFormFilled
-                    isFormFilled = true
-                    mutableState.update { it.withPlans(plans, fillForm) }
+                    latestPlans = plans
+                    val planId = currentPlanId
+                    plans.plans.firstOrNull { it.id == planId }?.let { storedPlan = it }
+                    mutableState.update { it.withStoredPlans(plans, planId, isFirstEmission) }
+                    isFirstEmission = false
                 }
         }
     }
 
-    /**
-     * Fills the form (first emission when editing) and refreshes [WorkoutPlanEditorUiState.canDelete] in the same
-     * update, so the "only plan" notice never shows for a frame. While saving or deleting, and once done, `canDelete`
-     * is frozen: the plan disappearing after its own delete must not flash that notice while the editor leaves.
-     */
-    private fun WorkoutPlanEditorUiState.withPlans(
-        plans: WorkoutPlans,
-        fillForm: Boolean,
-    ): WorkoutPlanEditorUiState {
-        val plan = plans.plans.firstOrNull { it.id == planId }
-        return when {
-            fillForm && plan == null -> copy(isLoading = false, notFound = true)
-            fillForm && plan != null -> withPlan(plan, ::newRowId).copy(canDelete = canDelete(plans))
-            isSaving || isSaved || isDeleted -> this
-            else -> copy(canDelete = canDelete(plans))
-        }
+    private fun startEditing() {
+        val plan = storedPlan
+        val current = state.value
+        if (plan == null || !current.canStartEditing) return
+        mutableState.update { it.withEditingStarted(plan, ::newRowId) }
     }
 
-    /** The last remaining plan must be kept so Home always has an active plan. */
-    private fun canDelete(plans: WorkoutPlans): Boolean =
-        planId != null && plans.plans.size > 1 && plans.plans.any { it.id == planId }
-
-    private fun updateUsesWeight(
-        rowId: Long,
-        usesWeight: Boolean,
-    ) {
-        updateExercise(
-            rowId = rowId,
-            update = { draft ->
-                draft.copy(usesWeight = usesWeight, weightKg = if (usesWeight) draft.weightKg else "")
-            },
-            clearError = { it.copy(weightKg = null) },
-        )
+    private fun cancelEditing() {
+        val current = state.value
+        if (!current.isEditing || current.isSaving) return
+        mutableState.update { it.withEditingCancelled(isStored = currentPlanId != null) }
     }
 
     private fun updateExercise(
@@ -162,8 +184,9 @@ class WorkoutPlanEditorViewModel(
 
     private fun save() {
         val current = state.value
-        if (current.isSaving || current.isLoading) return
-        when (val validation = WorkoutPlanFormValidator.validate(planId ?: NEW_PLAN_ID, current.name, current.days)) {
+        if (!current.isEditing || current.isSaving || current.isLoading) return
+        val planId = currentPlanId ?: NEW_PLAN_ID
+        when (val validation = WorkoutPlanFormValidator.validate(planId, current.name, current.days)) {
             is WorkoutPlanValidation.Invalid -> mutableState.update { it.copy(errors = validation.errors) }
             is WorkoutPlanValidation.Valid -> persist(validation.plan)
         }
@@ -175,9 +198,12 @@ class WorkoutPlanEditorViewModel(
         mutableState.update { it.copy(errors = WorkoutPlanFormErrors(), isSaving = true, storageError = false) }
         viewModelScope.launch {
             try {
-                repository.save(plan)
-                mutableState.update { it.copy(isSaving = false, isSaved = true) }
+                val saved = plan.copy(id = repository.save(plan))
+                currentPlanId = saved.id
+                storedPlan = saved
+                mutableState.update { it.withSaved(saved, latestPlans) }
             } catch (error: IOException) {
+                // Stays in edit mode with the user's input so nothing typed is lost.
                 mutableState.update { it.copy(isSaving = false, storageError = true) }
             }
         }
@@ -188,8 +214,8 @@ class WorkoutPlanEditorViewModel(
     private fun confirmDelete() {
         val current = state.value
         mutableState.update { it.copy(isDeleteConfirmationVisible = false) }
-        val id = planId
-        if (id == null || !current.canDelete || current.isSaving) return
+        val id = currentPlanId
+        if (id == null || !current.canConfirmDelete) return
         mutableState.update { it.copy(isSaving = true, storageError = false) }
         viewModelScope.launch {
             try {

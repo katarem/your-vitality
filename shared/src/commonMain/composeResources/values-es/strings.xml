@@ -66,6 +66,10 @@
     <string name="day_short_saturday">Sáb</string>
     <string name="day_short_sunday">Dom</string>
 
+    <string name="workout_view_edit">Editar plan</string>
+    <string name="workout_view_exercise_weighted">%1$s · %2$d x %3$d · %4$s kg</string>
+    <string name="workout_view_exercise_bodyweight">%1$s · %2$d x %3$d</string>
+    <string name="workout_editor_discard">Descartar cambios</string>
     <string name="workout_editor_title_new">Nuevo plan</string>
     <string name="workout_editor_title_edit">Editar plan</string>
     <string name="workout_editor_back">Volver</string>

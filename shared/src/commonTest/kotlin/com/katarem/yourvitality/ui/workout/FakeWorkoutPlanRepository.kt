@@ -26,13 +26,16 @@ class FakeWorkoutPlanRepository(
     var failOnDelete = false
     var failOnSetActive = false
 
+    /** While `true`, changes to [stored] are not emitted by [plans] (simulates storage that has not emitted yet). */
+    var holdEmissions = false
+
     /** When set, [delete] returns it without touching the stored plans. */
     var forcedDeleteResult: DeletePlanResult? = null
 
     override val plans: Flow<WorkoutPlans> =
         flow {
             if (failOnRead) throw IOException("read failed")
-            stored.collect { emit(it) }
+            stored.collect { if (!holdEmissions) emit(it) }
         }
 
     override suspend fun save(plan: WorkoutPlan): Long {

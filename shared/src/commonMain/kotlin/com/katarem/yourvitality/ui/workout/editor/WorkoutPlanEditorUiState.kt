@@ -9,21 +9,24 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.datetime.DayOfWeek
 
 /**
- * Plan editor form as typed by the user. [days] holds the selected weekdays, Monday to Sunday.
- * [canDelete] is `false` for a new plan and while this is the only plan, which must be kept.
- * [isSaved], [isDeleted] and [notFound] tell the screen to leave the editor.
+ * Plan screen state: a stored plan is shown read-only ([details]) until the user taps Edit; while [isEditing]
+ * the form fields ([name], [days], [errors], with [days] Monday to Sunday) hold the user's unsaved input.
+ * A new plan starts in edit mode. [canDelete] is `false` for a new plan and while this is the only plan, which
+ * must be kept. [isDeleted], [notFound] and [isDiscarded] (a new plan cancelled) tell the screen to leave.
  */
 data class WorkoutPlanEditorUiState(
     val name: String = "",
     val days: ImmutableList<TrainingDayDraft> = persistentListOf(),
     val errors: WorkoutPlanFormErrors = WorkoutPlanFormErrors(),
     val isNew: Boolean = true,
+    val isEditing: Boolean = true,
+    val details: WorkoutPlanDetailsUi? = null,
     val canDelete: Boolean = false,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
-    val isSaved: Boolean = false,
     val isDeleteConfirmationVisible: Boolean = false,
     val isDeleted: Boolean = false,
+    val isDiscarded: Boolean = false,
     val storageError: Boolean = false,
     val notFound: Boolean = false,
 )
@@ -83,49 +86,59 @@ enum class WorkoutFieldError {
 }
 
 sealed interface WorkoutPlanEditorEvent {
+    /** Edits of the form fields, only meaningful in edit mode. */
+    sealed interface FormEdit : WorkoutPlanEditorEvent
+
     data class NameChanged(
         val text: String,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     /** Selects or unselects a weekday; unselecting drops its exercises. */
     data class DayToggled(
         val dayOfWeek: DayOfWeek,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     data class ExerciseAdded(
         val dayOfWeek: DayOfWeek,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     data class ExerciseRemoved(
         val rowId: Long,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     data class ExerciseNameChanged(
         val rowId: Long,
         val text: String,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     data class ExerciseSetsChanged(
         val rowId: Long,
         val text: String,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     data class ExerciseRepsChanged(
         val rowId: Long,
         val text: String,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     /** Turning it off clears the typed weight: the exercise becomes bodyweight. */
     data class ExerciseUsesWeightChanged(
         val rowId: Long,
         val usesWeight: Boolean,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
     data class ExerciseWeightChanged(
         val rowId: Long,
         val text: String,
-    ) : WorkoutPlanEditorEvent
+    ) : FormEdit
 
+    /** Switches a stored plan from view mode to edit mode, with the form filled from the stored plan. */
+    data object EditRequested : WorkoutPlanEditorEvent
+
+    /** Discards unsaved input: back to view mode, or leaves the screen for a plan never saved. Saves nothing. */
+    data object EditCancelled : WorkoutPlanEditorEvent
+
+    /** Saves a valid form and returns to view mode on the same screen. */
     data object Save : WorkoutPlanEditorEvent
 
     data object DeleteRequested : WorkoutPlanEditorEvent

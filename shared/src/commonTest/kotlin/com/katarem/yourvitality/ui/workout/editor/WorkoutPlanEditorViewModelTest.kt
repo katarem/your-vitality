@@ -11,6 +11,8 @@ import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DayTogg
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DeleteConfirmed
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DeleteDismissed
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.DeleteRequested
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.EditCancelled
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.EditRequested
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseAdded
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseNameChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseRepsChanged
@@ -19,6 +21,7 @@ import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.Exercis
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.ExerciseWeightChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.NameChanged
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.Save
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
@@ -65,6 +68,9 @@ class WorkoutPlanEditorViewModelTest {
                 ),
         )
 
+    private val fridayDay =
+        TrainingDay(DayOfWeek.FRIDAY, listOf(Exercise("Plank", sets = 3, reps = 1, load = ExerciseLoad.Bodyweight)))
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
@@ -76,12 +82,12 @@ class WorkoutPlanEditorViewModelTest {
     }
 
     @Test
-    fun newPlanStartsEmptyAndCannotBeDeleted() =
+    fun newPlanStartsEmptyInEditModeAndCannotBeDeleted() =
         runTest {
             val viewModel = WorkoutPlanEditorViewModel(planId = null, repository = FakeWorkoutPlanRepository())
             advanceUntilIdle()
 
-            assertEquals(WorkoutPlanEditorUiState(isNew = true), viewModel.state.value)
+            assertEquals(WorkoutPlanEditorUiState(isNew = true, isEditing = true), viewModel.state.value)
         }
 
     @Test
@@ -98,11 +104,11 @@ class WorkoutPlanEditorViewModelTest {
             val state = viewModel.state.value
             assertEquals(WorkoutFieldError.REQUIRED, state.errors.name)
             assertTrue(state.errors.noTrainingDays)
-            assertFalse(state.isSaved)
+            assertTrue(state.isEditing)
         }
 
     @Test
-    fun validFormSavesExactlyOnePlan() =
+    fun validNewPlanIsSavedOnceAndShownInViewMode() =
         runTest {
             val repository = FakeWorkoutPlanRepository()
             val viewModel = WorkoutPlanEditorViewModel(planId = null, repository = repository)
@@ -132,8 +138,29 @@ class WorkoutPlanEditorViewModelTest {
                 ),
                 repository.savedPlans,
             )
-            assertTrue(viewModel.state.value.isSaved)
-            assertFalse(viewModel.state.value.isSaving)
+            val state = viewModel.state.value
+            assertFalse(state.isEditing)
+            assertFalse(state.isSaving)
+            assertFalse(state.isNew)
+            assertFalse(state.isDiscarded || state.isDeleted || state.notFound)
+            assertEquals(
+                WorkoutPlanDetailsUi(
+                    name = "Full body",
+                    isActive = true,
+                    days =
+                        persistentListOf(
+                            TrainingDayDetailsUi(
+                                DayOfWeek.MONDAY,
+                                persistentListOf(
+                                    ExerciseDetailsUi("Squat", sets = 4, reps = 8, weightKg = 60.0),
+                                    ExerciseDetailsUi("Push-up", sets = 3, reps = 15, weightKg = null),
+                                ),
+                            ),
+                        ),
+                ),
+                state.details,
+            )
+            assertFalse(state.canDelete)
         }
 
     @Test
@@ -208,25 +235,82 @@ class WorkoutPlanEditorViewModelTest {
         }
 
     @Test
-    fun editingLoadsThePlanAndSavingKeepsItsId() =
+    fun existingPlanStartsInViewModeWithItsDetails() =
+        runTest {
+            val unordered = fullBody.copy(days = listOf(fridayDay) + fullBody.days)
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(unordered), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertFalse(state.isEditing)
+            assertFalse(state.isNew)
+            assertFalse(state.isLoading)
+            assertEquals(
+                WorkoutPlanDetailsUi(
+                    name = "Full body",
+                    isActive = true,
+                    days =
+                        persistentListOf(
+                            TrainingDayDetailsUi(
+                                DayOfWeek.MONDAY,
+                                persistentListOf(
+                                    ExerciseDetailsUi("Squat", sets = 4, reps = 8, weightKg = 62.5),
+                                    ExerciseDetailsUi("Push-up", sets = 3, reps = 15, weightKg = null),
+                                ),
+                            ),
+                            TrainingDayDetailsUi(
+                                DayOfWeek.FRIDAY,
+                                persistentListOf(ExerciseDetailsUi("Plank", sets = 3, reps = 1, weightKg = null)),
+                            ),
+                        ),
+                ),
+                state.details,
+            )
+            assertEquals("", state.name)
+            assertTrue(state.days.isEmpty())
+        }
+
+    @Test
+    fun editFillsTheFormFromTheStoredPlan() =
         runTest {
             val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody), activePlanId = 1))
             val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
             advanceUntilIdle()
 
-            val loaded = viewModel.state.value
-            assertFalse(loaded.isNew)
-            assertFalse(loaded.isLoading)
-            assertEquals("Full body", loaded.name)
-            val rows = loaded.days.single().exercises
+            viewModel.onEvent(EditRequested)
+
+            val state = viewModel.state.value
+            assertTrue(state.isEditing)
+            assertEquals("Full body", state.name)
+            val rows = state.days.single().exercises
+            assertEquals(DayOfWeek.MONDAY, state.days.single().dayOfWeek)
             assertEquals(listOf("Squat", "Push-up"), rows.map { it.name })
+            assertEquals(listOf("4", "3"), rows.map { it.sets })
+            assertEquals(listOf("8", "15"), rows.map { it.reps })
             assertEquals(listOf(true, false), rows.map { it.usesWeight })
             assertEquals(listOf("62.5", ""), rows.map { it.weightKg })
+        }
 
-            viewModel.onEvent(ExerciseRepsChanged(rows.first().rowId, "10"))
-            viewModel.onEvent(Save)
+    @Test
+    fun savingAnEditKeepsTheIdAndReturnsToViewModeWithTheNewValues() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
             advanceUntilIdle()
+            viewModel.onEvent(EditRequested)
+            val squatRow =
+                viewModel.state.value.days
+                    .single()
+                    .exercises
+                    .first()
 
+            viewModel.onEvent(ExerciseRepsChanged(squatRow.rowId, "10"))
+            viewModel.onEvent(Save)
+
+            // The view shows the saved values as soon as the save returns, before storage emits again.
+            repository.holdEmissions = true
+            advanceUntilIdle()
             val squat =
                 fullBody.days
                     .single()
@@ -240,7 +324,180 @@ class WorkoutPlanEditorViewModelTest {
                     )
                 }
             assertEquals(listOf(fullBody.copy(days = listOf(expectedDay))), repository.savedPlans)
-            assertTrue(viewModel.state.value.isSaved)
+            val state = viewModel.state.value
+            assertFalse(state.isEditing)
+            assertFalse(state.isDeleted || state.notFound || state.isDiscarded)
+            assertEquals<List<ExerciseDetailsUi>?>(
+                listOf(
+                    ExerciseDetailsUi("Squat", sets = 4, reps = 10, weightKg = 62.5),
+                    ExerciseDetailsUi("Push-up", 3, 15, null),
+                ),
+                state.details
+                    ?.days
+                    ?.single()
+                    ?.exercises,
+            )
+            assertTrue(state.details?.isActive == true)
+            assertTrue(state.canDelete)
+        }
+
+    @Test
+    fun newPlanSavedTwiceUpdatesTheSamePlan() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository()
+            val viewModel = WorkoutPlanEditorViewModel(planId = null, repository = repository)
+            advanceUntilIdle()
+            viewModel.fillFullBody()
+            viewModel.onEvent(Save)
+            advanceUntilIdle()
+
+            viewModel.onEvent(EditRequested)
+            assertEquals("Full body", viewModel.state.value.name)
+            viewModel.onEvent(NameChanged("Full body A"))
+            viewModel.onEvent(Save)
+            advanceUntilIdle()
+
+            assertEquals(listOf(0L, 1L), repository.savedPlans.map { it.id })
+            assertEquals(
+                listOf("Full body A"),
+                repository.stored.value.plans
+                    .map { it.name },
+            )
+            assertEquals(
+                "Full body A",
+                viewModel.state.value.details
+                    ?.name,
+            )
+            assertFalse(viewModel.state.value.isEditing)
+        }
+
+    @Test
+    fun savingANewPlanNextToAnotherNeverShowsTheOnlyPlanNotice() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(upperBody), activePlanId = 2))
+            val viewModel = WorkoutPlanEditorViewModel(planId = null, repository = repository)
+            val states = mutableListOf<WorkoutPlanEditorUiState>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+            advanceUntilIdle()
+
+            viewModel.fillFullBody()
+            viewModel.onEvent(Save)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertFalse(state.isEditing)
+            assertTrue(state.canDelete)
+            assertFalse(state.details?.isActive == true)
+            assertEquals(emptyList(), states.filter { !it.isNew && !it.isEditing && !it.isLoading && !it.canDelete })
+        }
+
+    @Test
+    fun cancellingAnEditDiscardsTheChangesAndReturnsToViewMode() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
+            advanceUntilIdle()
+            val detailsBefore = viewModel.state.value.details
+            viewModel.onEvent(EditRequested)
+            val squatRow =
+                viewModel.state.value.days
+                    .single()
+                    .exercises
+                    .first()
+            viewModel.onEvent(NameChanged("Changed"))
+            viewModel.onEvent(ExerciseRepsChanged(squatRow.rowId, "12"))
+
+            viewModel.onEvent(EditCancelled)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertFalse(state.isEditing)
+            assertFalse(state.isDiscarded)
+            assertEquals(0, repository.savedPlans.size)
+            assertEquals(detailsBefore, state.details)
+
+            viewModel.onEvent(EditRequested)
+            assertEquals("Full body", viewModel.state.value.name)
+            assertEquals(
+                "8",
+                viewModel.state.value.days
+                    .single()
+                    .exercises
+                    .first()
+                    .reps,
+            )
+        }
+
+    @Test
+    fun cancellingANewPlanDiscardsItWithoutSaving() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository()
+            val viewModel = WorkoutPlanEditorViewModel(planId = null, repository = repository)
+            advanceUntilIdle()
+            viewModel.onEvent(NameChanged("Legs"))
+
+            viewModel.onEvent(EditCancelled)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isDiscarded)
+            assertEquals(0, repository.savedPlans.size)
+        }
+
+    @Test
+    fun storageUpdatesWhileEditingKeepTheTypedInput() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
+            advanceUntilIdle()
+            viewModel.onEvent(EditRequested)
+            viewModel.onEvent(NameChanged("Typed"))
+
+            repository.setActive(2)
+            advanceUntilIdle()
+
+            assertEquals("Typed", viewModel.state.value.name)
+            assertTrue(viewModel.state.value.isEditing)
+            assertFalse(
+                viewModel.state.value.details
+                    ?.isActive == true,
+            )
+        }
+
+    @Test
+    fun viewFollowsTheActivePlan() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 2, repository = repository)
+            advanceUntilIdle()
+            assertFalse(
+                viewModel.state.value.details
+                    ?.isActive == true,
+            )
+
+            repository.setActive(2)
+            advanceUntilIdle()
+
+            assertTrue(
+                viewModel.state.value.details
+                    ?.isActive == true,
+            )
+        }
+
+    @Test
+    fun deleteIsIgnoredInEditMode() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
+            advanceUntilIdle()
+            viewModel.onEvent(EditRequested)
+
+            viewModel.onEvent(DeleteRequested)
+            assertFalse(viewModel.state.value.isDeleteConfirmationVisible)
+            viewModel.onEvent(DeleteConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(emptyList(), repository.deletedIds)
+            assertFalse(viewModel.state.value.isDeleted)
         }
 
     @Test
@@ -298,7 +555,7 @@ class WorkoutPlanEditorViewModelTest {
             advanceUntilIdle()
 
             assertTrue(viewModel.state.value.isDeleted)
-            val showingOnlyPlanNotice = states.filter { !it.isNew && !it.isLoading && !it.canDelete }
+            val showingOnlyPlanNotice = states.filter { !it.isNew && !it.isEditing && !it.isLoading && !it.canDelete }
             assertEquals(emptyList(), showingOnlyPlanNotice)
         }
 
@@ -335,7 +592,8 @@ class WorkoutPlanEditorViewModelTest {
             val state = viewModel.state.value
             assertTrue(state.storageError)
             assertFalse(state.isSaving)
-            assertFalse(state.isSaved)
+            assertTrue(state.isEditing)
+            assertEquals("Full body", state.name)
         }
 
     @Test
@@ -362,11 +620,13 @@ class WorkoutPlanEditorViewModelTest {
             val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
             advanceUntilIdle()
 
+            viewModel.onEvent(EditRequested)
             viewModel.onEvent(Save)
             advanceUntilIdle()
 
             assertTrue(viewModel.state.value.storageError)
             assertTrue(viewModel.state.value.isLoading)
+            assertFalse(viewModel.state.value.isEditing)
             assertEquals(0, repository.savedPlans.size)
         }
 

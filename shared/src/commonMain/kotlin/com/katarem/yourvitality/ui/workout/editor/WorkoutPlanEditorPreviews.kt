@@ -34,8 +34,47 @@ private val previewFilledState =
                 ),
             ),
         isNew = false,
+        isEditing = true,
         canDelete = true,
     )
+
+private val previewViewState =
+    WorkoutPlanEditorUiState(
+        isNew = false,
+        isEditing = false,
+        canDelete = true,
+        details =
+            WorkoutPlanDetailsUi(
+                name = "Full body",
+                isActive = true,
+                days =
+                    persistentListOf(
+                        TrainingDayDetailsUi(
+                            dayOfWeek = DayOfWeek.MONDAY,
+                            exercises =
+                                persistentListOf(
+                                    ExerciseDetailsUi(name = "Squat", sets = 4, reps = 8, weightKg = 60.0),
+                                    ExerciseDetailsUi(name = "Push-up", sets = 3, reps = 15, weightKg = null),
+                                ),
+                        ),
+                        TrainingDayDetailsUi(
+                            dayOfWeek = DayOfWeek.THURSDAY,
+                            exercises =
+                                persistentListOf(
+                                    ExerciseDetailsUi(name = "Lunge", sets = 3, reps = 12, weightKg = 12.5),
+                                ),
+                        ),
+                    ),
+            ),
+    )
+
+@Preview
+@Composable
+private fun WorkoutPlanViewPreview() {
+    YourVitalityTheme(darkTheme = false) {
+        WorkoutPlanEditorContent(state = previewViewState, onNavigateUp = {}, onEvent = {})
+    }
+}
 
 @Preview
 @Composable
@@ -55,9 +94,9 @@ private fun WorkoutPlanEditorFilledPreview() {
 
 @Preview
 @Composable
-private fun WorkoutPlanEditorOnlyPlanDarkPreview() {
+private fun WorkoutPlanViewOnlyPlanDarkPreview() {
     YourVitalityTheme(darkTheme = true) {
-        WorkoutPlanEditorContent(state = previewFilledState.copy(canDelete = false), onNavigateUp = {}, onEvent = {})
+        WorkoutPlanEditorContent(state = previewViewState.copy(canDelete = false), onNavigateUp = {}, onEvent = {})
     }
 }
 
@@ -107,7 +146,7 @@ private fun WorkoutPlanEditorErrorsPreview() {
 private fun WorkoutPlanEditorDeleteConfirmationPreview() {
     YourVitalityTheme(darkTheme = false) {
         WorkoutPlanEditorContent(
-            state = previewFilledState.copy(isDeleteConfirmationVisible = true),
+            state = previewViewState.copy(isDeleteConfirmationVisible = true),
             onNavigateUp = {},
             onEvent = {},
         )
@@ -118,7 +157,16 @@ private fun WorkoutPlanEditorDeleteConfirmationPreview() {
 @Composable
 private fun WorkoutPlanEditorLoadingPreview() {
     YourVitalityTheme(darkTheme = false) {
-        WorkoutPlanEditorContent(state = WorkoutPlanEditorUiState(isNew = false, isLoading = true), onNavigateUp = {
-        }, onEvent = {})
+        WorkoutPlanEditorContent(
+            state =
+                WorkoutPlanEditorUiState(
+                    isNew = false,
+                    isEditing = false,
+                    isLoading = true,
+                ),
+            onNavigateUp = {
+            },
+            onEvent = {},
+        )
     }
 }
