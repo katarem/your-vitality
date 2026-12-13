@@ -13,9 +13,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.xmlpull.v1.XmlPullParser
 
-/** The app works without network and keeps personal data out of cloud backups. */
+/** The app asks only for the permissions the updater needs and keeps personal data out of cloud backups. */
 @RunWith(RobolectricTestRunner::class)
-class OfflineGuaranteesTest {
+class PrivacyGuaranteesTest {
     private val application = RuntimeEnvironment.getApplication()
 
     @After
@@ -24,16 +24,35 @@ class OfflineGuaranteesTest {
     }
 
     @Test
-    fun manifestRequestsNoNetworkPermissions() {
+    fun manifestRequestsOnlyTheUpdaterPermissions() {
         val requestedPermissions =
             application.packageManager
                 .getPackageInfo(application.packageName, PackageManager.GET_PERMISSIONS)
                 .requestedPermissions
                 .orEmpty()
-                .toList()
+                .toSet()
 
-        assertFalse(requestedPermissions.toString(), "android.permission.INTERNET" in requestedPermissions)
-        assertFalse(requestedPermissions.toString(), "android.permission.ACCESS_NETWORK_STATE" in requestedPermissions)
+        assertEquals(
+            setOf(
+                "android.permission.INTERNET",
+                "android.permission.REQUEST_INSTALL_PACKAGES",
+                // Added by androidx.core to protect its non-exported dynamic receivers.
+                "${application.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            ),
+            requestedPermissions,
+        )
+    }
+
+    @Test
+    fun installResultReceiverIsNotExported() {
+        val receiver =
+            application.packageManager
+                .getPackageInfo(application.packageName, PackageManager.GET_RECEIVERS)
+                .receivers
+                .orEmpty()
+                .single { it.name.endsWith(".InstallResultReceiver") }
+
+        assertFalse(receiver.exported)
     }
 
     @Test

@@ -6,6 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
+import com.katarem.yourvitality.data.update.AndroidUpdateInstaller
+import com.katarem.yourvitality.data.update.HttpReleasesSource
+import com.katarem.yourvitality.data.update.ReleasesSource
+import com.katarem.yourvitality.domain.update.UpdateInstaller
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -43,5 +47,9 @@ val androidPlatformModule =
                 ).setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(get<CoroutineDispatcher>(IoDispatcher))
                 .build()
+        }
+        single<ReleasesSource> { HttpReleasesSource(ioDispatcher = get(IoDispatcher)) }
+        single<UpdateInstaller> {
+            AndroidUpdateInstaller(context = androidContext(), ioDispatcher = get(IoDispatcher))
         }
     }

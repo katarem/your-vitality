@@ -1,0 +1,28 @@
+name: Debug builds cleanup
+
+on:
+  pull_request:
+    branches: [master]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  delete-debug-build:
+    name: Delete the PR debug build
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # deletes the debug-pr-<n> prerelease and its tag
+    steps:
+      - name: Delete prerelease debug-pr-${{ github.event.pull_request.number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: debug-pr-${{ github.event.pull_request.number }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          else
+            echo "No debug build published for this PR."
+          fi
