@@ -1,3 +1,26 @@
+## [1.1.0](https://github.com/katarem/your-vitality/compare/v1.0.0...v1.1.0) (2026-12-13)
+
+### Features
+
+* **home:** open the new-plan form from the empty state ([75cb7ee](https://github.com/katarem/your-vitality/commit/75cb7ee6591acd49203671fdde6b4ab9b2359131))
+* **home:** show today's workout from the active plan ([bf42f5e](https://github.com/katarem/your-vitality/commit/bf42f5e821b88d10d9d6df9d6d7a39f0245ec461))
+* **workout:** add Plans tab with the workout plan list ([cb083b2](https://github.com/katarem/your-vitality/commit/cb083b2723adff8b356195cad6eda2cd3ee3f5ff))
+* **workout:** add workout plan domain and today's workout resolver ([1d49161](https://github.com/katarem/your-vitality/commit/1d49161fccf8628dac9eb172293312c3c9f8d0ba))
+* **workout:** add workout plan editor ([b1f03eb](https://github.com/katarem/your-vitality/commit/b1f03eb69c83ee4b244dadeddbbcaf2d3bb77166))
+* **workout:** open plans in a read-only view with an edit mode ([b9b8518](https://github.com/katarem/your-vitality/commit/b9b85180ec92ca07e4282df275e97ee0d7de3144))
+* **workout:** provide the workout plan database through Koin ([ac2ac44](https://github.com/katarem/your-vitality/commit/ac2ac44d62d00af6d398695d2d718436e4bd2596))
+* **workout:** store workout plans in Room ([7617d19](https://github.com/katarem/your-vitality/commit/7617d19004df9646f68c4e0eecaf3dc467b3965d))
+
+### Bug Fixes
+
+* **home:** always open an empty plan form from Home over the plan list ([4e126a7](https://github.com/katarem/your-vitality/commit/4e126a7e1de6c7ef215af80244c6bf38dff438da))
+* **home:** recompute today's workout when Home is resumed ([1751386](https://github.com/katarem/your-vitality/commit/175138680fc4adbe1eba1062e44930d16ee4f518))
+* **workout:** clear the storage error when an edit starts or is cancelled ([d8a1cbf](https://github.com/katarem/your-vitality/commit/d8a1cbf5ff68fd8ed2aad81cfbd1027558eb1809))
+* **workout:** ignore double taps that would open two plan editors ([3feca83](https://github.com/katarem/your-vitality/commit/3feca83cd7d54afeb7dfed5c4d26b259c7e56183))
+* **workout:** keep the plan list read error after a successful update ([ec6d959](https://github.com/katarem/your-vitality/commit/ec6d959b1acfbf87b6af5485866d3e9843182d9f))
+* **workout:** pop only the editor route when the editor finishes ([d06671a](https://github.com/katarem/your-vitality/commit/d06671aa8702ced08faaeab41346f22ff964a0e0))
+* **workout:** stop the only-plan notice flashing in the editor ([ee0cd20](https://github.com/katarem/your-vitality/commit/ee0cd20e7b5c63f000108f7fea8743b588fc97ab))
+
 ## 1.0.0 (2026-12-12)
 
 ### Features
