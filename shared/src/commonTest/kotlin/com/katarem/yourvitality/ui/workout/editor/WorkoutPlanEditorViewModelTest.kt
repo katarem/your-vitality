@@ -597,6 +597,35 @@ class WorkoutPlanEditorViewModelTest {
         }
 
     @Test
+    fun storageErrorIsClearedWhenAnEditIsCancelledOrStarted() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
+            advanceUntilIdle()
+
+            repository.failOnSave = true
+            viewModel.onEvent(EditRequested)
+            viewModel.onEvent(NameChanged("Changed"))
+            viewModel.onEvent(Save)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.storageError)
+
+            viewModel.onEvent(EditCancelled)
+            assertFalse(viewModel.state.value.isEditing)
+            assertFalse(viewModel.state.value.storageError)
+
+            repository.failOnDelete = true
+            viewModel.onEvent(DeleteRequested)
+            viewModel.onEvent(DeleteConfirmed)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.storageError)
+
+            viewModel.onEvent(EditRequested)
+            assertTrue(viewModel.state.value.isEditing)
+            assertFalse(viewModel.state.value.storageError)
+        }
+
+    @Test
     fun deleteFailureShowsStorageError() =
         runTest {
             val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))

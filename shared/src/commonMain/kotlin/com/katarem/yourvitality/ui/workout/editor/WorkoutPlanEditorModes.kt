@@ -48,19 +48,27 @@ internal val WorkoutPlanEditorUiState.canStartEditing: Boolean
 internal val WorkoutPlanEditorUiState.canConfirmDelete: Boolean
     get() = !isEditing && canDelete && !isSaving
 
-/** Edit mode with the form filled from the stored [plan]; rows get fresh ids from [newRowId]. */
+/**
+ * Edit mode with the form filled from the stored [plan]; rows get fresh ids from [newRowId]. A storage error left
+ * by an earlier action in view mode belongs to that action, so it is cleared.
+ */
 internal fun WorkoutPlanEditorUiState.withEditingStarted(
     plan: WorkoutPlan,
     newRowId: () -> Long,
 ): WorkoutPlanEditorUiState =
-    withPlan(
-        plan,
-        newRowId,
-    ).copy(isEditing = true, errors = WorkoutPlanFormErrors(), isDeleteConfirmationVisible = false)
+    withPlan(plan, newRowId).copy(
+        isEditing = true,
+        errors = WorkoutPlanFormErrors(),
+        isDeleteConfirmationVisible = false,
+        storageError = false,
+    )
 
-/** Discards the form: back to view mode, or [WorkoutPlanEditorUiState.isDiscarded] for a plan never saved. */
+/**
+ * Discards the form: back to view mode, or [WorkoutPlanEditorUiState.isDiscarded] for a plan never saved. A failed
+ * save of the discarded changes no longer applies, so its storage error is cleared.
+ */
 internal fun WorkoutPlanEditorUiState.withEditingCancelled(isStored: Boolean): WorkoutPlanEditorUiState =
-    if (isStored) withoutForm().copy(isEditing = false) else copy(isDiscarded = true)
+    if (isStored) withoutForm().copy(isEditing = false, storageError = false) else copy(isDiscarded = true)
 
 /**
  * Back to view mode right after [saved] was stored, showing its values at once instead of waiting for storage to
