@@ -9,10 +9,11 @@ including on-device food recognition from a photo. Everything runs offline; data
   and, for each weekday, exercises in the order they were added, each with sets (1–20), reps (1–100) and either a
   weight (0.5–500 kg, "Uses weight" on) or bodyweight. You can keep several plans; exactly one is active. The first
   plan becomes active, "Set as active" switches it, the only plan cannot be deleted, and deleting the active plan
-  activates the most recently saved remaining one.
+  activates the most recently saved remaining one. Plans open read-only; tap Edit to change them, Save returns to
+  the plan, and Cancel or back discards the changes (a new plan opens straight in the form).
 - **Today's workout** (Home): the active plan's exercises for today in your current time zone
   (e.g. "Squat 4 x 8 · 60 kg", "Push-up 3 x 15"); on other days "Rest day" and the next training weekday; before
-  the first plan exists, a button to create one.
+  the first plan exists, a button that opens the new-plan form in the Plans tab.
 - **Calorie target** (Profile tab): from date of birth, sex, weight, height, activity level and goal, the app
   computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
   + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
