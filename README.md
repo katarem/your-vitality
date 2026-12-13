@@ -52,6 +52,10 @@ including on-device food recognition from a photo. Everything runs offline; data
 ./gradlew :androidApp:installDebug   # install on a connected device or emulator
 ```
 
+Debug builds are signed with the committed `androidApp/debug.keystore` (standard, non-secret debug credentials), so a
+debug APK from any machine or CI run updates a previous one in place and keeps its data. They install as
+`com.katarem.yourvitality.debug` ("Your Vitality (debug)"), next to the released app.
+
 Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
 `robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
 `Europe/Madrid` time zone, a fresh DataStore file and a fresh in-memory Room database per test. Tests build the

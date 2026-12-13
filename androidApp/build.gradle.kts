@@ -66,6 +66,14 @@ android {
     }
 
     signingConfigs {
+        // A committed debug key, so debug APKs from any machine or CI run update each other in place
+        // instead of failing with a signature mismatch. It is not a secret and signs nothing released.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         // Release signing only happens in CI, from repository secrets (see README).
         if (releaseKeystorePath != null) {
             create("release") {
@@ -78,6 +86,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the released app, so testing a build never replaces the user's real data.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
