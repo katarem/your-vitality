@@ -39,12 +39,47 @@ jobs:
       - name: Verify (format, detekt, lint, tests)
         run: ./gradlew check
 
+      # Minutes since the epoch: grows with every build, so each debug APK installs over the previous one.
       - name: Build debug APK
-        run: ./gradlew :androidApp:assembleDebug
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          version_code=$(( $(date +%s) / 60 ))
+          ./gradlew :androidApp:assembleDebug -PciVersionCode="$version_code" -PciVersionName="pr-$PR_NUMBER.${HEAD_SHA::7}"
+          mkdir -p build/debug-apk
+          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk "build/debug-apk/your-vitality-debug-$version_code.apk"
 
       # Lets the PR be tried on a phone before merging.
       - uses: actions/upload-artifact@v7
         with:
           name: your-vitality-debug-apk
-          path: androidApp/build/outputs/apk/debug/*.apk
+          path: build/debug-apk/*.apk
           retention-days: 14
+
+  publish-debug:
+    name: Publish debug build
+    needs: test
+    # Forks get a read-only token; their builds stay as workflow artifacts only.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # creates the debug-pr-<n> prerelease the debug app updates from
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: your-vitality-debug-apk
+          path: debug-apk
+
+      - name: Publish as prerelease debug-pr-${{ github.event.pull_request.number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          .github/scripts/publish-debug-build.sh "pr-$PR_NUMBER" "PR #$PR_NUMBER: $PR_TITLE" "$HEAD_SHA" debug-apk/*.apk

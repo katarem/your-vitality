@@ -4,6 +4,10 @@ plugins {
 }
 
 val releaseVersion: String? = providers.gradleProperty("releaseVersion").orNull
+
+// CI debug builds: a versionCode that grows with every build, so each one installs over the previous one.
+val ciVersionCode: Int? = providers.gradleProperty("ciVersionCode").orNull?.toInt()
+val ciVersionName: String? = providers.gradleProperty("ciVersionName").orNull
 val releaseKeystorePath: String? = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
 /**
@@ -47,12 +51,14 @@ android {
                 .get()
                 .toInt()
         // CI injects the release version computed from the git tag; local builds use the fallback.
-        versionName = releaseVersion ?: "0.0.0-dev"
-        versionCode = releaseVersion?.let(::versionCodeOf) ?: 1
+        versionName = releaseVersion ?: ciVersionName ?: "0.0.0-dev"
+        versionCode = releaseVersion?.let(::versionCodeOf) ?: ciVersionCode ?: 1
     }
 
     buildFeatures {
         compose = true
+        // The version and build type tell the in-app updater which channel to follow.
+        buildConfig = true
     }
 
     lint {

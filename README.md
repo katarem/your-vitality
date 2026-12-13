@@ -1,7 +1,8 @@
 # Your Vitality
 
 Android app to plan and track workouts, get training reminders and log daily calories —
-including on-device food recognition from a photo. Everything runs offline; data stays on the phone.
+including on-device food recognition from a photo. Everything runs offline and data stays on the phone; the network
+is only used to check for and download app updates.
 
 ## Features
 
@@ -18,9 +19,14 @@ including on-device food recognition from a photo. Everything runs offline; data
   computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
   + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
   max(BMR, 1200 kcal for women / 1500 kcal for men); the screen says so when that floor applies.
-- **Offline and private**: no network permission or networking library; the profile is stored in a
-  Preferences DataStore in the app private storage and workout plans in an on-device Room database
-  (`databases/your_vitality.db`), both excluded from cloud backup (device-to-device transfer is allowed).
+- **App updates** (Profile tab): at start-up the app looks for a newer build and offers it; "Check for updates" looks
+  again. Release builds follow the GitHub Releases; debug builds follow the debug prereleases CI publishes
+  (one per open PR plus `master`) and list every newer one. Install downloads the APK into a system install session
+  and Android asks to confirm; the first time it also asks to allow installing apps from Your Vitality.
+- **Private**: the only permissions are `INTERNET` and `REQUEST_INSTALL_PACKAGES`, used by the updater alone, which
+  sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets. The
+  profile is stored in a Preferences DataStore in the app private storage and workout plans in an on-device Room
+  database (`databases/your_vitality.db`), both excluded from cloud backup (device-to-device transfer is allowed).
 
 ## Tech stack
 
@@ -68,13 +74,17 @@ new version with a migration (destructive migrations are not allowed, user data 
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`, every PR to `master`): validates the PR title (Conventional Commits),
-  runs `./gradlew check` and uploads the debug APK as a workflow artifact.
+  runs `./gradlew check` and uploads the debug APK as a workflow artifact. For PRs from this repository it also
+  publishes that APK as the prerelease `debug-pr-<n>` (replaced on every push, deleted when the PR closes by
+  `debug-builds-cleanup.yml`), which debug builds of the app install from. Debug APKs get
+  `versionCode` = minutes since the epoch (`-PciVersionCode`), so each one installs over the previous one.
 - **Release** (`.github/workflows/release.yml`, every merge to `master`): semantic-release computes the
   next SemVer version from Conventional Commits, updates `CHANGELOG.md`, tags `vX.Y.Z` and creates the
   GitHub Release. A separate Gradle step (the only one that sees the signing secrets) then builds the
   signed APK (`-PreleaseVersion=X.Y.Z` → `versionName`, `versionCode = major*1000000 + minor*1000 + patch`)
   and attaches `your-vitality-X.Y.Z.apk` to the release. Merges with only non-releasable commits
-  (`chore`, `docs`, `ci`…) build but publish nothing.
+  (`chore`, `docs`, `ci`…) build but publish nothing. Every merge also publishes the `master` debug build as the
+  prerelease `debug-master`.
 
 ### Required repository secrets
 
