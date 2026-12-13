@@ -111,4 +111,22 @@
         <item quantity="other">%1$d ejercicios</item>
     </plurals>
     <string name="workout_plans_storage_error">No se han podido leer o actualizar tus planes. Inténtalo de nuevo.</string>
+
+    <string name="updates_title">Actualizaciones</string>
+    <string name="updates_installed">Versión instalada: %1$s</string>
+    <string name="updates_channel_debug">Builds de depuración publicadas por la CI</string>
+    <string name="updates_check">Buscar actualizaciones</string>
+    <string name="updates_checking">Buscando…</string>
+    <string name="updates_up_to_date">Estás al día.</string>
+    <string name="updates_install">Instalar</string>
+    <string name="updates_downloading">Descargando…</string>
+    <string name="updates_size_mb">%1$s MB</string>
+    <string name="updates_check_failed">No se han podido buscar actualizaciones. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="updates_download_failed">No se ha podido descargar la actualización. Inténtalo de nuevo.</string>
+    <string name="updates_install_failed">La actualización no se ha instalado.</string>
+    <string name="updates_install_permission">Permite a Your Vitality instalar aplicaciones en los ajustes que se acaban de abrir y vuelve a pulsar Instalar.</string>
+    <string name="updates_prompt_title">Actualización disponible</string>
+    <string name="updates_prompt_text">La versión %1$s está lista para instalar.</string>
+    <string name="updates_prompt_view">Ver</string>
+    <string name="updates_prompt_later">Más tarde</string>
 </resources>

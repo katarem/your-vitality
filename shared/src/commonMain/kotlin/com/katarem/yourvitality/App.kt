@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -38,16 +39,24 @@ import com.katarem.yourvitality.navigation.WorkoutPlansRoute
 import com.katarem.yourvitality.ui.home.HomeScreen
 import com.katarem.yourvitality.ui.profile.ProfileScreen
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
+import com.katarem.yourvitality.ui.update.UpdateAvailableDialog
+import com.katarem.yourvitality.ui.update.UpdatesEvent
+import com.katarem.yourvitality.ui.update.UpdatesSection
+import com.katarem.yourvitality.ui.update.UpdatesViewModel
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorScreen
 import com.katarem.yourvitality.ui.workout.list.WorkoutPlansScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun App() {
     YourVitalityTheme {
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
+        // Scoped to the activity: checks for updates once per launch and survives tab switches.
+        val updatesViewModel: UpdatesViewModel = koinViewModel()
+        val updatesState by updatesViewModel.state.collectAsStateWithLifecycle()
         Scaffold(
             bottomBar = {
                 AppNavigationBar(
@@ -61,7 +70,19 @@ fun App() {
         ) { padding ->
             AppNavHost(
                 navController = navController,
+                updatesSection = { UpdatesSection(state = updatesState, onEvent = updatesViewModel::onEvent) },
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+            )
+        }
+        val launchUpdate = updatesState.updates.firstOrNull()
+        if (updatesState.showLaunchPrompt && launchUpdate != null) {
+            UpdateAvailableDialog(
+                update = launchUpdate,
+                onView = {
+                    updatesViewModel.onEvent(UpdatesEvent.LaunchPromptDismissed)
+                    navController.navigateToTopLevel(TopLevelDestination.PROFILE)
+                },
+                onDismiss = { updatesViewModel.onEvent(UpdatesEvent.LaunchPromptDismissed) },
             )
         }
     }
@@ -70,6 +91,7 @@ fun App() {
 @Composable
 private fun AppNavHost(
     navController: NavHostController,
+    updatesSection: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
@@ -106,7 +128,7 @@ private fun AppNavHost(
                 )
             }
         }
-        composable<ProfileRoute> { ProfileScreen() }
+        composable<ProfileRoute> { ProfileScreen(footer = updatesSection) }
     }
 }
 

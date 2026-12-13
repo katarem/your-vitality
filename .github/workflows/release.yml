@@ -82,3 +82,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.semantic-release.outputs.version }}
         run: gh release upload "v$VERSION" "$RUNNER_TEMP/your-vitality-$VERSION.apk" --repo "$GITHUB_REPOSITORY"
+
+  debug-build:
+    name: Publish master debug build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # creates the debug-master prerelease the debug app updates from
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Same versionCode scheme as the PR debug builds (see ci.yml), so master and PR builds update each other.
+      - name: Build debug APK
+        run: |
+          version_code=$(( $(date +%s) / 60 ))
+          ./gradlew :androidApp:assembleDebug -PciVersionCode="$version_code" -PciVersionName="master.${GITHUB_SHA::7}"
+          mkdir -p build/debug-apk
+          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk "build/debug-apk/your-vitality-debug-$version_code.apk"
+
+      - name: Publish as prerelease debug-master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/publish-debug-build.sh master "master" "$GITHUB_SHA" build/debug-apk/*.apk

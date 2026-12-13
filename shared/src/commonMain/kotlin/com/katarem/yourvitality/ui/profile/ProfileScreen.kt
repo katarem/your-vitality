@@ -56,13 +56,15 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** [footer] is shown below the profile form, e.g. the app updates section. */
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = koinViewModel(),
+    footer: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ProfileContent(state = state, modifier = modifier, onEvent = viewModel::onEvent)
+    ProfileContent(state = state, modifier = modifier, onEvent = viewModel::onEvent, footer = footer)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +72,7 @@ fun ProfileScreen(
 fun ProfileContent(
     state: ProfileUiState,
     modifier: Modifier = Modifier,
+    footer: @Composable () -> Unit = {},
     onEvent: (ProfileEvent) -> Unit,
 ) {
     Scaffold(
@@ -80,6 +83,7 @@ fun ProfileContent(
     ) { padding ->
         ProfileForm(
             state = state,
+            footer = footer,
             onEvent = onEvent,
             // The keyboard covers the form under edge-to-edge, so the scroll viewport shrinks by the IME height
             // not already taken by the bars around it (consumed as part of the scaffold padding).
@@ -96,6 +100,7 @@ fun ProfileContent(
 @Composable
 private fun ProfileForm(
     state: ProfileUiState,
+    footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     onEvent: (ProfileEvent) -> Unit,
 ) {
@@ -154,6 +159,7 @@ private fun ProfileForm(
         state.targetKcal?.let { targetKcal ->
             TargetCard(targetKcal = targetKcal, floorApplied = state.floorApplied)
         }
+        footer()
     }
 }
 

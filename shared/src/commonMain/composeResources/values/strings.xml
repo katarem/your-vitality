@@ -111,4 +111,22 @@
         <item quantity="other">%1$d exercises</item>
     </plurals>
     <string name="workout_plans_storage_error">Your plans could not be read or updated. Please try again.</string>
+
+    <string name="updates_title">App updates</string>
+    <string name="updates_installed">Installed version: %1$s</string>
+    <string name="updates_channel_debug">Debug builds published by CI</string>
+    <string name="updates_check">Check for updates</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_up_to_date">You are up to date.</string>
+    <string name="updates_install">Install</string>
+    <string name="updates_downloading">Downloading…</string>
+    <string name="updates_size_mb">%1$s MB</string>
+    <string name="updates_check_failed">Could not check for updates. Check your connection and try again.</string>
+    <string name="updates_download_failed">The update could not be downloaded. Please try again.</string>
+    <string name="updates_install_failed">The update was not installed.</string>
+    <string name="updates_install_permission">Allow Your Vitality to install apps in the settings that just opened, then tap Install again.</string>
+    <string name="updates_prompt_title">Update available</string>
+    <string name="updates_prompt_text">Version %1$s is ready to install.</string>
+    <string name="updates_prompt_view">View</string>
+    <string name="updates_prompt_later">Later</string>
 </resources>
