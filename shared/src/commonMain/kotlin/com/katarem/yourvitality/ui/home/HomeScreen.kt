@@ -2,9 +2,15 @@ package com.katarem.yourvitality.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -13,24 +19,40 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katarem.yourvitality.resources.Res
+import com.katarem.yourvitality.resources.home_create_plan
+import com.katarem.yourvitality.resources.home_exercise_bodyweight
+import com.katarem.yourvitality.resources.home_exercise_weighted
 import com.katarem.yourvitality.resources.home_greeting
+import com.katarem.yourvitality.resources.home_next_workout
+import com.katarem.yourvitality.resources.home_no_plan
+import com.katarem.yourvitality.resources.home_rest_day
+import com.katarem.yourvitality.resources.home_storage_error
 import com.katarem.yourvitality.resources.home_streak
 import com.katarem.yourvitality.resources.home_title
-import com.katarem.yourvitality.ui.theme.YourVitalityTheme
+import com.katarem.yourvitality.resources.home_todays_workout
+import com.katarem.yourvitality.ui.workout.dayOfWeekLabel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** [onCreatePlan] opens the new-plan form (inside the Plans tab) from the "Create a plan" button. */
 @Composable
 fun HomeScreen(
+    onCreatePlan: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state = state, modifier = modifier)
+    // "Today" may have changed while Home was in the back stack or the app was in the background.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onScreenResumed()
+        onPauseOrDispose { }
+    }
+    HomeContent(state = state, modifier = modifier, onCreatePlan = onCreatePlan)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +60,7 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeUiState,
     modifier: Modifier = Modifier,
+    onCreatePlan: () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
@@ -46,7 +69,12 @@ fun HomeContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -57,22 +85,84 @@ fun HomeContent(
                 text = stringResource(Res.string.home_streak, state.streakDays),
                 style = MaterialTheme.typography.bodyLarge,
             )
+            if (state.storageError) {
+                Text(
+                    text = stringResource(Res.string.home_storage_error),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag(HomeTags.STORAGE_ERROR),
+                )
+            }
+            state.todaysWorkout?.let { todaysWorkout ->
+                TodaysWorkoutCard(todaysWorkout = todaysWorkout, onCreatePlan = onCreatePlan)
+            }
         }
     }
 }
 
-@Preview
 @Composable
-private fun HomeContentPreview() {
-    YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = HomeUiState(streakDays = 3))
+private fun TodaysWorkoutCard(
+    todaysWorkout: TodaysWorkoutUi,
+    onCreatePlan: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(HomeTags.TODAYS_WORKOUT)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (todaysWorkout) {
+                TodaysWorkoutUi.NoActivePlan -> NoPlan(onCreatePlan = onCreatePlan)
+                is TodaysWorkoutUi.Rest -> RestDay(rest = todaysWorkout)
+                is TodaysWorkoutUi.Training -> Training(training = todaysWorkout)
+            }
+        }
     }
 }
 
-@Preview
 @Composable
-private fun HomeContentDarkPreview() {
-    YourVitalityTheme(darkTheme = true) {
-        HomeContent(state = HomeUiState(streakDays = 3))
+private fun NoPlan(onCreatePlan: () -> Unit) {
+    Text(text = stringResource(Res.string.home_no_plan), style = MaterialTheme.typography.titleMedium)
+    Button(onClick = onCreatePlan, modifier = Modifier.testTag(HomeTags.CREATE_PLAN)) {
+        Text(stringResource(Res.string.home_create_plan))
     }
+}
+
+@Composable
+private fun RestDay(rest: TodaysWorkoutUi.Rest) {
+    CardTitle(planName = rest.planName)
+    Text(text = stringResource(Res.string.home_rest_day), style = MaterialTheme.typography.titleLarge)
+    Text(
+        text = stringResource(Res.string.home_next_workout, stringResource(dayOfWeekLabel(rest.nextTrainingDay))),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}
+
+@Composable
+private fun Training(training: TodaysWorkoutUi.Training) {
+    CardTitle(planName = training.planName)
+    training.exercises.forEach { exercise ->
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Text(text = exercise.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(
+                text =
+                    if (exercise.weightKg != null) {
+                        stringResource(
+                            Res.string.home_exercise_weighted,
+                            exercise.sets,
+                            exercise.reps,
+                            exercise.weightKg,
+                        )
+                    } else {
+                        stringResource(Res.string.home_exercise_bodyweight, exercise.sets, exercise.reps)
+                    },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardTitle(planName: String) {
+    Text(text = stringResource(Res.string.home_todays_workout), style = MaterialTheme.typography.titleMedium)
+    Text(
+        text = planName,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

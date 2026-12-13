@@ -3,7 +3,17 @@
     <string name="home_greeting">Ready to train today?</string>
     <string name="home_streak">Current streak: %1$d days</string>
 
+    <string name="home_todays_workout">Today's workout</string>
+    <string name="home_exercise_weighted">%1$d x %2$d · %3$s kg</string>
+    <string name="home_exercise_bodyweight">%1$d x %2$d</string>
+    <string name="home_rest_day">Rest day</string>
+    <string name="home_next_workout">Next workout: %1$s</string>
+    <string name="home_no_plan">No workout plan yet</string>
+    <string name="home_create_plan">Create a plan</string>
+    <string name="home_storage_error">Your workout plan could not be read. Please try again.</string>
+
     <string name="nav_home">Home</string>
+    <string name="nav_plans">Plans</string>
     <string name="nav_profile">Profile</string>
 
     <string name="profile_title">Your profile</string>
@@ -40,4 +50,65 @@
     <string name="profile_error_invalid_number">Enter a valid number</string>
     <string name="profile_error_weight_out_of_range">Weight must be between 30 and 300 kg</string>
     <string name="profile_error_height_out_of_range">Height must be between 100 and 250 cm</string>
+
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+    <string name="day_short_monday">Mon</string>
+    <string name="day_short_tuesday">Tue</string>
+    <string name="day_short_wednesday">Wed</string>
+    <string name="day_short_thursday">Thu</string>
+    <string name="day_short_friday">Fri</string>
+    <string name="day_short_saturday">Sat</string>
+    <string name="day_short_sunday">Sun</string>
+
+    <string name="workout_view_edit">Edit plan</string>
+    <string name="workout_view_exercise_weighted">%1$s · %2$d x %3$d · %4$s kg</string>
+    <string name="workout_view_exercise_bodyweight">%1$s · %2$d x %3$d</string>
+    <string name="workout_editor_discard">Discard changes</string>
+    <string name="workout_editor_title_new">New plan</string>
+    <string name="workout_editor_title_edit">Edit plan</string>
+    <string name="workout_editor_back">Back</string>
+    <string name="workout_editor_delete">Delete plan</string>
+    <string name="workout_editor_last_plan_notice">Your only plan can't be deleted. Create another plan first.</string>
+    <string name="workout_editor_name_label">Plan name</string>
+    <string name="workout_editor_days_label">Training days</string>
+    <string name="workout_editor_add_exercise">Add exercise</string>
+    <string name="workout_editor_exercise_name_label">Exercise</string>
+    <string name="workout_editor_sets_label">Sets</string>
+    <string name="workout_editor_reps_label">Reps</string>
+    <string name="workout_editor_uses_weight">Uses weight</string>
+    <string name="workout_editor_weight_label">Weight (kg)</string>
+    <string name="workout_editor_remove_exercise">Remove exercise</string>
+    <string name="workout_editor_save">Save</string>
+    <string name="workout_editor_delete_title">Delete this plan?</string>
+    <string name="workout_editor_delete_message">“%1$s” and all its exercises will be deleted.</string>
+    <string name="workout_editor_delete_confirm">Delete</string>
+    <string name="workout_editor_delete_cancel">Cancel</string>
+    <string name="workout_editor_storage_error">The plan could not be read or saved. Please try again.</string>
+
+    <string name="workout_error_required">This field is required</string>
+    <string name="workout_error_name_too_long">Use at most 40 characters</string>
+    <string name="workout_error_invalid_whole_number">Enter a whole number</string>
+    <string name="workout_error_invalid_number">Enter a valid number</string>
+    <string name="workout_error_sets_out_of_range">Sets must be between 1 and 20</string>
+    <string name="workout_error_reps_out_of_range">Reps must be between 1 and 100</string>
+    <string name="workout_error_weight_out_of_range">Weight must be between 0.5 and 500 kg</string>
+    <string name="workout_error_no_training_days">Select at least one training day</string>
+    <string name="workout_error_day_without_exercises">Add at least one exercise to this day</string>
+
+    <string name="workout_plans_title">Workout plans</string>
+    <string name="workout_plans_new">New plan</string>
+    <string name="workout_plans_empty">You have no workout plans yet. Create one to see today's workout on Home.</string>
+    <string name="workout_plans_active">Active</string>
+    <string name="workout_plans_set_active">Set as active</string>
+    <plurals name="workout_plans_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="workout_plans_storage_error">Your plans could not be read or updated. Please try again.</string>
 </resources>

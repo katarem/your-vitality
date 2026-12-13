@@ -3,6 +3,9 @@ package com.katarem.yourvitality.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.room.Room
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +20,9 @@ import kotlin.time.Clock
 /** File name of the profile DataStore inside the app private `filesDir` (excluded from cloud backup). */
 const val USER_PROFILE_DATASTORE_FILE = "user_profile.preferences_pb"
 
+/** File name of the Room database inside the app private `databases/` dir (excluded from cloud backup). */
+const val YOUR_VITALITY_DATABASE_FILE = "your_vitality.db"
+
 val androidPlatformModule =
     module {
         single<Clock> { Clock.System }
@@ -28,5 +34,14 @@ val androidPlatformModule =
             PreferenceDataStoreFactory.createWithPath(scope = CoroutineScope(ioDispatcher + SupervisorJob())) {
                 androidContext().filesDir.resolve(USER_PROFILE_DATASTORE_FILE).toOkioPath()
             }
+        }
+        single<YourVitalityDatabase> {
+            Room
+                .databaseBuilder<YourVitalityDatabase>(
+                    context = androidContext(),
+                    name = androidContext().getDatabasePath(YOUR_VITALITY_DATABASE_FILE).absolutePath,
+                ).setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(get<CoroutineDispatcher>(IoDispatcher))
+                .build()
         }
     }

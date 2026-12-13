@@ -102,4 +102,7 @@ dependencies {
     testImplementation(libs.androidx.datastore.preferences.core)
     testImplementation(libs.okio)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Types used by TestYourVitalityApplication and the Room repository test to build the database.
+    testImplementation(libs.androidx.room.runtime)
+    testImplementation(libs.androidx.sqlite.framework)
 }

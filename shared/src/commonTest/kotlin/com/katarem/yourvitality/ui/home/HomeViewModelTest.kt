@@ -1,18 +1,251 @@
 package com.katarem.yourvitality.ui.home
 
-import app.cash.turbine.test
+import com.katarem.yourvitality.domain.workout.Exercise
+import com.katarem.yourvitality.domain.workout.ExerciseLoad
+import com.katarem.yourvitality.domain.workout.TrainingDay
+import com.katarem.yourvitality.domain.workout.WorkoutPlan
+import com.katarem.yourvitality.domain.workout.WorkoutPlans
+import com.katarem.yourvitality.platform.TimeZoneProvider
+import com.katarem.yourvitality.ui.workout.FakeWorkoutPlanRepository
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.TimeZone
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
-    @Test
-    fun initialStateHasNoStreak() =
-        runTest {
-            val viewModel = HomeViewModel()
+    private val squat = Exercise("Squat", sets = 4, reps = 8, load = ExerciseLoad.Weighted(60.0))
+    private val pushUp = Exercise("Push-up", sets = 3, reps = 15, load = ExerciseLoad.Bodyweight)
+    private val lunge = Exercise("Lunge", sets = 3, reps = 12, load = ExerciseLoad.Weighted(12.5))
+    private val fullBody =
+        WorkoutPlan(
+            id = 1,
+            name = "Full body",
+            days =
+                listOf(
+                    TrainingDay(DayOfWeek.MONDAY, listOf(squat, pushUp)),
+                    TrainingDay(DayOfWeek.TUESDAY, listOf(lunge)),
+                    TrainingDay(DayOfWeek.THURSDAY, listOf(pushUp)),
+                ),
+        )
 
-            viewModel.state.test {
-                assertEquals(HomeUiState(streakDays = 0), awaitItem())
-            }
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun initialStateIsLoadingWithNoStreak() =
+        runTest {
+            val viewModel = createViewModel(FakeWorkoutPlanRepository())
+
+            assertEquals(HomeUiState(streakDays = 0, isLoading = true), viewModel.state.value)
         }
+
+    @Test
+    fun trainingDayShowsWeightedAndBodyweightExercisesInOrder() =
+        runTest {
+            val viewModel = createViewModel(repositoryWith(fullBody))
+            advanceUntilIdle()
+
+            assertEquals(
+                HomeUiState(
+                    streakDays = 0,
+                    isLoading = false,
+                    todaysWorkout =
+                        TodaysWorkoutUi.Training(
+                            planName = "Full body",
+                            exercises =
+                                persistentListOf(
+                                    TodaysExerciseUi(name = "Squat", sets = 4, reps = 8, weightKg = "60"),
+                                    TodaysExerciseUi(name = "Push-up", sets = 3, reps = 15, weightKg = null),
+                                ),
+                        ),
+                ),
+                viewModel.state.value,
+            )
+        }
+
+    @Test
+    fun restDayShowsTheNextTrainingWeekday() =
+        runTest {
+            // Wednesday 2027-01-06 10:00 in Madrid.
+            val viewModel = createViewModel(repositoryWith(fullBody), now = Instant.parse("2027-01-06T09:00:00Z"))
+            advanceUntilIdle()
+
+            assertEquals(
+                TodaysWorkoutUi.Rest(planName = "Full body", nextTrainingDay = DayOfWeek.THURSDAY),
+                viewModel.state.value.todaysWorkout,
+            )
+        }
+
+    @Test
+    fun noPlanAsksToCreateOne() =
+        runTest {
+            val viewModel = createViewModel(FakeWorkoutPlanRepository())
+            advanceUntilIdle()
+
+            assertEquals(TodaysWorkoutUi.NoActivePlan, viewModel.state.value.todaysWorkout)
+        }
+
+    @Test
+    fun todayIsTheDateInTheUsersTimeZone() =
+        runTest {
+            // 23:30 on Monday in UTC is already 00:30 on Tuesday in Madrid.
+            val lateMonday = Instant.parse("2027-01-04T23:30:00Z")
+            val madrid =
+                createViewModel(repositoryWith(fullBody), now = lateMonday, timeZone = TimeZone.of("Europe/Madrid"))
+            val utc = createViewModel(repositoryWith(fullBody), now = lateMonday, timeZone = TimeZone.UTC)
+            advanceUntilIdle()
+
+            val tuesday = TodaysExerciseUi(name = "Lunge", sets = 3, reps = 12, weightKg = "12.5")
+            assertEquals(
+                TodaysWorkoutUi.Training("Full body", persistentListOf(tuesday)),
+                madrid.state.value.todaysWorkout,
+            )
+            assertEquals(
+                listOf("Squat", "Push-up"),
+                (utc.state.value.todaysWorkout as TodaysWorkoutUi.Training).exercises.map { it.name },
+            )
+        }
+
+    @Test
+    fun followsTheActivePlanWhenPlansChange() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository()
+            val viewModel = createViewModel(repository)
+            advanceUntilIdle()
+
+            repository.save(fullBody.copy(id = 0))
+            advanceUntilIdle()
+            assertEquals("Full body", (viewModel.state.value.todaysWorkout as TodaysWorkoutUi.Training).planName)
+
+            val upperBody =
+                WorkoutPlan(
+                    id = 0,
+                    name = "Upper body",
+                    days =
+                        listOf(
+                            TrainingDay(
+                                DayOfWeek.MONDAY,
+                                listOf(Exercise("Bench press", 4, 8, ExerciseLoad.Weighted(40.0))),
+                            ),
+                        ),
+                )
+            val upperBodyId = repository.save(upperBody)
+            repository.setActive(upperBodyId)
+            advanceUntilIdle()
+
+            assertEquals(
+                TodaysWorkoutUi.Training(
+                    planName = "Upper body",
+                    exercises =
+                        persistentListOf(
+                            TodaysExerciseUi(name = "Bench press", sets = 4, reps = 8, weightKg = "40"),
+                        ),
+                ),
+                viewModel.state.value.todaysWorkout,
+            )
+        }
+
+    @Test
+    fun readFailureShowsStorageErrorAndKeepsTheStreak() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository()
+            repository.failOnRead = true
+            val viewModel = createViewModel(repository)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertTrue(state.storageError)
+            assertNull(state.todaysWorkout)
+            assertEquals(0, state.streakDays)
+        }
+
+    @Test
+    fun resumingOnANewDayShowsThatDaysWorkout() =
+        runTest {
+            // Monday 21:00 in Madrid.
+            val clock = MutableClock(Instant.parse("2027-01-04T20:00:00Z"))
+            val viewModel =
+                HomeViewModel(
+                    repository = repositoryWith(fullBody),
+                    clock = clock,
+                    timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
+                )
+            advanceUntilIdle()
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+
+            // Tuesday 08:00 in Madrid: nothing changes until Home is resumed.
+            clock.now = Instant.parse("2027-01-05T07:00:00Z")
+            advanceUntilIdle()
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertEquals(listOf("Lunge"), viewModel.exerciseNames())
+        }
+
+    @Test
+    fun resumingOnTheSameDayKeepsTheWorkout() =
+        runTest {
+            val clock = MutableClock(Instant.parse("2027-01-04T09:00:00Z"))
+            val viewModel =
+                HomeViewModel(
+                    repository = repositoryWith(fullBody),
+                    clock = clock,
+                    timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
+                )
+            advanceUntilIdle()
+            val before = viewModel.state.value
+
+            clock.now = Instant.parse("2027-01-04T22:59:00Z")
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertEquals(before, viewModel.state.value)
+        }
+
+    private fun HomeViewModel.exerciseNames(): List<String> =
+        (state.value.todaysWorkout as TodaysWorkoutUi.Training).exercises.map { it.name }
+
+    private fun repositoryWith(plan: WorkoutPlan) =
+        FakeWorkoutPlanRepository(WorkoutPlans(listOf(plan), activePlanId = plan.id))
+
+    private fun createViewModel(
+        repository: FakeWorkoutPlanRepository,
+        // Monday 2027-01-04 10:00 in Madrid.
+        now: Instant = Instant.parse("2027-01-04T09:00:00Z"),
+        timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
+    ) = HomeViewModel(
+        repository = repository,
+        clock = MutableClock(now),
+        timeZoneProvider = TimeZoneProvider { timeZone },
+    )
+
+    private class MutableClock(
+        var now: Instant,
+    ) : Clock {
+        override fun now(): Instant = now
+    }
 }
