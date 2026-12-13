@@ -246,6 +246,39 @@ class MealLogFlowTest {
     }
 
     @Test
+    fun logMealFromHomeShowsTodayEvenIfMealsWasLeftOnAPastDay() {
+        openMealsTab()
+        clickTag(MealTags.PREVIOUS_DAY)
+        await(hasTestTag(MealTags.DATE) and hasText("Sunday, 3 January"))
+        openTab(TopLevelDestination.HOME)
+
+        clickTag(HomeTags.LOG_MEAL)
+        await(hasTestTag(MealTags.NAME))
+        composeRule.onNodeWithText("Monday, 4 January").assertIsDisplayed()
+        clickTag(MealTags.type(MealType.LUNCH))
+        fillAndSave(name = "Paella", kcal = "650")
+
+        await(hasTestTag(MealTags.DATE) and hasText("Today"))
+        await(hasText("Paella") and isInGroup(MealType.LUNCH))
+        composeRule.onNodeWithTag(MealTags.CONSUMED).assert(hasText("650 kcal"))
+    }
+
+    @Test
+    fun cancelLogMealFromHomeShowsTodayEvenIfMealsWasLeftOnAPastDay() {
+        openMealsTab()
+        clickTag(MealTags.PREVIOUS_DAY)
+        await(hasTestTag(MealTags.DATE) and hasText("Sunday, 3 January"))
+        openTab(TopLevelDestination.HOME)
+
+        clickTag(HomeTags.LOG_MEAL)
+        await(hasTestTag(MealTags.NAME))
+        tapTag(MealTags.CANCEL)
+
+        await(hasTestTag(MealTags.DATE) and hasText("Today"))
+        composeRule.onNodeWithTag(MealTags.NEXT_DAY).assertIsNotEnabled()
+    }
+
+    @Test
     fun homeCardWithoutProfileInvitesToSetItUp() {
         val inHomeCard = hasAnyAncestor(hasTestTag(HomeTags.TODAYS_CALORIES))
         await(hasTestTag(MealTags.CONSUMED) and hasText("0 kcal") and inHomeCard)

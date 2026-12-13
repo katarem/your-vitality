@@ -92,9 +92,11 @@ private fun AppNavHost(
                         navController.navigate(WorkoutPlanEditorRoute()) { popUpTo<WorkoutPlansRoute>() }
                     },
                 // Same pattern for meals: the form for today opens over the Meals tab's day view, so Save,
-                // Cancel or back land on the day view; no meal type is preselected.
+                // Cancel or back land on the day view; no meal type is preselected. The tab's saved state is
+                // cleared first, so the day view starts on today instead of a past day the user left it on.
                 onLogMeal =
                     backStackEntry.dropUnlessResumed { date ->
+                        navController.clearBackStack<MealsGraph>()
                         navController.navigateToTopLevel(TopLevelDestination.MEALS)
                         navController.navigate(newMealEntryRoute(date)) { popUpTo<MealLogRoute>() }
                     },
