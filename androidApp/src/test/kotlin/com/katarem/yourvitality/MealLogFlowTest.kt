@@ -31,8 +31,11 @@ import com.katarem.yourvitality.domain.profile.WeightGoal
 import com.katarem.yourvitality.navigation.TopLevelDestination
 import com.katarem.yourvitality.ui.home.HomeTags
 import com.katarem.yourvitality.ui.meal.MealTags
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -48,7 +51,7 @@ import org.robolectric.annotation.Config
  * Meal logging end to end with the real app wiring: a fresh in-memory database and profile per test and a fixed
  * clock on Monday 2027-01-04 10:00 in Madrid. The reference profile targets 1542 kcal a day.
  */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en")
 class MealLogFlowTest {
@@ -76,7 +79,7 @@ class MealLogFlowTest {
             ).assert(hasText("650 kcal") and isInGroup(MealType.LUNCH))
         composeRule.onNodeWithTag(MealTags.subtotal(MealType.LUNCH)).assert(hasText("650 kcal"))
         composeRule.onNode(hasText("Paella") and isInGroup(MealType.DINNER)).assertDoesNotExist()
-        val stored = runBlocking { mealLogRepository().entriesOn(LocalDate(2027, 1, 4)).first() }
+        val stored = onBackgroundThread { mealLogRepository().entriesOn(LocalDate(2027, 1, 4)).first() }
         assertEquals(listOf("Paella" to 650), stored.map { it.name to it.kcal })
         assertEquals(MealType.LUNCH, stored.single().mealType)
     }
@@ -97,7 +100,7 @@ class MealLogFlowTest {
         clickTag(MealTags.SAVE)
         composeRule.onNodeWithText("Calories must be between 0 and 5000").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag(MealTags.SAVE).assertExists()
-        assertEquals(emptyList<MealEntry>(), runBlocking { mealLogRepository().entriesOn(TODAY).first() })
+        assertEquals(emptyList<MealEntry>(), onBackgroundThread { mealLogRepository().entriesOn(TODAY).first() })
     }
 
     @Test
@@ -206,7 +209,7 @@ class MealLogFlowTest {
         composeRule.onNodeWithText("Toast").assertDoesNotExist()
         composeRule.onNodeWithTag(MealTags.CONSUMED).assert(hasText("650 kcal"))
         composeRule.onNodeWithTag(MealTags.NEXT_DAY).assertIsNotEnabled()
-        val sunday = runBlocking { mealLogRepository().entriesOn(LocalDate(2027, 1, 3)).first() }
+        val sunday = onBackgroundThread { mealLogRepository().entriesOn(LocalDate(2027, 1, 3)).first() }
         assertEquals(listOf("Toast"), sunday.map { it.name })
     }
 
@@ -359,8 +362,18 @@ class MealLogFlowTest {
         await(hasTestTag(MealTags.DELETE_DIALOG))
     }
 
+    /**
+     * Runs [block] off the main thread while the test keeps pumping the main looper. A `runBlocking` here would block
+     * Robolectric's main thread, and any work the storage layer or a collector posts to it would then never run.
+     */
+    private fun <T> onBackgroundThread(block: suspend () -> T): T {
+        val result = CoroutineScope(Dispatchers.IO).async { block() }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { result.isCompleted }
+        return result.getCompleted()
+    }
+
     private fun saveReferenceProfile() {
-        runBlocking { GlobalContext.get().get<UserProfileRepository>().save(REFERENCE_PROFILE) }
+        onBackgroundThread { GlobalContext.get().get<UserProfileRepository>().save(REFERENCE_PROFILE) }
     }
 
     private fun mealLogRepository(): MealLogRepository = GlobalContext.get().get()
