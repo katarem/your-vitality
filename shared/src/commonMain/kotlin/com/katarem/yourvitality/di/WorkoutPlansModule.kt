@@ -4,6 +4,8 @@ import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.data.workout.RoomWorkoutPlanRepository
 import com.katarem.yourvitality.data.workout.WorkoutPlanDao
 import com.katarem.yourvitality.domain.workout.WorkoutPlanRepository
+import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /** Workout plans; the [YourVitalityDatabase] itself is provided by the platform module. */
@@ -11,4 +13,6 @@ val workoutPlansModule =
     module {
         single<WorkoutPlanDao> { get<YourVitalityDatabase>().workoutPlanDao() }
         single<WorkoutPlanRepository> { RoomWorkoutPlanRepository(dao = get(), clock = get()) }
+        // The plan id is `null` for a new plan, passed with `parametersOf(planId)`.
+        viewModel { params -> WorkoutPlanEditorViewModel(planId = params.getOrNull<Long>(), repository = get()) }
     }

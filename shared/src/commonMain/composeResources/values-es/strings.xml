@@ -40,4 +40,50 @@
     <string name="profile_error_invalid_number">Introduce un número válido</string>
     <string name="profile_error_weight_out_of_range">El peso debe estar entre 30 y 300 kg</string>
     <string name="profile_error_height_out_of_range">La altura debe estar entre 100 y 250 cm</string>
+
+    <string name="day_monday">Lunes</string>
+    <string name="day_tuesday">Martes</string>
+    <string name="day_wednesday">Miércoles</string>
+    <string name="day_thursday">Jueves</string>
+    <string name="day_friday">Viernes</string>
+    <string name="day_saturday">Sábado</string>
+    <string name="day_sunday">Domingo</string>
+    <string name="day_short_monday">Lun</string>
+    <string name="day_short_tuesday">Mar</string>
+    <string name="day_short_wednesday">Mié</string>
+    <string name="day_short_thursday">Jue</string>
+    <string name="day_short_friday">Vie</string>
+    <string name="day_short_saturday">Sáb</string>
+    <string name="day_short_sunday">Dom</string>
+
+    <string name="workout_editor_title_new">Nuevo plan</string>
+    <string name="workout_editor_title_edit">Editar plan</string>
+    <string name="workout_editor_back">Volver</string>
+    <string name="workout_editor_delete">Eliminar plan</string>
+    <string name="workout_editor_last_plan_notice">Tu único plan no se puede eliminar. Crea otro plan antes.</string>
+    <string name="workout_editor_name_label">Nombre del plan</string>
+    <string name="workout_editor_days_label">Días de entrenamiento</string>
+    <string name="workout_editor_add_exercise">Añadir ejercicio</string>
+    <string name="workout_editor_exercise_name_label">Ejercicio</string>
+    <string name="workout_editor_sets_label">Series</string>
+    <string name="workout_editor_reps_label">Repeticiones</string>
+    <string name="workout_editor_uses_weight">Usa peso</string>
+    <string name="workout_editor_weight_label">Peso (kg)</string>
+    <string name="workout_editor_remove_exercise">Quitar ejercicio</string>
+    <string name="workout_editor_save">Guardar</string>
+    <string name="workout_editor_delete_title">¿Eliminar este plan?</string>
+    <string name="workout_editor_delete_message">Se eliminarán «%1$s» y todos sus ejercicios.</string>
+    <string name="workout_editor_delete_confirm">Eliminar</string>
+    <string name="workout_editor_delete_cancel">Cancelar</string>
+    <string name="workout_editor_storage_error">No se ha podido leer o guardar el plan. Inténtalo de nuevo.</string>
+
+    <string name="workout_error_required">Este campo es obligatorio</string>
+    <string name="workout_error_name_too_long">Usa como máximo 40 caracteres</string>
+    <string name="workout_error_invalid_whole_number">Introduce un número entero</string>
+    <string name="workout_error_invalid_number">Introduce un número válido</string>
+    <string name="workout_error_sets_out_of_range">Las series deben estar entre 1 y 20</string>
+    <string name="workout_error_reps_out_of_range">Las repeticiones deben estar entre 1 y 100</string>
+    <string name="workout_error_weight_out_of_range">El peso debe estar entre 0,5 y 500 kg</string>
+    <string name="workout_error_no_training_days">Selecciona al menos un día de entrenamiento</string>
+    <string name="workout_error_day_without_exercises">Añade al menos un ejercicio a este día</string>
 </resources>
