@@ -31,17 +31,44 @@ El trabajo se define por lo que debe ser cierto al terminar (resultados), no por
 - Presenta la lista al usuario y confirma que, si se cumplen esos resultados, el trabajo está hecho. Si falta o sobra alguno, ajústala antes de escribir código.
 - La lista acordada es el contrato del cambio: el plan, los tests, la revisión y la PR se refieren a ella por sus identificadores.
 
-## 3. Implementar contra los resultados
-- Cada paso del plan indica qué resultados persigue (`→ O1, O3`). Un paso que no persigue ningún resultado ni restricción sobra o revela un resultado no declarado: elimínalo o añade el resultado a la lista con el usuario.
-- Al delegar en un agente especialista, pásale la referencia al plan (`plan/<slug>` en engram o `<handoff>/plan.md`) y los IDs de los resultados que cubre su paso (regla `agent-handoff`).
-- Si al implementar descubres un resultado nuevo, avisa al usuario en lugar de cubrirlo sobre la marcha y, si lo acepta, pide al `architect` que lo añada al plan.
+## 3. Planificar
+- Guarda el plan (regla `agent-handoff`): en engram con `topic_key` `plan/<slug>` (`mem_search`; si existe, `mem_update`; si no, `mem_save`) o, sin engram, en `<handoff>/plan.md`. Es la referencia que leen `outcome-verifier`, `code-reviewer` y cualquier subagente al que delegues.
+- Escríbelo tú si el diseño es evidente con lo que ya sabes del código. Delega en `architect`, pasándole la tabla de resultados acordada, solo si hay que explorar muchos módulos o código desconocido, o comparar alternativas de diseño.
+- Formato:
 
-## 4. Verificar
+  ```
+  ## Objetivo
+  <una frase>
+
+  ## Rama propuesta
+  `<tipo>/<slug>`
+
+  ## Resultados esperados
+  <tabla acordada, con Restricciones y Fuera de alcance>
+
+  ## Diseño
+  <enfoque elegido y por qué; alternativas descartadas>
+
+  ## Pasos
+  1. <cambio concreto> — ficheros: <...> → O1
+
+  ## Tests
+  - <casos y nivel (unitario, integración, UI), indicando el resultado que verifica cada uno>
+  ```
+
+- Cada paso indica qué resultados persigue (`→ O1, O3`). Un paso que no persigue ningún resultado ni restricción sobra o revela un resultado no declarado: elimínalo o añade el resultado a la lista con el usuario.
+
+## 4. Implementar contra los resultados
+- Implementa tú cada paso con la skill de implementación del pack de la tecnología, escribiendo los tests junto al código (`/tdd-cycle` si el proyecto sigue TDD).
+- Delega en un agente especialista solo los pasos independientes que puedan ir en paralelo; pásale la referencia al plan y los IDs de los resultados que cubre su paso (regla `agent-handoff`).
+- Si al implementar descubres un resultado nuevo, avisa al usuario en lugar de cubrirlo sobre la marcha y, si lo acepta, añádelo al plan.
+
+## 5. Verificar
 - Delega en `outcome-verifier` con la referencia al plan; deja la verificación en `verification/<slug>` (o en `<handoff>/outcome-verifier.md`).
-- Por cada resultado `NO CUMPLIDO`, vuelve al paso 3 con la evidencia concreta. Por cada `NO VERIFICABLE`, haz la verificación ejecutable (un test, un script) o acuerda con el usuario cómo verificarlo.
+- Por cada resultado `NO CUMPLIDO`, corrígelo tú con la evidencia concreta y vuelve a verificar. Por cada `NO VERIFICABLE`, haz la verificación ejecutable (un test, un script) o acuerda con el usuario cómo verificarlo.
 - Repite hasta que todos estén `CUMPLIDO`.
 
-## 5. Registrar la evidencia
+## 6. Registrar la evidencia
 - Incluye la tabla final con la evidencia de cada resultado (tomada de `verification/<slug>` o de `<handoff>/outcome-verifier.md`) en el resumen al usuario y en la descripción de la PR (sección "Outcomes").
 
 ## Reglas
