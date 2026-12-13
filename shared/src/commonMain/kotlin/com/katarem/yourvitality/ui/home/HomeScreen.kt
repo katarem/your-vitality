@@ -24,25 +24,35 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katarem.yourvitality.resources.Res
+import com.katarem.yourvitality.resources.home_calories_storage_error
 import com.katarem.yourvitality.resources.home_create_plan
 import com.katarem.yourvitality.resources.home_exercise_bodyweight
 import com.katarem.yourvitality.resources.home_exercise_weighted
 import com.katarem.yourvitality.resources.home_greeting
+import com.katarem.yourvitality.resources.home_log_meal
 import com.katarem.yourvitality.resources.home_next_workout
 import com.katarem.yourvitality.resources.home_no_plan
 import com.katarem.yourvitality.resources.home_rest_day
 import com.katarem.yourvitality.resources.home_storage_error
 import com.katarem.yourvitality.resources.home_streak
 import com.katarem.yourvitality.resources.home_title
+import com.katarem.yourvitality.resources.home_todays_calories
 import com.katarem.yourvitality.resources.home_todays_workout
+import com.katarem.yourvitality.ui.meal.CalorieSummary
 import com.katarem.yourvitality.ui.workout.dayOfWeekLabel
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** [onCreatePlan] opens the new-plan form (inside the Plans tab) from the "Create a plan" button. */
+/**
+ * [onCreatePlan] opens the new-plan form (inside the Plans tab) from the "Create a plan" button, [onLogMeal] the
+ * meal entry form for today (inside the Meals tab) and [onSetUpProfile] the Profile tab.
+ */
 @Composable
 fun HomeScreen(
     onCreatePlan: () -> Unit,
+    onLogMeal: (LocalDate) -> Unit,
+    onSetUpProfile: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -52,7 +62,13 @@ fun HomeScreen(
         viewModel.onScreenResumed()
         onPauseOrDispose { }
     }
-    HomeContent(state = state, modifier = modifier, onCreatePlan = onCreatePlan)
+    HomeContent(
+        state = state,
+        modifier = modifier,
+        onCreatePlan = onCreatePlan,
+        onLogMeal = onLogMeal,
+        onSetUpProfile = onSetUpProfile,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,6 +77,8 @@ fun HomeContent(
     state: HomeUiState,
     modifier: Modifier = Modifier,
     onCreatePlan: () -> Unit,
+    onLogMeal: (LocalDate) -> Unit,
+    onSetUpProfile: () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
@@ -94,6 +112,37 @@ fun HomeContent(
             }
             state.todaysWorkout?.let { todaysWorkout ->
                 TodaysWorkoutCard(todaysWorkout = todaysWorkout, onCreatePlan = onCreatePlan)
+            }
+            if (state.caloriesStorageError) {
+                Text(
+                    text = stringResource(Res.string.home_calories_storage_error),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag(HomeTags.CALORIES_STORAGE_ERROR),
+                )
+            }
+            state.todaysCalories?.let { todaysCalories ->
+                TodaysCaloriesCard(
+                    todaysCalories = todaysCalories,
+                    onLogMeal = { onLogMeal(todaysCalories.date) },
+                    onSetUpProfile = onSetUpProfile,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodaysCaloriesCard(
+    todaysCalories: TodaysCaloriesUi,
+    onLogMeal: () -> Unit,
+    onSetUpProfile: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(HomeTags.TODAYS_CALORIES)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = stringResource(Res.string.home_todays_calories), style = MaterialTheme.typography.titleMedium)
+            CalorieSummary(summary = todaysCalories.summary, onSetUpProfile = onSetUpProfile)
+            Button(onClick = onLogMeal, modifier = Modifier.testTag(HomeTags.LOG_MEAL)) {
+                Text(stringResource(Res.string.home_log_meal))
             }
         }
     }

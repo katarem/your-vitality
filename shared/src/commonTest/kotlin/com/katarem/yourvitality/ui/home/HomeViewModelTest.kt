@@ -1,11 +1,16 @@
 package com.katarem.yourvitality.ui.home
 
+import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
+import com.katarem.yourvitality.domain.meal.MealEntry
+import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.domain.workout.Exercise
 import com.katarem.yourvitality.domain.workout.ExerciseLoad
 import com.katarem.yourvitality.domain.workout.TrainingDay
 import com.katarem.yourvitality.domain.workout.WorkoutPlan
 import com.katarem.yourvitality.domain.workout.WorkoutPlans
 import com.katarem.yourvitality.platform.TimeZoneProvider
+import com.katarem.yourvitality.ui.meal.FakeMealLogRepository
+import com.katarem.yourvitality.ui.meal.FakeUserProfileRepository
 import com.katarem.yourvitality.ui.workout.FakeWorkoutPlanRepository
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -79,6 +85,11 @@ class HomeViewModelTest {
                                     TodaysExerciseUi(name = "Squat", sets = 4, reps = 8, weightKg = "60"),
                                     TodaysExerciseUi(name = "Push-up", sets = 3, reps = 15, weightKg = null),
                                 ),
+                        ),
+                    todaysCalories =
+                        TodaysCaloriesUi(
+                            date = LocalDate(2027, 1, 4),
+                            summary = DailyCalorieSummary(consumedKcal = 0, targetKcal = null, remainingKcal = null),
                         ),
                 ),
                 viewModel.state.value,
@@ -189,6 +200,8 @@ class HomeViewModelTest {
             val viewModel =
                 HomeViewModel(
                     repository = repositoryWith(fullBody),
+                    mealLogRepository = FakeMealLogRepository(),
+                    profileRepository = FakeUserProfileRepository(),
                     clock = clock,
                     timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
                 )
@@ -213,6 +226,8 @@ class HomeViewModelTest {
             val viewModel =
                 HomeViewModel(
                     repository = repositoryWith(fullBody),
+                    mealLogRepository = FakeMealLogRepository(),
+                    profileRepository = FakeUserProfileRepository(),
                     clock = clock,
                     timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
                 )
@@ -226,6 +241,98 @@ class HomeViewModelTest {
             assertEquals(before, viewModel.state.value)
         }
 
+    @Test
+    fun todaysCaloriesCompareTheMealsLoggedTodayWithTheProfileTarget() =
+        runTest {
+            val meals = FakeMealLogRepository(listOf(meal(id = 1, date = LocalDate(2027, 1, 4), kcal = 650)))
+            val viewModel =
+                createViewModel(
+                    FakeWorkoutPlanRepository(),
+                    mealLogRepository = meals,
+                    profileRepository = FakeUserProfileRepository(FakeUserProfileRepository.referenceProfile),
+                )
+            advanceUntilIdle()
+
+            assertEquals(
+                TodaysCaloriesUi(LocalDate(2027, 1, 4), DailyCalorieSummary(650, 1542, 892)),
+                viewModel.state.value.todaysCalories,
+            )
+
+            meals.save(meal(id = 0, date = LocalDate(2027, 1, 4), kcal = 120))
+            advanceUntilIdle()
+            assertEquals(
+                DailyCalorieSummary(770, 1542, 772),
+                viewModel.state.value.todaysCalories
+                    ?.summary,
+            )
+        }
+
+    @Test
+    fun todaysCaloriesWithoutProfileHaveNoTarget() =
+        runTest {
+            val meals = FakeMealLogRepository(listOf(meal(id = 1, date = LocalDate(2027, 1, 4), kcal = 650)))
+            val viewModel = createViewModel(FakeWorkoutPlanRepository(), mealLogRepository = meals)
+            advanceUntilIdle()
+
+            assertEquals(
+                DailyCalorieSummary(650, null, null),
+                viewModel.state.value.todaysCalories
+                    ?.summary,
+            )
+        }
+
+    @Test
+    fun todaysCaloriesUseTheDateInTheUsersTimeZone() =
+        runTest {
+            val meals =
+                FakeMealLogRepository(
+                    listOf(
+                        meal(id = 1, date = LocalDate(2027, 1, 4), kcal = 650),
+                        meal(id = 2, date = LocalDate(2027, 1, 5), kcal = 300),
+                    ),
+                )
+            // 23:30 on Monday in UTC is already 00:30 on Tuesday in Madrid.
+            val viewModel =
+                createViewModel(
+                    FakeWorkoutPlanRepository(),
+                    now = Instant.parse("2027-01-04T23:30:00Z"),
+                    mealLogRepository = meals,
+                )
+            advanceUntilIdle()
+
+            assertEquals(
+                TodaysCaloriesUi(LocalDate(2027, 1, 5), DailyCalorieSummary(300, null, null)),
+                viewModel.state.value.todaysCalories,
+            )
+        }
+
+    @Test
+    fun mealLogReadFailureShowsItsOwnStorageErrorAndKeepsTheWorkout() =
+        runTest {
+            val meals = FakeMealLogRepository().apply { failOnRead = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), mealLogRepository = meals)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertTrue(state.caloriesStorageError)
+            assertNull(state.todaysCalories)
+            assertEquals(false, state.storageError)
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+        }
+
+    private fun meal(
+        id: Long,
+        date: LocalDate,
+        kcal: Int,
+    ) = MealEntry(
+        id = id,
+        date = date,
+        mealType = MealType.LUNCH,
+        name = "Meal $id",
+        kcal = kcal,
+        loggedAt = Instant.parse("${date}T12:00:00Z"),
+    )
+
     private fun HomeViewModel.exerciseNames(): List<String> =
         (state.value.todaysWorkout as TodaysWorkoutUi.Training).exercises.map { it.name }
 
@@ -237,8 +344,12 @@ class HomeViewModelTest {
         // Monday 2027-01-04 10:00 in Madrid.
         now: Instant = Instant.parse("2027-01-04T09:00:00Z"),
         timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
+        mealLogRepository: FakeMealLogRepository = FakeMealLogRepository(),
+        profileRepository: FakeUserProfileRepository = FakeUserProfileRepository(),
     ) = HomeViewModel(
         repository = repository,
+        mealLogRepository = mealLogRepository,
+        profileRepository = profileRepository,
         clock = MutableClock(now),
         timeZoneProvider = TimeZoneProvider { timeZone },
     )

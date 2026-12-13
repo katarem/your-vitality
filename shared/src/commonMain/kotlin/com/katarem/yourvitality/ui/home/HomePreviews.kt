@@ -2,9 +2,11 @@ package com.katarem.yourvitality.ui.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 
 private val previewTraining =
     HomeUiState(
@@ -18,13 +20,18 @@ private val previewTraining =
                         TodaysExerciseUi(name = "Push-up", sets = 3, reps = 15, weightKg = null),
                     ),
             ),
+        todaysCalories =
+            TodaysCaloriesUi(
+                date = LocalDate(2027, 1, 4),
+                summary = DailyCalorieSummary(consumedKcal = 650, targetKcal = 1542, remainingKcal = 892),
+            ),
     )
 
 @Preview
 @Composable
 private fun HomeContentTrainingPreview() {
     YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = previewTraining, onCreatePlan = {})
+        HomeContent(state = previewTraining, onCreatePlan = {}, onLogMeal = {}, onSetUpProfile = {})
     }
 }
 
@@ -32,7 +39,7 @@ private fun HomeContentTrainingPreview() {
 @Composable
 private fun HomeContentTrainingDarkPreview() {
     YourVitalityTheme(darkTheme = true) {
-        HomeContent(state = previewTraining, onCreatePlan = {})
+        HomeContent(state = previewTraining, onCreatePlan = {}, onLogMeal = {}, onSetUpProfile = {})
     }
 }
 
@@ -47,6 +54,8 @@ private fun HomeContentRestDayPreview() {
                     todaysWorkout = TodaysWorkoutUi.Rest(planName = "Full body", nextTrainingDay = DayOfWeek.WEDNESDAY),
                 ),
             onCreatePlan = {},
+            onLogMeal = {},
+            onSetUpProfile = {},
         )
     }
 }
@@ -56,8 +65,19 @@ private fun HomeContentRestDayPreview() {
 private fun HomeContentNoPlanPreview() {
     YourVitalityTheme(darkTheme = false) {
         HomeContent(
-            state = HomeUiState(isLoading = false, todaysWorkout = TodaysWorkoutUi.NoActivePlan),
+            state =
+                HomeUiState(
+                    isLoading = false,
+                    todaysWorkout = TodaysWorkoutUi.NoActivePlan,
+                    todaysCalories =
+                        TodaysCaloriesUi(
+                            date = LocalDate(2027, 1, 4),
+                            summary = DailyCalorieSummary(consumedKcal = 0, targetKcal = null, remainingKcal = null),
+                        ),
+                ),
             onCreatePlan = {},
+            onLogMeal = {},
+            onSetUpProfile = {},
         )
     }
 }
@@ -66,6 +86,7 @@ private fun HomeContentNoPlanPreview() {
 @Composable
 private fun HomeContentStorageErrorPreview() {
     YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = HomeUiState(isLoading = false, storageError = true), onCreatePlan = {})
+        HomeContent(state = HomeUiState(isLoading = false, storageError = true), onCreatePlan = {
+        }, onLogMeal = {}, onSetUpProfile = {})
     }
 }

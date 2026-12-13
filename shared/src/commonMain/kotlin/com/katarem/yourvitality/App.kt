@@ -81,7 +81,7 @@ private fun AppNavHost(
 ) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
         // Navigation callbacks of a screen run only while its entry is resumed, so a double tap navigates once.
-        composable<HomeRoute> {
+        composable<HomeRoute> { backStackEntry ->
             HomeScreen(
                 // The form opens inside the Plans tab, so Cancel or back from it lands on the plan list. The tab's
                 // restored screens above the list (a plan or an unsaved draft) are dropped: the form is always empty.
@@ -90,6 +90,14 @@ private fun AppNavHost(
                         navController.navigateToTopLevel(TopLevelDestination.PLANS)
                         navController.navigate(WorkoutPlanEditorRoute()) { popUpTo<WorkoutPlansRoute>() }
                     },
+                // Same pattern for meals: the form for today opens over the Meals tab's day view, so Save,
+                // Cancel or back land on the day view; no meal type is preselected.
+                onLogMeal =
+                    backStackEntry.dropUnlessResumed { date ->
+                        navController.navigateToTopLevel(TopLevelDestination.MEALS)
+                        navController.navigate(newMealEntryRoute(date)) { popUpTo<MealLogRoute>() }
+                    },
+                onSetUpProfile = dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
             )
         }
         navigation<PlansGraph>(startDestination = WorkoutPlansRoute) {
