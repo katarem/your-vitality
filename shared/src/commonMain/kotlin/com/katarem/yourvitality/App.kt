@@ -22,6 +22,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -121,31 +122,36 @@ private fun AppNavHost(
                 )
             }
         }
-        navigation<MealsGraph>(startDestination = MealLogRoute) {
-            composable<MealLogRoute> { backStackEntry ->
-                MealLogScreen(
-                    onOpenEntry =
-                        backStackEntry.dropUnlessResumed { entryId ->
-                            navController.navigate(MealEntryEditorRoute(entryId = entryId))
-                        },
-                    onAddEntry =
-                        backStackEntry.dropUnlessResumed { date, mealType ->
-                            navController.navigate(newMealEntryRoute(date, mealType))
-                        },
-                    onSetUpProfile =
-                        dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
-                )
-            }
-            composable<MealEntryEditorRoute> { backStackEntry ->
-                MealEntryEditorScreen(
-                    target = backStackEntry.toRoute<MealEntryEditorRoute>().toTarget(),
-                    onNavigateUp = dropUnlessResumed { navController.popBackStack() },
-                    // Pops this form only; not wrapped in dropUnlessResumed, like the plan editor's onFinished.
-                    onFinished = { navController.popBackStack<MealEntryEditorRoute>(inclusive = true) },
-                )
-            }
-        }
+        mealsGraph(navController)
         composable<ProfileRoute> { ProfileScreen() }
+    }
+}
+
+/** The Meals tab: the day view and, above it, the entry form. */
+private fun NavGraphBuilder.mealsGraph(navController: NavHostController) {
+    navigation<MealsGraph>(startDestination = MealLogRoute) {
+        composable<MealLogRoute> { backStackEntry ->
+            MealLogScreen(
+                onOpenEntry =
+                    backStackEntry.dropUnlessResumed { entryId ->
+                        navController.navigate(MealEntryEditorRoute(entryId = entryId))
+                    },
+                onAddEntry =
+                    backStackEntry.dropUnlessResumed { date, mealType ->
+                        navController.navigate(newMealEntryRoute(date, mealType))
+                    },
+                onSetUpProfile =
+                    dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
+            )
+        }
+        composable<MealEntryEditorRoute> { backStackEntry ->
+            MealEntryEditorScreen(
+                target = backStackEntry.toRoute<MealEntryEditorRoute>().toTarget(),
+                onNavigateUp = dropUnlessResumed { navController.popBackStack() },
+                // Pops this form only; not wrapped in dropUnlessResumed, like the plan editor's onFinished.
+                onFinished = { navController.popBackStack<MealEntryEditorRoute>(inclusive = true) },
+            )
+        }
     }
 }
 
