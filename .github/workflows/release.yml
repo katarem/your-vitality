@@ -37,6 +37,11 @@ jobs:
         with:
           node-version: lts/*
 
+      # The debug-builds job moves the debug-* tags while this job runs, and semantic-release's own
+      # `git fetch --tags` then fails with "would clobber existing tag". Release tags are only vX.Y.Z.
+      - name: Drop debug build tags from the checkout
+        run: git tag --list 'debug-*' | xargs --no-run-if-empty git tag --delete
+
       # Computes the version from Conventional Commits, updates CHANGELOG.md, tags and creates the
       # GitHub Release. Signing secrets are deliberately NOT exposed to this npm-based step.
       - name: Release
