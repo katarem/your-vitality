@@ -6,6 +6,9 @@ import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import com.katarem.yourvitality.ui.meal.FakeMealLogRepository
 import com.katarem.yourvitality.ui.meal.FakeUserProfileRepository
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorTarget
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -167,6 +170,40 @@ class MealLogViewModelTest {
             assertEquals(
                 500,
                 utc.state.value.summary
+                    ?.consumedKcal,
+            )
+        }
+
+    @Test
+    fun entrySavedForTodayLateAtNightIsStoredForTheDateInTheUserTimeZone() =
+        runTest {
+            // 23:30 on Monday in UTC is already 00:30 on Tuesday in Madrid.
+            val repository = FakeMealLogRepository(now = Instant.parse("2027-01-04T23:30:00Z"))
+            val dayView =
+                createViewModel(
+                    repository,
+                    now = Instant.parse("2027-01-04T23:30:00Z"),
+                    timeZone = TimeZone.of("Europe/Madrid"),
+                )
+            advanceUntilIdle()
+            val editor =
+                MealEntryEditorViewModel(
+                    target = MealEntryEditorTarget.New(date = dayView.state.value.date),
+                    repository = repository,
+                )
+
+            editor.onEvent(MealEntryEditorEvent.NameChanged("Late snack"))
+            editor.onEvent(MealEntryEditorEvent.KcalChanged("250"))
+            editor.onEvent(MealEntryEditorEvent.MealTypeSelected(MealType.SNACK))
+            editor.onEvent(MealEntryEditorEvent.Save)
+            advanceUntilIdle()
+
+            assertTrue(editor.state.value.isSaved)
+            assertEquals(listOf(tuesday), repository.stored.value.map { it.date })
+            assertEquals(tuesday, dayView.state.value.date)
+            assertEquals(
+                250,
+                dayView.state.value.summary
                     ?.consumedKcal,
             )
         }
