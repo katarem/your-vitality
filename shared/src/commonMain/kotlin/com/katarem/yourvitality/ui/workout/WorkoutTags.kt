@@ -21,11 +21,11 @@ object WorkoutTags {
     const val DELETE_CANCEL = "workout_delete_cancel"
     const val EDITOR_STORAGE_ERROR = "workout_editor_storage_error"
 
-    /** `workout_plan_1`: the list item of a plan, which opens it in the editor. */
+    /**
+     * `workout_plan_1`: the list item of a plan, which opens it in the editor. The item merges its texts
+     * (name, "Active", weekdays, exercise count) for accessibility: match them with `hasText` on this node.
+     */
     fun plan(planId: Long): String = "workout_plan_$planId"
-
-    /** `workout_active_1`: "Active" label, shown only on the active plan's list item. */
-    fun activeLabel(planId: Long): String = "workout_active_$planId"
 
     /** `workout_set_active_1`: "Set as active" button, shown on every other list item. */
     fun setActive(planId: Long): String = "workout_set_active_$planId"

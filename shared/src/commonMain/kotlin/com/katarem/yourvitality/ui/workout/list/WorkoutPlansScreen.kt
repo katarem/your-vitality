@@ -149,7 +149,6 @@ private fun PlanItem(
                         text = stringResource(Res.string.workout_plans_active),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.testTag(WorkoutTags.activeLabel(plan.id)),
                     )
                 } else {
                     TextButton(onClick = onSetActive, modifier = Modifier.testTag(WorkoutTags.setActive(plan.id))) {
