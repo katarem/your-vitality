@@ -76,7 +76,12 @@ private fun AppNavHost(
         // Navigation callbacks of a screen run only while its entry is resumed, so a double tap navigates once.
         composable<HomeRoute> {
             HomeScreen(
-                onOpenPlans = dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PLANS) },
+                // The form opens inside the Plans tab, so Cancel or back from it lands on the plan list.
+                onCreatePlan =
+                    dropUnlessResumed {
+                        navController.navigateToTopLevel(TopLevelDestination.PLANS)
+                        navController.navigate(WorkoutPlanEditorRoute())
+                    },
             )
         }
         navigation<PlansGraph>(startDestination = WorkoutPlansRoute) {

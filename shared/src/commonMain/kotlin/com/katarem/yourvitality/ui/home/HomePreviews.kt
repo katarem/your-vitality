@@ -24,7 +24,7 @@ private val previewTraining =
 @Composable
 private fun HomeContentTrainingPreview() {
     YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = previewTraining, onOpenPlans = {})
+        HomeContent(state = previewTraining, onCreatePlan = {})
     }
 }
 
@@ -32,7 +32,7 @@ private fun HomeContentTrainingPreview() {
 @Composable
 private fun HomeContentTrainingDarkPreview() {
     YourVitalityTheme(darkTheme = true) {
-        HomeContent(state = previewTraining, onOpenPlans = {})
+        HomeContent(state = previewTraining, onCreatePlan = {})
     }
 }
 
@@ -46,7 +46,7 @@ private fun HomeContentRestDayPreview() {
                     isLoading = false,
                     todaysWorkout = TodaysWorkoutUi.Rest(planName = "Full body", nextTrainingDay = DayOfWeek.WEDNESDAY),
                 ),
-            onOpenPlans = {},
+            onCreatePlan = {},
         )
     }
 }
@@ -57,7 +57,7 @@ private fun HomeContentNoPlanPreview() {
     YourVitalityTheme(darkTheme = false) {
         HomeContent(
             state = HomeUiState(isLoading = false, todaysWorkout = TodaysWorkoutUi.NoActivePlan),
-            onOpenPlans = {},
+            onCreatePlan = {},
         )
     }
 }
@@ -66,6 +66,6 @@ private fun HomeContentNoPlanPreview() {
 @Composable
 private fun HomeContentStorageErrorPreview() {
     YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = HomeUiState(isLoading = false, storageError = true), onOpenPlans = {})
+        HomeContent(state = HomeUiState(isLoading = false, storageError = true), onCreatePlan = {})
     }
 }

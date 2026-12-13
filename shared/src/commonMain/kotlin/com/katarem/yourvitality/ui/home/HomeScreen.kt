@@ -39,10 +39,10 @@ import com.katarem.yourvitality.ui.workout.dayOfWeekLabel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** [onOpenPlans] opens the Plans tab from the "Create a plan" button. */
+/** [onCreatePlan] opens the new-plan form (inside the Plans tab) from the "Create a plan" button. */
 @Composable
 fun HomeScreen(
-    onOpenPlans: () -> Unit,
+    onCreatePlan: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -52,7 +52,7 @@ fun HomeScreen(
         viewModel.onScreenResumed()
         onPauseOrDispose { }
     }
-    HomeContent(state = state, modifier = modifier, onOpenPlans = onOpenPlans)
+    HomeContent(state = state, modifier = modifier, onCreatePlan = onCreatePlan)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,7 +60,7 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeUiState,
     modifier: Modifier = Modifier,
-    onOpenPlans: () -> Unit,
+    onCreatePlan: () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
@@ -93,7 +93,7 @@ fun HomeContent(
                 )
             }
             state.todaysWorkout?.let { todaysWorkout ->
-                TodaysWorkoutCard(todaysWorkout = todaysWorkout, onOpenPlans = onOpenPlans)
+                TodaysWorkoutCard(todaysWorkout = todaysWorkout, onCreatePlan = onCreatePlan)
             }
         }
     }
@@ -102,12 +102,12 @@ fun HomeContent(
 @Composable
 private fun TodaysWorkoutCard(
     todaysWorkout: TodaysWorkoutUi,
-    onOpenPlans: () -> Unit,
+    onCreatePlan: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(HomeTags.TODAYS_WORKOUT)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (todaysWorkout) {
-                TodaysWorkoutUi.NoActivePlan -> NoPlan(onOpenPlans = onOpenPlans)
+                TodaysWorkoutUi.NoActivePlan -> NoPlan(onCreatePlan = onCreatePlan)
                 is TodaysWorkoutUi.Rest -> RestDay(rest = todaysWorkout)
                 is TodaysWorkoutUi.Training -> Training(training = todaysWorkout)
             }
@@ -116,9 +116,9 @@ private fun TodaysWorkoutCard(
 }
 
 @Composable
-private fun NoPlan(onOpenPlans: () -> Unit) {
+private fun NoPlan(onCreatePlan: () -> Unit) {
     Text(text = stringResource(Res.string.home_no_plan), style = MaterialTheme.typography.titleMedium)
-    Button(onClick = onOpenPlans, modifier = Modifier.testTag(HomeTags.CREATE_PLAN)) {
+    Button(onClick = onCreatePlan, modifier = Modifier.testTag(HomeTags.CREATE_PLAN)) {
         Text(stringResource(Res.string.home_create_plan))
     }
 }

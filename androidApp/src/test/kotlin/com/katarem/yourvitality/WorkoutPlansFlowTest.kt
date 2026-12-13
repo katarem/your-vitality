@@ -1,10 +1,12 @@
 package com.katarem.yourvitality
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import com.katarem.yourvitality.navigation.TopLevelDestination
 import com.katarem.yourvitality.ui.home.HomeTags
 import com.katarem.yourvitality.ui.workout.WorkoutTags
@@ -47,9 +50,14 @@ class WorkoutPlansFlowTest {
     fun planCreatedFromThePlansTabIsTodaysWorkoutOnMonday() {
         awaitText("No workout plan yet")
         composeRule.onNodeWithTag(HomeTags.CREATE_PLAN).performClick()
-        await(hasTestTag(WorkoutTags.PLANS_EMPTY))
 
-        createPlan(FULL_BODY)
+        // Home's button opens an empty new-plan form inside the Plans tab.
+        await(hasTestTag(WorkoutTags.NAME))
+        composeRule.onNodeWithTag(WorkoutTags.NAME).assert(hasEditableText(""))
+        composeRule.onNodeWithText("New plan").assertIsDisplayed()
+        composeRule.onNodeWithTag(TopLevelDestination.PLANS.testTag).assertIsSelected()
+        fillPlan(FULL_BODY)
+        save()
 
         await(isPlanItem(FULL_BODY_ID) and hasText("Full body") and hasText("Active"))
         openHome()
@@ -166,12 +174,16 @@ class WorkoutPlansFlowTest {
 
     private fun createPlan(plan: PlanInput) {
         tapTag(WorkoutTags.NEW_PLAN)
+        fillPlan(plan)
+        save()
+    }
+
+    private fun fillPlan(plan: PlanInput) {
         replaceText(WorkoutTags.NAME, plan.name)
         plan.exercisesByDay.forEach { (day, exercises) ->
             clickTag(WorkoutTags.day(day))
             exercises.forEachIndexed { index, exercise -> addExercise(day, index, exercise) }
         }
-        save()
     }
 
     private fun addExercise(
@@ -237,6 +249,9 @@ class WorkoutPlansFlowTest {
     ) {
         composeRule.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
     }
+
+    private fun hasEditableText(text: String): SemanticsMatcher =
+        SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(text))
 
     private fun isPlanItem(planId: Long): SemanticsMatcher = hasTestTag(WorkoutTags.plan(planId))
 
