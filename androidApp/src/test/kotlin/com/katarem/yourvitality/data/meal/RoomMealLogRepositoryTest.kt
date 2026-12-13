@@ -53,9 +53,9 @@ class RoomMealLogRepositoryTest {
         runTest {
             val writingDatabase = openDatabase()
             val writer = repositoryOn(writingDatabase)
-            val paellaId = writer.save(paella)
+            val paellaId = writer.add(paella)
             clock.advance()
-            val toastId = writer.save(toast.copy(date = monday))
+            val toastId = writer.add(toast.copy(date = monday))
             val written = writer.entriesOn(monday).first()
             writingDatabase.close()
 
@@ -75,8 +75,8 @@ class RoomMealLogRepositoryTest {
     fun entriesAreReturnedOnlyForTheirOwnDay() =
         runTest {
             val repository = repositoryOn(openDatabase())
-            val mondayId = repository.save(paella)
-            val tuesdayId = repository.save(paella.copy(date = tuesday, name = "Salad", kcal = 300))
+            val mondayId = repository.add(paella)
+            val tuesdayId = repository.add(paella.copy(date = tuesday, name = "Salad", kcal = 300))
 
             assertEquals(listOf(mondayId), repository.entriesOn(monday).first().map { it.id })
             assertEquals(listOf(tuesdayId), repository.entriesOn(tuesday).first().map { it.id })
@@ -87,11 +87,11 @@ class RoomMealLogRepositoryTest {
     fun entriesOfADayAreInLoggingOrder() =
         runTest {
             val repository = repositoryOn(openDatabase())
-            repository.save(paella.copy(name = "First"))
+            repository.add(paella.copy(name = "First"))
             clock.advance()
-            repository.save(paella.copy(name = "Second", mealType = MealType.BREAKFAST))
+            repository.add(paella.copy(name = "Second", mealType = MealType.BREAKFAST))
             // Same instant as the previous one: the insertion order (id) decides.
-            repository.save(paella.copy(name = "Third"))
+            repository.add(paella.copy(name = "Third"))
 
             assertEquals(listOf("First", "Second", "Third"), repository.entriesOn(monday).first().map { it.name })
         }
@@ -100,27 +100,30 @@ class RoomMealLogRepositoryTest {
     fun updatingAnEntryKeepsItsIdAndLoggingInstant() =
         runTest {
             val repository = repositoryOn(openDatabase())
-            val id = repository.save(paella)
+            val id = repository.add(paella)
             val original = repository.entry(id)
             clock.advance()
 
-            val savedId = repository.save(paella.copy(id = id, name = "Paella mixta", kcal = 700))
+            val updated = repository.update(paella.copy(id = id, name = "Paella mixta", kcal = 700))
 
-            assertEquals(id, savedId)
-            val updated = repository.entry(id)
-            assertEquals(original?.copy(name = "Paella mixta", kcal = 700), updated)
-            assertEquals(Instant.parse("2027-01-04T09:00:00Z"), updated?.loggedAt)
+            assertTrue(updated)
+            val stored = repository.entry(id)
+            assertEquals(original?.copy(name = "Paella mixta", kcal = 700), stored)
+            assertEquals(Instant.parse("2027-01-04T09:00:00Z"), stored?.loggedAt)
             assertEquals(1, repository.entriesOn(monday).first().size)
         }
 
     @Test
-    fun updatingAnEntryThatNoLongerExistsIsAStorageError() =
+    fun updatingAnEntryThatNoLongerExistsReturnsFalseAndStoresNothing() =
         runTest {
             val repository = repositoryOn(openDatabase())
+            val id = repository.add(paella)
+            repository.delete(id)
 
-            val error = storageErrorOf { repository.save(paella.copy(id = UNKNOWN_ID)) }
+            val updated = repository.update(paella.copy(id = id, name = "Paella mixta"))
 
-            assertNotNull("Expected a storage error", error)
+            assertFalse(updated)
+            assertNull(repository.entry(id))
             assertEquals(emptyList<MealEntry>(), repository.entriesOn(monday).first())
         }
 
@@ -128,7 +131,7 @@ class RoomMealLogRepositoryTest {
     fun deleteReturnsWhetherTheEntryExisted() =
         runTest {
             val repository = repositoryOn(openDatabase())
-            val id = repository.save(paella)
+            val id = repository.add(paella)
 
             assertFalse(repository.delete(UNKNOWN_ID))
             assertEquals(1, repository.entriesOn(monday).first().size)
@@ -148,7 +151,7 @@ class RoomMealLogRepositoryTest {
                 connection.usePrepared("DROP TABLE meal_entries") { it.step() }
             }
 
-            assertNotNull(storageErrorOf { repository.save(paella) })
+            assertNotNull(storageErrorOf { repository.add(paella) })
             assertNotNull(storageErrorOf { repository.entry(1) })
             assertNotNull(storageErrorOf { repository.delete(1) })
             assertNotNull(storageErrorOf { repository.entriesOn(monday).first() })

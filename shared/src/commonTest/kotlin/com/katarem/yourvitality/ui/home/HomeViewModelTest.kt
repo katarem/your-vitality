@@ -258,7 +258,7 @@ class HomeViewModelTest {
                 viewModel.state.value.todaysCalories,
             )
 
-            meals.save(meal(id = 0, date = LocalDate(2027, 1, 4), kcal = 120))
+            meals.add(meal(id = 0, date = LocalDate(2027, 1, 4), kcal = 120))
             advanceUntilIdle()
             assertEquals(
                 DailyCalorieSummary(770, 1542, 772),

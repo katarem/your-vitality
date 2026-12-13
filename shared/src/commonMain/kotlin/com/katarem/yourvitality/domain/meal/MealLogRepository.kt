@@ -11,11 +11,14 @@ interface MealLogRepository {
     /** The entry with [id], or `null` if it does not exist. */
     suspend fun entry(id: Long): MealEntry?
 
+    /** Inserts a new entry, stamped with the current instant, and returns its id. The entry's own id is ignored. */
+    suspend fun add(entry: MealEntry): Long
+
     /**
-     * Inserts the entry when its id is `0` (stamped with the current instant) or updates the existing entry
-     * keeping its original logging instant. Returns the entry id.
+     * Updates the entry with the same id, keeping its original logging instant; returns `false` if no entry had
+     * that id (for example, it was deleted meanwhile).
      */
-    suspend fun save(entry: MealEntry): Long
+    suspend fun update(entry: MealEntry): Boolean
 
     /** Deletes the entry; returns `false` if no entry had that id. */
     suspend fun delete(id: Long): Boolean

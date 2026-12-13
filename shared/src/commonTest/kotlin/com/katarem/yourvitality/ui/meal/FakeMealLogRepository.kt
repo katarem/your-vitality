@@ -10,7 +10,7 @@ import okio.IOException
 import kotlin.time.Instant
 
 /**
- * In-memory meal log that records every write. New entries are stamped with [now] and ids in insertion order;
+ * In-memory meal log that records every successful add and update. New entries are stamped with [now] and ids in insertion order;
  * set the `fail*` flags to make the next calls throw a storage error.
  */
 class FakeMealLogRepository(
@@ -38,19 +38,22 @@ class FakeMealLogRepository(
         return stored.value.firstOrNull { it.id == id }
     }
 
-    override suspend fun save(entry: MealEntry): Long {
+    override suspend fun add(entry: MealEntry): Long {
         if (failOnSave) throw IOException("save failed")
         savedEntries += entry
         val current = stored.value
-        return if (entry.id == MealEntry.NEW_ENTRY_ID) {
-            val id = (current.maxOfOrNull { it.id } ?: 0L) + 1
-            stored.value = current + entry.copy(id = id, loggedAt = now)
-            id
-        } else {
-            val existing = current.firstOrNull { it.id == entry.id } ?: throw IOException("no entry ${entry.id}")
-            stored.value = current.map { if (it.id == entry.id) entry.copy(loggedAt = existing.loggedAt) else it }
-            entry.id
-        }
+        val id = (current.maxOfOrNull { it.id } ?: 0L) + 1
+        stored.value = current + entry.copy(id = id, loggedAt = now)
+        return id
+    }
+
+    override suspend fun update(entry: MealEntry): Boolean {
+        if (failOnSave) throw IOException("save failed")
+        val current = stored.value
+        val existing = current.firstOrNull { it.id == entry.id } ?: return false
+        savedEntries += entry
+        stored.value = current.map { if (it.id == entry.id) entry.copy(loggedAt = existing.loggedAt) else it }
+        return true
     }
 
     override suspend fun delete(id: Long): Boolean {

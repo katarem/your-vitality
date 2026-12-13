@@ -26,22 +26,18 @@ class RoomMealLogRepository(
 
     override suspend fun entry(id: Long): MealEntry? = storageCall { dao.findEntry(id)?.toMealEntry() }
 
-    override suspend fun save(entry: MealEntry): Long =
+    override suspend fun add(entry: MealEntry): Long =
+        storageCall { dao.insertEntry(entry.toNewEntity(loggedAt = clock.now())) }
+
+    override suspend fun update(entry: MealEntry): Boolean =
         storageCall {
-            if (entry.id == MealEntry.NEW_ENTRY_ID) {
-                dao.insertEntry(entry.toNewEntity(loggedAt = clock.now()))
-            } else {
-                val updated =
-                    dao.updateEntry(
-                        id = entry.id,
-                        localDate = entry.date.toString(),
-                        mealType = entry.mealType.name,
-                        name = entry.name,
-                        kcal = entry.kcal,
-                    )
-                if (updated == 0) throw IOException("Meal entry ${entry.id} does not exist")
-                entry.id
-            }
+            dao.updateEntry(
+                id = entry.id,
+                localDate = entry.date.toString(),
+                mealType = entry.mealType.name,
+                name = entry.name,
+                kcal = entry.kcal,
+            ) > 0
         }
 
     override suspend fun delete(id: Long): Boolean = storageCall { dao.deleteEntry(id) > 0 }

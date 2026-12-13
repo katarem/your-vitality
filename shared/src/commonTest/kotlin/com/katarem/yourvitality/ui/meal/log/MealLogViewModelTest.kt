@@ -130,7 +130,7 @@ class MealLogViewModelTest {
             val viewModel = createViewModel(repository)
             advanceUntilIdle()
 
-            repository.save(entry(0, MealType.DINNER, "Soup", 300, "20:00"))
+            repository.add(entry(0, MealType.DINNER, "Soup", 300, "20:00"))
             advanceUntilIdle()
 
             assertEquals(

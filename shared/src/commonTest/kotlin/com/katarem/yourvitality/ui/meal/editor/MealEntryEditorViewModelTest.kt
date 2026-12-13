@@ -222,6 +222,26 @@ class MealEntryEditorViewModelTest {
         }
 
     @Test
+    fun savingAnEntryDeletedMeanwhileIsNotFound() =
+        runTest {
+            val repository = FakeMealLogRepository(listOf(paella))
+            val viewModel = existingEntryViewModel(repository)
+            advanceUntilIdle()
+            repository.stored.value = emptyList()
+
+            viewModel.onEvent(KcalChanged("700"))
+            viewModel.onEvent(Save)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertTrue(state.notFound)
+            assertTrue(state.isFinished)
+            assertFalse(state.isSaved)
+            assertFalse(state.storageError)
+            assertEquals(emptyList(), repository.stored.value)
+        }
+
+    @Test
     fun readFailureShowsStorageErrorAndBlocksSaving() =
         runTest {
             val repository = FakeMealLogRepository(listOf(paella)).apply { failOnRead = true }

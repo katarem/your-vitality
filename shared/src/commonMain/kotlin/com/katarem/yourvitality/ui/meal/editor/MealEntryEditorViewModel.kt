@@ -103,30 +103,43 @@ class MealEntryEditorViewModel(
             }
 
             is MealEntryValidation.Valid -> {
-                val entry =
-                    storedEntry?.copy(name = validation.name, kcal = validation.kcal, mealType = validation.mealType)
-                        ?: MealEntry(
-                            id = MealEntry.NEW_ENTRY_ID,
-                            date = date,
-                            mealType = validation.mealType,
-                            name = validation.name,
-                            kcal = validation.kcal,
-                            // Stamped by the repository when the entry is inserted.
-                            loggedAt = Instant.DISTANT_PAST,
+                val stored = storedEntry
+                if (stored == null) {
+                    persist {
+                        repository.add(
+                            MealEntry(
+                                id = MealEntry.NEW_ENTRY_ID,
+                                date = date,
+                                mealType = validation.mealType,
+                                name = validation.name,
+                                kcal = validation.kcal,
+                                // Stamped by the repository when the entry is inserted.
+                                loggedAt = Instant.DISTANT_PAST,
+                            ),
                         )
-                persist(entry)
+                        true
+                    }
+                } else {
+                    persist {
+                        repository.update(
+                            stored.copy(name = validation.name, kcal = validation.kcal, mealType = validation.mealType),
+                        )
+                    }
+                }
             }
         }
     }
 
-    // A write failure is surfaced to the user through storageError; the app has no logger to report it to.
+    // [write] returns false when the entry no longer exists. A write failure is surfaced to the user through
+    // storageError; the app has no logger to report it to.
     @Suppress("SwallowedException")
-    private fun persist(entry: MealEntry) {
+    private fun persist(write: suspend () -> Boolean) {
         mutableState.update { it.copy(errors = MealEntryFormErrors(), isSaving = true, storageError = false) }
         viewModelScope.launch {
             try {
-                repository.save(entry)
-                mutableState.update { it.copy(isSaving = false, isSaved = true) }
+                // An entry deleted meanwhile is not found, as when opening an unknown entry: the screen leaves.
+                val written = write()
+                mutableState.update { it.copy(isSaving = false, isSaved = written, notFound = !written) }
             } catch (error: IOException) {
                 // Keeps the user's input so nothing typed is lost.
                 mutableState.update { it.copy(isSaving = false, storageError = true) }

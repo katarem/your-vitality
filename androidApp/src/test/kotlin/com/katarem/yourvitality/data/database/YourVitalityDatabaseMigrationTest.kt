@@ -80,7 +80,7 @@ class YourVitalityDatabaseMigrationTest {
                     kcal = 650,
                     loggedAt = clock.now(),
                 )
-            val id = meals.save(paella)
+            val id = meals.add(paella)
             assertEquals(listOf(paella.copy(id = id)), meals.entriesOn(monday).first())
         }
 
