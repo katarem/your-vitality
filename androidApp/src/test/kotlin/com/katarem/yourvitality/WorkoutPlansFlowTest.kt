@@ -269,6 +269,24 @@ class WorkoutPlansFlowTest {
     }
 
     @Test
+    fun homeCreatePlanAlwaysOpensAnEmptyFormOverThePlanList() {
+        openPlansTab()
+        await(hasTestTag(WorkoutTags.PLANS_EMPTY))
+        tapTag(WorkoutTags.NEW_PLAN)
+        replaceText(WorkoutTags.NAME, "Old draft")
+        openHome()
+
+        composeRule.onNodeWithTag(HomeTags.CREATE_PLAN).performClick()
+
+        await(hasTestTag(WorkoutTags.NAME))
+        composeRule.onNodeWithTag(WorkoutTags.NAME).assert(hasEditableText(""))
+        tapTag(WorkoutTags.CANCEL_EDIT)
+        await(hasTestTag(WorkoutTags.PLANS_EMPTY))
+        composeRule.onNodeWithTag(WorkoutTags.NAME).assertDoesNotExist()
+        composeRule.onNodeWithText("Old draft").assertDoesNotExist()
+    }
+
+    @Test
     @Config(qualifiers = "es")
     fun spanishLocaleShowsPlansAndTodaysWorkoutInSpanish() {
         awaitText("Aún no tienes un plan de entrenamiento")
