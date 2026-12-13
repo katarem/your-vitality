@@ -1,6 +1,6 @@
 ---
 name: outcome-verifier
-description: Verificador de resultados (Outcome-Driven Development). Úsalo de forma proactiva después de implementar y testear un cambio, y antes de la revisión de código, para comprobar contra la realidad (build, tests, ejecución) que se cumple cada resultado esperado del plan. Recibe la referencia al plan con los resultados y su verificación, y devuelve evidencia por resultado. No modifica código.
+description: Verificador de resultados (Outcome-Driven Development). Úsalo de forma proactiva después de implementar y testear un cambio, en paralelo con la revisión de código o antes de ella, para comprobar contra la realidad (build, tests, ejecución) que se cumple cada resultado esperado del plan. Recibe la referencia al plan con los resultados y su verificación, y devuelve evidencia por resultado. No modifica código.
 tools: Read, Grep, Glob, Bash, mcp__engram__mem_search, mcp__engram__mem_get_observation, mcp__engram__mem_save, mcp__engram__mem_update
 model: inherit
 ---
