@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -22,7 +23,9 @@ import kotlin.time.Clock
 
 /**
  * Shows today's workout of the active plan, where "today" is the date in the user's current time zone.
- * It is recomputed whenever the plans change or Home is opened again; the streak is still a placeholder.
+ * It is recomputed whenever the plans change and whenever the screen is resumed ([onScreenResumed]), so
+ * reopening the app on another day or in another time zone shows that day's workout. A midnight passing while
+ * Home stays visible is not picked up. The streak is still a placeholder.
  */
 class HomeViewModel(
     private val repository: WorkoutPlanRepository,
@@ -32,18 +35,25 @@ class HomeViewModel(
     private val mutableState = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = mutableState.asStateFlow()
 
+    // Only emits when the date actually changes, so resuming on the same day does not recompute anything.
+    private val today = MutableStateFlow(currentDate())
+
     init {
         observeTodaysWorkout()
     }
 
+    /** Called each time Home becomes visible again (tab re-entry, app back from background). */
+    fun onScreenResumed() {
+        today.value = currentDate()
+    }
+
     private fun observeTodaysWorkout() {
         viewModelScope.launch {
-            repository.plans
+            combine(repository.plans, today) { plans, date -> TodaysWorkoutResolver.resolve(plans, date).toUi() }
                 .catch { error ->
                     if (error !is IOException) throw error
                     mutableState.update { it.copy(isLoading = false, todaysWorkout = null, storageError = true) }
-                }.collect { plans ->
-                    val todaysWorkout = TodaysWorkoutResolver.resolve(plans, today()).toUi()
+                }.collect { todaysWorkout ->
                     mutableState.update {
                         it.copy(
                             isLoading = false,
@@ -55,7 +65,7 @@ class HomeViewModel(
         }
     }
 
-    private fun today(): LocalDate = clock.now().toLocalDateTime(timeZoneProvider.current()).date
+    private fun currentDate(): LocalDate = clock.now().toLocalDateTime(timeZoneProvider.current()).date
 
     private fun TodaysWorkout.toUi(): TodaysWorkoutUi =
         when (this) {

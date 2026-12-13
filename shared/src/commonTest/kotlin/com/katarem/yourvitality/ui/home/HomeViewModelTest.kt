@@ -181,6 +181,54 @@ class HomeViewModelTest {
             assertEquals(0, state.streakDays)
         }
 
+    @Test
+    fun resumingOnANewDayShowsThatDaysWorkout() =
+        runTest {
+            // Monday 21:00 in Madrid.
+            val clock = MutableClock(Instant.parse("2027-01-04T20:00:00Z"))
+            val viewModel =
+                HomeViewModel(
+                    repository = repositoryWith(fullBody),
+                    clock = clock,
+                    timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
+                )
+            advanceUntilIdle()
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+
+            // Tuesday 08:00 in Madrid: nothing changes until Home is resumed.
+            clock.now = Instant.parse("2027-01-05T07:00:00Z")
+            advanceUntilIdle()
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertEquals(listOf("Lunge"), viewModel.exerciseNames())
+        }
+
+    @Test
+    fun resumingOnTheSameDayKeepsTheWorkout() =
+        runTest {
+            val clock = MutableClock(Instant.parse("2027-01-04T09:00:00Z"))
+            val viewModel =
+                HomeViewModel(
+                    repository = repositoryWith(fullBody),
+                    clock = clock,
+                    timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
+                )
+            advanceUntilIdle()
+            val before = viewModel.state.value
+
+            clock.now = Instant.parse("2027-01-04T22:59:00Z")
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertEquals(before, viewModel.state.value)
+        }
+
+    private fun HomeViewModel.exerciseNames(): List<String> =
+        (state.value.todaysWorkout as TodaysWorkoutUi.Training).exercises.map { it.name }
+
     private fun repositoryWith(plan: WorkoutPlan) =
         FakeWorkoutPlanRepository(WorkoutPlans(listOf(plan), activePlanId = plan.id))
 
@@ -191,12 +239,12 @@ class HomeViewModelTest {
         timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
     ) = HomeViewModel(
         repository = repository,
-        clock = FixedClock(now),
+        clock = MutableClock(now),
         timeZoneProvider = TimeZoneProvider { timeZone },
     )
 
-    private class FixedClock(
-        private val now: Instant,
+    private class MutableClock(
+        var now: Instant,
     ) : Clock {
         override fun now(): Instant = now
     }
