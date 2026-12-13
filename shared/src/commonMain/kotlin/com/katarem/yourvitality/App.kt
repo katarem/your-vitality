@@ -30,12 +30,19 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.katarem.yourvitality.navigation.HomeRoute
+import com.katarem.yourvitality.navigation.MealEntryEditorRoute
+import com.katarem.yourvitality.navigation.MealLogRoute
+import com.katarem.yourvitality.navigation.MealsGraph
 import com.katarem.yourvitality.navigation.PlansGraph
 import com.katarem.yourvitality.navigation.ProfileRoute
 import com.katarem.yourvitality.navigation.TopLevelDestination
 import com.katarem.yourvitality.navigation.WorkoutPlanEditorRoute
 import com.katarem.yourvitality.navigation.WorkoutPlansRoute
+import com.katarem.yourvitality.navigation.newMealEntryRoute
+import com.katarem.yourvitality.navigation.toTarget
 import com.katarem.yourvitality.ui.home.HomeScreen
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorScreen
+import com.katarem.yourvitality.ui.meal.log.MealLogScreen
 import com.katarem.yourvitality.ui.profile.ProfileScreen
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorScreen
@@ -106,6 +113,30 @@ private fun AppNavHost(
                 )
             }
         }
+        navigation<MealsGraph>(startDestination = MealLogRoute) {
+            composable<MealLogRoute> { backStackEntry ->
+                MealLogScreen(
+                    onOpenEntry =
+                        backStackEntry.dropUnlessResumed { entryId ->
+                            navController.navigate(MealEntryEditorRoute(entryId = entryId))
+                        },
+                    onAddEntry =
+                        backStackEntry.dropUnlessResumed { date, mealType ->
+                            navController.navigate(newMealEntryRoute(date, mealType))
+                        },
+                    onSetUpProfile =
+                        dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
+                )
+            }
+            composable<MealEntryEditorRoute> { backStackEntry ->
+                MealEntryEditorScreen(
+                    target = backStackEntry.toRoute<MealEntryEditorRoute>().toTarget(),
+                    onNavigateUp = dropUnlessResumed { navController.popBackStack() },
+                    // Pops this form only; not wrapped in dropUnlessResumed, like the plan editor's onFinished.
+                    onFinished = { navController.popBackStack<MealEntryEditorRoute>(inclusive = true) },
+                )
+            }
+        }
         composable<ProfileRoute> { ProfileScreen() }
     }
 }
@@ -132,6 +163,10 @@ private fun AppNavigationBar(
 /** [dropUnlessResumed] for callbacks with an argument, which the lifecycle library only offers without one. */
 private fun <T> NavBackStackEntry.dropUnlessResumed(block: (T) -> Unit): (T) -> Unit =
     { value -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block(value) }
+
+/** [dropUnlessResumed] for callbacks with two arguments. */
+private fun <A, B> NavBackStackEntry.dropUnlessResumed(block: (A, B) -> Unit): (A, B) -> Unit =
+    { first, second -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block(first, second) }
 
 /** Switches tab keeping a single copy of each tab on the back stack and restoring its state. */
 private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {

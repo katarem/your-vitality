@@ -6,4 +6,4 @@ import org.koin.core.module.Module
  * Platform-independent feature modules. The platform module (clock, time zone, dispatchers, storage, database)
  * is added by each app entry point, e.g. `androidPlatformModule`.
  */
-val appModules: List<Module> = listOf(homeModule, profileModule, workoutPlansModule)
+val appModules: List<Module> = listOf(homeModule, profileModule, workoutPlansModule, mealLogModule)
