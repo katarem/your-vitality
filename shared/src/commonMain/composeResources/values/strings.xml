@@ -111,4 +111,66 @@
         <item quantity="other">%1$d exercises</item>
     </plurals>
     <string name="workout_plans_storage_error">Your plans could not be read or updated. Please try again.</string>
+
+    <string name="nav_meals">Meals</string>
+
+    <string name="home_todays_calories">Today's calories</string>
+    <string name="home_log_meal">Log meal</string>
+    <string name="home_calories_storage_error">Your meals could not be read. Please try again.</string>
+
+    <string name="month_january">January</string>
+    <string name="month_february">February</string>
+    <string name="month_march">March</string>
+    <string name="month_april">April</string>
+    <string name="month_may">May</string>
+    <string name="month_june">June</string>
+    <string name="month_july">July</string>
+    <string name="month_august">August</string>
+    <string name="month_september">September</string>
+    <string name="month_october">October</string>
+    <string name="month_november">November</string>
+    <string name="month_december">December</string>
+
+    <string name="meal_type_breakfast">Breakfast</string>
+    <string name="meal_type_lunch">Lunch</string>
+    <string name="meal_type_dinner">Dinner</string>
+    <string name="meal_type_snack">Snack</string>
+
+    <string name="meal_kcal">%1$d kcal</string>
+    <string name="meal_date_today">Today</string>
+    <string name="meal_date">%1$s, %2$d %3$s</string>
+
+    <string name="meal_log_title">Meals</string>
+    <string name="meal_log_previous_day">Previous day</string>
+    <string name="meal_log_next_day">Next day</string>
+    <string name="meal_log_add">Add</string>
+    <string name="meal_log_add_to">Add to %1$s</string>
+    <string name="meal_log_storage_error">Your meals could not be read. Please try again.</string>
+
+    <string name="meal_summary_consumed">Consumed</string>
+    <string name="meal_summary_target">Target</string>
+    <string name="meal_summary_left">%1$d kcal left</string>
+    <string name="meal_summary_over">%1$d kcal over</string>
+    <string name="meal_summary_profile_prompt">Set up your profile to see your daily calorie target.</string>
+    <string name="meal_summary_set_up_profile">Set up your profile</string>
+
+    <string name="meal_editor_title_new">New meal</string>
+    <string name="meal_editor_title_edit">Edit meal</string>
+    <string name="meal_editor_discard">Discard changes</string>
+    <string name="meal_editor_name_label">Food</string>
+    <string name="meal_editor_kcal_label">Calories (kcal)</string>
+    <string name="meal_editor_type_label">Meal</string>
+    <string name="meal_editor_save">Save</string>
+    <string name="meal_editor_delete">Delete entry</string>
+    <string name="meal_editor_delete_title">Delete this entry?</string>
+    <string name="meal_editor_delete_message">“%1$s” will be removed from this day.</string>
+    <string name="meal_editor_delete_confirm">Delete</string>
+    <string name="meal_editor_delete_cancel">Cancel</string>
+    <string name="meal_editor_storage_error">The entry could not be read or saved. Please try again.</string>
+
+    <string name="meal_error_required">This field is required</string>
+    <string name="meal_error_name_too_long">Use at most 80 characters</string>
+    <string name="meal_error_invalid_whole_number">Enter a whole number</string>
+    <string name="meal_error_kcal_out_of_range">Calories must be between 0 and 5000</string>
+    <string name="meal_error_type_required">Choose a meal</string>
 </resources>

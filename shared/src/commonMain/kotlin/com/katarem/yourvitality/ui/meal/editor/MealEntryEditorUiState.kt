@@ -1,0 +1,71 @@
+package com.katarem.yourvitality.ui.meal.editor
+
+import com.katarem.yourvitality.domain.meal.MealType
+import kotlinx.datetime.LocalDate
+
+/**
+ * Entry form state. [name] and [kcal] hold the raw input; [date] is the day the entry belongs to (`null` while an
+ * existing entry is loading). [isSaved], [isDeleted] and [notFound] tell the screen to leave.
+ */
+data class MealEntryEditorUiState(
+    val isNew: Boolean,
+    val date: LocalDate? = null,
+    val name: String = "",
+    val kcal: String = "",
+    val mealType: MealType? = null,
+    val errors: MealEntryFormErrors = MealEntryFormErrors(),
+    val isLoading: Boolean = false,
+    val isSaving: Boolean = false,
+    val isDeleteConfirmationVisible: Boolean = false,
+    val isSaved: Boolean = false,
+    val isDeleted: Boolean = false,
+    val notFound: Boolean = false,
+    val storageError: Boolean = false,
+) {
+    val isFinished: Boolean
+        get() = isSaved || isDeleted || notFound
+
+    /** Saving and deleting need the entry loaded and no other write in progress. */
+    val canWrite: Boolean
+        get() = !isLoading && !isSaving && date != null
+}
+
+/** Validation errors of the form; `null` and `false` mean valid. */
+data class MealEntryFormErrors(
+    val name: MealFieldError? = null,
+    val kcal: MealFieldError? = null,
+    val mealTypeMissing: Boolean = false,
+) {
+    val hasErrors: Boolean
+        get() = name != null || kcal != null || mealTypeMissing
+}
+
+enum class MealFieldError {
+    REQUIRED,
+    NAME_TOO_LONG,
+    INVALID_WHOLE_NUMBER,
+    KCAL_OUT_OF_RANGE,
+}
+
+sealed interface MealEntryEditorEvent {
+    data class NameChanged(
+        val text: String,
+    ) : MealEntryEditorEvent
+
+    data class KcalChanged(
+        val text: String,
+    ) : MealEntryEditorEvent
+
+    data class MealTypeSelected(
+        val mealType: MealType,
+    ) : MealEntryEditorEvent
+
+    data object Save : MealEntryEditorEvent
+
+    /** Only for a stored entry: asks for confirmation before deleting. */
+    data object DeleteRequested : MealEntryEditorEvent
+
+    data object DeleteConfirmed : MealEntryEditorEvent
+
+    data object DeleteDismissed : MealEntryEditorEvent
+}
