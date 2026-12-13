@@ -5,18 +5,28 @@ including on-device food recognition from a photo. Everything runs offline; data
 
 ## Features
 
+- **Workout plans** (Plans tab): create, edit and delete weekly plans. A plan has a name, the training weekdays
+  and, for each weekday, exercises in the order they were added, each with sets (1–20), reps (1–100) and either a
+  weight (0.5–500 kg, "Uses weight" on) or bodyweight. You can keep several plans; exactly one is active. The first
+  plan becomes active, "Set as active" switches it, the only plan cannot be deleted, and deleting the active plan
+  activates the most recently saved remaining one.
+- **Today's workout** (Home): the active plan's exercises for today in your current time zone
+  (e.g. "Squat 4 x 8 · 60 kg", "Push-up 3 x 15"); on other days "Rest day" and the next training weekday; before
+  the first plan exists, a button to create one.
 - **Calorie target** (Profile tab): from date of birth, sex, weight, height, activity level and goal, the app
   computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
   + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
   max(BMR, 1200 kcal for women / 1500 kcal for men); the screen says so when that floor applies.
 - **Offline and private**: no network permission or networking library; the profile is stored in a
-  Preferences DataStore in the app private storage, excluded from cloud backup (device-to-device transfer is allowed).
+  Preferences DataStore in the app private storage and workout plans in an on-device Room database
+  (`databases/your_vitality.db`), both excluded from cloud backup (device-to-device transfer is allowed).
 
 ## Tech stack
 
 - Kotlin Multiplatform + Compose Multiplatform (Android target for now, see [ADR 0001](docs/adr/0001-android-only-target.md))
 - Material 3, Navigation Compose (type-safe routes), lifecycle `ViewModel`, Koin
-- DataStore Preferences, `kotlinx-datetime` with an injected `kotlin.time.Clock` and time zone
+- Room 2.8 (Kotlin Multiplatform) with the bundled SQLite driver and KSP; DataStore Preferences
+- `kotlinx-datetime` with an injected `kotlin.time.Clock` and time zone
 - Tests: `kotlin-test`, `kotlinx-coroutines-test`, Turbine, Robolectric + Compose UI test
 - Quality: ktlint (via Spotless), detekt, Android Lint
 
@@ -43,7 +53,12 @@ including on-device food recognition from a photo. Everything runs offline; data
 
 Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
 `robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
-`Europe/Madrid` time zone and a fresh DataStore file per test.
+`Europe/Madrid` time zone, a fresh DataStore file and a fresh in-memory Room database per test. Tests build the
+database with the Android framework SQLite driver, because the bundled driver's native library cannot load on the
+Robolectric host JVM.
+
+The Room schema of every database version is exported to `shared/schemas/` and committed; a schema change needs a
+new version with a migration (destructive migrations are not allowed, user data must never be wiped).
 
 ## CI/CD
 
