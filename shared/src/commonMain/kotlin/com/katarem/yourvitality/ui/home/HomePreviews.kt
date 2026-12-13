@@ -86,7 +86,11 @@ private fun HomeContentNoPlanPreview() {
 @Composable
 private fun HomeContentStorageErrorPreview() {
     YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = HomeUiState(isLoading = false, storageError = true), onCreatePlan = {
-        }, onLogMeal = {}, onSetUpProfile = {})
+        HomeContent(
+            state = HomeUiState(isLoading = false, storageError = true),
+            onCreatePlan = {},
+            onLogMeal = {},
+            onSetUpProfile = {},
+        )
     }
 }
