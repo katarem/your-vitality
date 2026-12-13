@@ -1,14 +1,27 @@
 package com.katarem.yourvitality.ui.home
 
+import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 
-/** [todaysWorkout] is `null` while loading or when the plans could not be read ([storageError]). */
+/**
+ * [todaysWorkout] is `null` while loading or when the plans could not be read ([storageError]); [todaysCalories]
+ * is `null` while loading or when the meal log could not be read ([caloriesStorageError]).
+ */
 data class HomeUiState(
     val streakDays: Int = 0,
     val isLoading: Boolean = true,
     val todaysWorkout: TodaysWorkoutUi? = null,
     val storageError: Boolean = false,
+    val todaysCalories: TodaysCaloriesUi? = null,
+    val caloriesStorageError: Boolean = false,
+)
+
+/** Today's calorie balance; [date] is today, the day the "Log meal" button logs into. */
+data class TodaysCaloriesUi(
+    val date: LocalDate,
+    val summary: DailyCalorieSummary,
 )
 
 sealed interface TodaysWorkoutUi {

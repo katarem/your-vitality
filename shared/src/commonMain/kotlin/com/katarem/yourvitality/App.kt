@@ -23,6 +23,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,12 +32,19 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.katarem.yourvitality.navigation.HomeRoute
+import com.katarem.yourvitality.navigation.MealEntryEditorRoute
+import com.katarem.yourvitality.navigation.MealLogRoute
+import com.katarem.yourvitality.navigation.MealsGraph
 import com.katarem.yourvitality.navigation.PlansGraph
 import com.katarem.yourvitality.navigation.ProfileRoute
 import com.katarem.yourvitality.navigation.TopLevelDestination
 import com.katarem.yourvitality.navigation.WorkoutPlanEditorRoute
 import com.katarem.yourvitality.navigation.WorkoutPlansRoute
+import com.katarem.yourvitality.navigation.newMealEntryRoute
+import com.katarem.yourvitality.navigation.toTarget
 import com.katarem.yourvitality.ui.home.HomeScreen
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorScreen
+import com.katarem.yourvitality.ui.meal.log.MealLogScreen
 import com.katarem.yourvitality.ui.profile.ProfileScreen
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
 import com.katarem.yourvitality.ui.update.UpdateAvailableDialog
@@ -96,7 +104,7 @@ private fun AppNavHost(
 ) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
         // Navigation callbacks of a screen run only while its entry is resumed, so a double tap navigates once.
-        composable<HomeRoute> {
+        composable<HomeRoute> { backStackEntry ->
             HomeScreen(
                 // The form opens inside the Plans tab, so Cancel or back from it lands on the plan list. The tab's
                 // restored screens above the list (a plan or an unsaved draft) are dropped: the form is always empty.
@@ -105,6 +113,16 @@ private fun AppNavHost(
                         navController.navigateToTopLevel(TopLevelDestination.PLANS)
                         navController.navigate(WorkoutPlanEditorRoute()) { popUpTo<WorkoutPlansRoute>() }
                     },
+                // Same pattern for meals: the form for today opens over the Meals tab's day view, so Save,
+                // Cancel or back land on the day view; no meal type is preselected. The tab's saved state is
+                // cleared first, so the day view starts on today instead of a past day the user left it on.
+                onLogMeal =
+                    backStackEntry.dropUnlessResumed { date ->
+                        navController.clearBackStack<MealsGraph>()
+                        navController.navigateToTopLevel(TopLevelDestination.MEALS)
+                        navController.navigate(newMealEntryRoute(date)) { popUpTo<MealLogRoute>() }
+                    },
+                onSetUpProfile = dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
             )
         }
         navigation<PlansGraph>(startDestination = WorkoutPlansRoute) {
@@ -128,7 +146,36 @@ private fun AppNavHost(
                 )
             }
         }
+        mealsGraph(navController)
         composable<ProfileRoute> { ProfileScreen(footer = updatesSection) }
+    }
+}
+
+/** The Meals tab: the day view and, above it, the entry form. */
+private fun NavGraphBuilder.mealsGraph(navController: NavHostController) {
+    navigation<MealsGraph>(startDestination = MealLogRoute) {
+        composable<MealLogRoute> { backStackEntry ->
+            MealLogScreen(
+                onOpenEntry =
+                    backStackEntry.dropUnlessResumed { entryId ->
+                        navController.navigate(MealEntryEditorRoute(entryId = entryId))
+                    },
+                onAddEntry =
+                    backStackEntry.dropUnlessResumed { date, mealType ->
+                        navController.navigate(newMealEntryRoute(date, mealType))
+                    },
+                onSetUpProfile =
+                    dropUnlessResumed { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
+            )
+        }
+        composable<MealEntryEditorRoute> { backStackEntry ->
+            MealEntryEditorScreen(
+                target = backStackEntry.toRoute<MealEntryEditorRoute>().toTarget(),
+                onNavigateUp = dropUnlessResumed { navController.popBackStack() },
+                // Pops this form only; not wrapped in dropUnlessResumed, like the plan editor's onFinished.
+                onFinished = { navController.popBackStack<MealEntryEditorRoute>(inclusive = true) },
+            )
+        }
     }
 }
 
@@ -154,6 +201,10 @@ private fun AppNavigationBar(
 /** [dropUnlessResumed] for callbacks with an argument, which the lifecycle library only offers without one. */
 private fun <T> NavBackStackEntry.dropUnlessResumed(block: (T) -> Unit): (T) -> Unit =
     { value -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block(value) }
+
+/** [dropUnlessResumed] for callbacks with two arguments. */
+private fun <A, B> NavBackStackEntry.dropUnlessResumed(block: (A, B) -> Unit): (A, B) -> Unit =
+    { first, second -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block(first, second) }
 
 /** Switches tab keeping a single copy of each tab on the back stack and restoring its state. */
 private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {

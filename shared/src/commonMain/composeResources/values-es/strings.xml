@@ -112,6 +112,68 @@
     </plurals>
     <string name="workout_plans_storage_error">No se han podido leer o actualizar tus planes. Inténtalo de nuevo.</string>
 
+    <string name="nav_meals">Comidas</string>
+
+    <string name="home_todays_calories">Calorías de hoy</string>
+    <string name="home_log_meal">Registrar comida</string>
+    <string name="home_calories_storage_error">No se han podido leer tus comidas. Inténtalo de nuevo.</string>
+
+    <string name="month_january">enero</string>
+    <string name="month_february">febrero</string>
+    <string name="month_march">marzo</string>
+    <string name="month_april">abril</string>
+    <string name="month_may">mayo</string>
+    <string name="month_june">junio</string>
+    <string name="month_july">julio</string>
+    <string name="month_august">agosto</string>
+    <string name="month_september">septiembre</string>
+    <string name="month_october">octubre</string>
+    <string name="month_november">noviembre</string>
+    <string name="month_december">diciembre</string>
+
+    <string name="meal_type_breakfast">Desayuno</string>
+    <string name="meal_type_lunch">Comida</string>
+    <string name="meal_type_dinner">Cena</string>
+    <string name="meal_type_snack">Tentempié</string>
+
+    <string name="meal_kcal">%1$d kcal</string>
+    <string name="meal_date_today">Hoy</string>
+    <string name="meal_date">%1$s, %2$d de %3$s</string>
+
+    <string name="meal_log_title">Comidas</string>
+    <string name="meal_log_previous_day">Día anterior</string>
+    <string name="meal_log_next_day">Día siguiente</string>
+    <string name="meal_log_add">Añadir</string>
+    <string name="meal_log_add_to">Añadir a %1$s</string>
+    <string name="meal_log_storage_error">No se han podido leer tus comidas. Inténtalo de nuevo.</string>
+
+    <string name="meal_summary_consumed">Consumidas</string>
+    <string name="meal_summary_target">Objetivo</string>
+    <string name="meal_summary_left">%1$d kcal restantes</string>
+    <string name="meal_summary_over">%1$d kcal de más</string>
+    <string name="meal_summary_profile_prompt">Configura tu perfil para ver tu objetivo diario de calorías.</string>
+    <string name="meal_summary_set_up_profile">Configurar perfil</string>
+
+    <string name="meal_editor_title_new">Nueva comida</string>
+    <string name="meal_editor_title_edit">Editar comida</string>
+    <string name="meal_editor_discard">Descartar cambios</string>
+    <string name="meal_editor_name_label">Alimento</string>
+    <string name="meal_editor_kcal_label">Calorías (kcal)</string>
+    <string name="meal_editor_type_label">Tipo de comida</string>
+    <string name="meal_editor_save">Guardar</string>
+    <string name="meal_editor_delete">Eliminar entrada</string>
+    <string name="meal_editor_delete_title">¿Eliminar esta entrada?</string>
+    <string name="meal_editor_delete_message">Se quitará “%1$s” de este día.</string>
+    <string name="meal_editor_delete_confirm">Eliminar</string>
+    <string name="meal_editor_delete_cancel">Cancelar</string>
+    <string name="meal_editor_storage_error">No se ha podido leer o guardar la entrada. Inténtalo de nuevo.</string>
+
+    <string name="meal_error_required">Este campo es obligatorio</string>
+    <string name="meal_error_name_too_long">Usa como máximo 80 caracteres</string>
+    <string name="meal_error_invalid_whole_number">Introduce un número entero</string>
+    <string name="meal_error_kcal_out_of_range">Las calorías deben estar entre 0 y 5000</string>
+    <string name="meal_error_type_required">Elige una comida</string>
+
     <string name="updates_title">Actualizaciones</string>
     <string name="updates_installed">Versión instalada: %1$s</string>
     <string name="updates_channel_debug">Builds de depuración publicadas por la CI</string>

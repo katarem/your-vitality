@@ -1,0 +1,22 @@
+package com.katarem.yourvitality.di
+
+import com.katarem.yourvitality.data.database.YourVitalityDatabase
+import com.katarem.yourvitality.data.meal.MealEntryDao
+import com.katarem.yourvitality.data.meal.RoomMealLogRepository
+import com.katarem.yourvitality.domain.meal.MealLogRepository
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorViewModel
+import com.katarem.yourvitality.ui.meal.log.MealLogViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+/** Meal log; the [YourVitalityDatabase] itself is provided by the platform module. */
+val mealLogModule =
+    module {
+        single<MealEntryDao> { get<YourVitalityDatabase>().mealEntryDao() }
+        single<MealLogRepository> { RoomMealLogRepository(dao = get(), clock = get()) }
+        viewModel {
+            MealLogViewModel(repository = get(), profileRepository = get(), clock = get(), timeZoneProvider = get())
+        }
+        // The form's target (new entry for a day, or an existing entry) is passed with `parametersOf(target)`.
+        viewModel { params -> MealEntryEditorViewModel(target = params.get(), repository = get()) }
+    }

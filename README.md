@@ -15,6 +15,15 @@ is only used to check for and download app updates.
 - **Today's workout** (Home): the active plan's exercises for today in your current time zone
   (e.g. "Squat 4 x 8 · 60 kg", "Push-up 3 x 15"); on other days "Rest day" and the next training weekday; before
   the first plan exists, a button that opens the new-plan form in the Plans tab.
+- **Meal log** (Meals tab): log what you eat each day with a name (up to 80 characters), its calories (a whole
+  number from 0 to 5000 kcal) and the meal (Breakfast, Lunch, Dinner or Snack). The day view always shows the four
+  meals in that order, each with its entries in logging order and its kcal subtotal; tap an entry to edit it or
+  delete it (after confirmation). A summary shows the kcal consumed, your daily target and how many kcal are left
+  (or how many over); without a profile it shows the consumed kcal and a button to set up the profile. "Today" is
+  the date in your current time zone; you can go back to previous days and log into them (each day uses the
+  current profile's target), but not into future days.
+- **Today's calories** (Home): today's consumed, target and remaining kcal (or the profile prompt) and a
+  "Log meal" button that opens the entry form for today in the Meals tab.
 - **Calorie target** (Profile tab): from date of birth, sex, weight, height, activity level and goal, the app
   computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
   + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
@@ -25,8 +34,8 @@ is only used to check for and download app updates.
   and Android asks to confirm; the first time it also asks to allow installing apps from Your Vitality.
 - **Private**: the only permissions are `INTERNET` and `REQUEST_INSTALL_PACKAGES`, used by the updater alone, which
   sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets. The
-  profile is stored in a Preferences DataStore in the app private storage and workout plans in an on-device Room
-  database (`databases/your_vitality.db`), both excluded from cloud backup (device-to-device transfer is allowed).
+  profile is stored in a Preferences DataStore in the app private storage and workout plans and the meal log in an on-device
+  Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is allowed).
 
 ## Tech stack
 
@@ -69,7 +78,10 @@ database with the Android framework SQLite driver, because the bundled driver's 
 Robolectric host JVM.
 
 The Room schema of every database version is exported to `shared/schemas/` and committed; a schema change needs a
-new version with a migration (destructive migrations are not allowed, user data must never be wiped).
+new version with a migration (destructive migrations are not allowed, user data must never be wiped). Version 1
+holds the workout plans; version 2 adds the meal log through an automatic migration.
+`YourVitalityDatabaseMigrationTest` builds a version 1 database file from the committed `1.json` and checks that
+opening it with the current database keeps every plan.
 
 ## CI/CD
 

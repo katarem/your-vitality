@@ -69,6 +69,15 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            // The migration test builds a v1 database from the committed schema JSON.
+            test.systemProperty("room.schemaDirectory", rootProject.file("shared/schemas").absolutePath)
+            // The string parity test compares the English and Spanish resource files.
+            test.systemProperty(
+                "composeResources.directory",
+                rootProject.file("shared/src/commonMain/composeResources").absolutePath,
+            )
+        }
     }
 
     signingConfigs {
@@ -124,4 +133,6 @@ dependencies {
     // Types used by TestYourVitalityApplication and the Room repository test to build the database.
     testImplementation(libs.androidx.room.runtime)
     testImplementation(libs.androidx.sqlite.framework)
+    // Reads the committed Room schema JSON in the migration test.
+    testImplementation(libs.kotlinx.serialization.json)
 }

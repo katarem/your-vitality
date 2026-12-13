@@ -20,3 +20,21 @@ data class WorkoutPlanEditorRoute(
 
 @Serializable
 data object ProfileRoute
+
+/** Nested graph of the Meals tab: the day view and the entry form. */
+@Serializable
+data object MealsGraph
+
+@Serializable
+data object MealLogRoute
+
+/**
+ * The meal entry form: edits the entry [entryId], or creates an entry for the ISO date [dateIso] with the
+ * `MealType` named [mealTypeName] preselected (none when `null`).
+ */
+@Serializable
+data class MealEntryEditorRoute(
+    val entryId: Long? = null,
+    val dateIso: String? = null,
+    val mealTypeName: String? = null,
+)

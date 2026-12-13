@@ -6,5 +6,13 @@ import org.koin.dsl.module
 
 val homeModule =
     module {
-        viewModel { HomeViewModel(repository = get(), clock = get(), timeZoneProvider = get()) }
+        viewModel {
+            HomeViewModel(
+                repository = get(),
+                mealLogRepository = get(),
+                profileRepository = get(),
+                clock = get(),
+                timeZoneProvider = get(),
+            )
+        }
     }
