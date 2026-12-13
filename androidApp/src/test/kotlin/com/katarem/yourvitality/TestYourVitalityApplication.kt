@@ -3,6 +3,9 @@ package com.katarem.yourvitality
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.di.USER_PROFILE_DATASTORE_FILE
 import com.katarem.yourvitality.di.UserProfileDataStore
 import com.katarem.yourvitality.platform.TimeZoneProvider
@@ -24,14 +27,25 @@ import kotlin.time.Instant
 
 /**
  * Application used by every Robolectric test (see `robolectric.properties`): the real app modules
- * plus [testOverridesModule], with a fixed clock and time zone and a fresh DataStore file per test.
- * Robolectric calls [onTerminate] after each test, which stops the DataStore and deletes its directory.
+ * plus [testOverridesModule], with a fixed clock and time zone, a fresh DataStore file and a fresh in-memory
+ * database per test. Robolectric calls [onTerminate] after each test, which closes the database, stops the
+ * DataStore and deletes its directory.
  */
 class TestYourVitalityApplication : YourVitalityApplication() {
     private val dataStoreDirectory: File = Files.createTempDirectory("your-vitality-test").toFile()
 
     // Owned by the application rather than by Koin so onTerminate can cancel it.
     private val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    // The bundled driver's natives cannot load on the Robolectric host JVM, so tests use the framework driver.
+    private val inMemoryDatabase =
+        lazy {
+            Room
+                .inMemoryDatabaseBuilder<YourVitalityDatabase>(this)
+                .setDriver(AndroidSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.IO)
+                .build()
+        }
 
     /** DataStore file of this test; a new temporary directory is created for every application instance. */
     val userProfileFile: File = dataStoreDirectory.resolve(USER_PROFILE_DATASTORE_FILE)
@@ -45,6 +59,7 @@ class TestYourVitalityApplication : YourVitalityApplication() {
     }
 
     override fun onTerminate() {
+        if (inMemoryDatabase.isInitialized()) inMemoryDatabase.value.close()
         // Wait for the DataStore to stop so no pending write recreates the file after the directory is deleted.
         runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
         check(dataStoreDirectory.deleteRecursively()) { "Could not delete $dataStoreDirectory" }
@@ -60,6 +75,7 @@ class TestYourVitalityApplication : YourVitalityApplication() {
             single<DataStore<Preferences>>(UserProfileDataStore) {
                 PreferenceDataStoreFactory.createWithPath(scope = dataStoreScope) { userProfileFile.toOkioPath() }
             }
+            single<YourVitalityDatabase> { inMemoryDatabase.value }
         }
 
     private class FixedClock(
