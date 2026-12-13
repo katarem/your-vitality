@@ -3,6 +3,15 @@
     <string name="home_greeting">¿Listo para entrenar hoy?</string>
     <string name="home_streak">Racha actual: %1$d días</string>
 
+    <string name="home_todays_workout">Entrenamiento de hoy</string>
+    <string name="home_exercise_weighted">%1$d x %2$d · %3$s kg</string>
+    <string name="home_exercise_bodyweight">%1$d x %2$d</string>
+    <string name="home_rest_day">Día de descanso</string>
+    <string name="home_next_workout">Próximo entrenamiento: %1$s</string>
+    <string name="home_no_plan">Aún no tienes un plan de entrenamiento</string>
+    <string name="home_create_plan">Crear un plan</string>
+    <string name="home_storage_error">No se ha podido leer tu plan de entrenamiento. Inténtalo de nuevo.</string>
+
     <string name="nav_home">Inicio</string>
     <string name="nav_plans">Planes</string>
     <string name="nav_profile">Perfil</string>

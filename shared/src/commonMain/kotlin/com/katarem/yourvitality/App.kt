@@ -71,7 +71,11 @@ private fun AppNavHost(
     modifier: Modifier = Modifier,
 ) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
-        composable<HomeRoute> { HomeScreen() }
+        composable<HomeRoute> {
+            HomeScreen(
+                onOpenPlans = { navController.navigateToTopLevel(TopLevelDestination.PLANS) },
+            )
+        }
         navigation<PlansGraph>(startDestination = WorkoutPlansRoute) {
             composable<WorkoutPlansRoute> {
                 WorkoutPlansScreen(
