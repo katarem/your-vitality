@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -45,6 +46,9 @@ class HomeViewModel(
     // Only emits when the date actually changes, so resuming on the same day does not recompute anything.
     private val today = MutableStateFlow(currentDate())
 
+    // Bumped on resume after a calories read failure, so the card reads again instead of staying in error.
+    private val caloriesRetries = MutableStateFlow(0)
+
     init {
         observeTodaysWorkout()
         observeTodaysCalories()
@@ -53,6 +57,7 @@ class HomeViewModel(
     /** Called each time Home becomes visible again (tab re-entry, app back from background). */
     fun onScreenResumed() {
         today.value = currentDate()
+        if (state.value.caloriesStorageError) caloriesRetries.update { it + 1 }
     }
 
     private fun observeTodaysWorkout() {
@@ -76,16 +81,20 @@ class HomeViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeTodaysCalories() {
         viewModelScope.launch {
-            today
+            combine(today, caloriesRetries) { date, _ -> date }
                 .flatMapLatest { date ->
+                    // Caught per read, so a later date change or retry reads again after a failure.
                     combine(mealLogRepository.entriesOn(date), profileRepository.profile) { entries, profile ->
                         TodaysCaloriesUi(date = date, summary = DailyCalorieSummary.of(entries, profile, date))
-                    }
-                }.catch { error ->
-                    if (error !is IOException) throw error
-                    mutableState.update { it.copy(todaysCalories = null, caloriesStorageError = true) }
+                    }.map<TodaysCaloriesUi, TodaysCaloriesUi?> { it }
+                        .catch { error ->
+                            if (error !is IOException) throw error
+                            emit(null)
+                        }
                 }.collect { todaysCalories ->
-                    mutableState.update { it.copy(todaysCalories = todaysCalories, caloriesStorageError = false) }
+                    mutableState.update {
+                        it.copy(todaysCalories = todaysCalories, caloriesStorageError = todaysCalories == null)
+                    }
                 }
         }
     }

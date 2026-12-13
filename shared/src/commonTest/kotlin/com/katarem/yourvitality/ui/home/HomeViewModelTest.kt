@@ -320,6 +320,24 @@ class HomeViewModelTest {
             assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
         }
 
+    @Test
+    fun todaysCaloriesRecoverOnTheNextResumeAfterAReadFailure() =
+        runTest {
+            val meals = FakeMealLogRepository(listOf(meal(id = 1, date = LocalDate(2027, 1, 4), kcal = 650)))
+            meals.failOnRead = true
+            val viewModel = createViewModel(repositoryWith(fullBody), mealLogRepository = meals)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.caloriesStorageError)
+
+            meals.failOnRead = false
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(false, state.caloriesStorageError)
+            assertEquals(650, state.todaysCalories?.summary?.consumedKcal)
+        }
+
     private fun meal(
         id: Long,
         date: LocalDate,
