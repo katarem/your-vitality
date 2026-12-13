@@ -19,6 +19,9 @@ class WorkoutPlansViewModel(
     private val mutableState = MutableStateFlow(WorkoutPlansUiState())
     val state: StateFlow<WorkoutPlansUiState> = mutableState.asStateFlow()
 
+    // Once reading fails the list is no longer observed, so its error must stay visible whatever writes do.
+    private var hasReadFailed = false
+
     init {
         observePlans()
     }
@@ -29,7 +32,7 @@ class WorkoutPlansViewModel(
         viewModelScope.launch {
             try {
                 repository.setActive(planId)
-                mutableState.update { it.copy(storageError = false) }
+                if (!hasReadFailed) mutableState.update { it.copy(storageError = false) }
             } catch (error: IOException) {
                 mutableState.update { it.copy(storageError = true) }
             }
@@ -41,6 +44,7 @@ class WorkoutPlansViewModel(
             repository.plans
                 .catch { error ->
                     if (error !is IOException) throw error
+                    hasReadFailed = true
                     mutableState.update { it.copy(isLoading = false, storageError = true) }
                 }.collect { plans ->
                     mutableState.update { it.copy(isLoading = false, plans = plans.toSummaries()) }

@@ -123,6 +123,38 @@ class WorkoutPlansViewModelTest {
         }
 
     @Test
+    fun successfulSetActiveDoesNotHideAReadFailure() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            repository.failOnRead = true
+            val viewModel = WorkoutPlansViewModel(repository)
+            advanceUntilIdle()
+
+            viewModel.onSetActive(2)
+            advanceUntilIdle()
+
+            assertEquals(listOf(2L), repository.setActiveIds)
+            assertTrue(viewModel.state.value.storageError)
+        }
+
+    @Test
+    fun successfulSetActiveClearsAPreviousWriteFailure() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            repository.failOnSetActive = true
+            val viewModel = WorkoutPlansViewModel(repository)
+            advanceUntilIdle()
+            viewModel.onSetActive(2)
+            advanceUntilIdle()
+
+            repository.failOnSetActive = false
+            viewModel.onSetActive(2)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.storageError)
+        }
+
+    @Test
     fun setActiveFailureShowsStorageError() =
         runTest {
             val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
