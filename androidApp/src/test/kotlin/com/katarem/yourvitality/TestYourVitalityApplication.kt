@@ -6,8 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
+import com.katarem.yourvitality.data.update.ReleasesSource
 import com.katarem.yourvitality.di.USER_PROFILE_DATASTORE_FILE
 import com.katarem.yourvitality.di.UserProfileDataStore
+import com.katarem.yourvitality.domain.update.UpdateInstaller
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +54,11 @@ class TestYourVitalityApplication : YourVitalityApplication() {
 
     override val allowKoinOverrides: Boolean = true
 
+    /** GitHub releases JSON the updater reads; no releases unless a test sets it before the activity starts. */
+    var releasesJson: String = "[]"
+
+    val updateInstaller = FakeUpdateInstaller()
+
     override fun onCreate() {
         // A test that forgot stopKoin() must not break the next one.
         stopKoin()
@@ -76,6 +83,9 @@ class TestYourVitalityApplication : YourVitalityApplication() {
                 PreferenceDataStoreFactory.createWithPath(scope = dataStoreScope) { userProfileFile.toOkioPath() }
             }
             single<YourVitalityDatabase> { inMemoryDatabase.value }
+            // No test reaches the network: the updater sees a fixed list of releases and a fake installer.
+            single<ReleasesSource> { ReleasesSource { releasesJson } }
+            single<UpdateInstaller> { updateInstaller }
         }
 
     private class FixedClock(
