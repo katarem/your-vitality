@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/katarem/your-vitality/compare/v1.1.0...v1.2.0) (2026-12-13)
+
+### Features
+
+* **update:** check for and install app updates from GitHub Releases ([026daac](https://github.com/katarem/your-vitality/commit/026daac8ed8689d4c90243568d5f5fef5cab79c5))
+
 ## [1.1.0](https://github.com/katarem/your-vitality/compare/v1.0.0...v1.1.0) (2026-12-13)
 
 ### Features
