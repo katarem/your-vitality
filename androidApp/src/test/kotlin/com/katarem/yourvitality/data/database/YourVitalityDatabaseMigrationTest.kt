@@ -123,7 +123,11 @@ class YourVitalityDatabaseMigrationTest {
                 "The room.schemaDirectory system property is set by androidApp/build.gradle.kts"
             }
         val file = File(schemaDirectory, "${YourVitalityDatabase::class.qualifiedName}/$version.json")
-        return Json.parseToJsonElement(file.readText()).jsonObject.getValue("database").jsonObject
+        return Json
+            .parseToJsonElement(file.readText())
+            .jsonObject
+            .getValue("database")
+            .jsonObject
     }
 
     /** Tables with their indices, then Room's own setup queries (master table and identity hash). */
