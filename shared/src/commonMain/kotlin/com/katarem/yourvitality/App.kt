@@ -88,7 +88,9 @@ private fun AppNavHost(
                     planId = backStackEntry.toRoute<WorkoutPlanEditorRoute>().planId,
                     // Ignores repeated taps once the editor starts leaving, so the list is not popped too.
                     onNavigateUp = dropUnlessResumed { navController.popBackStack() },
-                    onFinished = { navController.popBackStack() },
+                    // Pops this editor only: a no-op if the user already left it, never another tab's screen.
+                    // Not wrapped in dropUnlessResumed, which would drop it for good if it ran before RESUMED.
+                    onFinished = { navController.popBackStack<WorkoutPlanEditorRoute>(inclusive = true) },
                 )
             }
         }
