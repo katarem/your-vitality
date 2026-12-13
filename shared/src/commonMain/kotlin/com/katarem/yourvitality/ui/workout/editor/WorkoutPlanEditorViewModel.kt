@@ -110,19 +110,28 @@ class WorkoutPlanEditorViewModel(
                     // An existing plan that could not be read stays "loading" so it cannot be overwritten.
                     mutableState.update { it.copy(isLoading = !isFormFilled, storageError = true) }
                 }.collect { plans ->
-                    if (!isFormFilled) {
-                        isFormFilled = true
-                        fillForm(plans)
-                    }
-                    mutableState.update { it.copy(canDelete = canDelete(plans)) }
+                    val fillForm = !isFormFilled
+                    isFormFilled = true
+                    mutableState.update { it.withPlans(plans, fillForm) }
                 }
         }
     }
 
-    private fun fillForm(plans: WorkoutPlans) {
+    /**
+     * Fills the form (first emission when editing) and refreshes [WorkoutPlanEditorUiState.canDelete] in the same
+     * update, so the "only plan" notice never shows for a frame. While saving or deleting, and once done, `canDelete`
+     * is frozen: the plan disappearing after its own delete must not flash that notice while the editor leaves.
+     */
+    private fun WorkoutPlanEditorUiState.withPlans(
+        plans: WorkoutPlans,
+        fillForm: Boolean,
+    ): WorkoutPlanEditorUiState {
         val plan = plans.plans.firstOrNull { it.id == planId }
-        mutableState.update { current ->
-            if (plan == null) current.copy(isLoading = false, notFound = true) else current.withPlan(plan, ::newRowId)
+        return when {
+            fillForm && plan == null -> copy(isLoading = false, notFound = true)
+            fillForm && plan != null -> withPlan(plan, ::newRowId).copy(canDelete = canDelete(plans))
+            isSaving || isSaved || isDeleted -> this
+            else -> copy(canDelete = canDelete(plans))
         }
     }
 

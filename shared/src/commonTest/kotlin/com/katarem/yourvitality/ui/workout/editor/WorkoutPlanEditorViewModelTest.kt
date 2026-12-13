@@ -21,7 +21,10 @@ import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.NameCha
 import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorEvent.Save
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -279,6 +282,24 @@ class WorkoutPlanEditorViewModelTest {
             assertEquals(listOf(1L), repository.deletedIds)
             assertTrue(viewModel.state.value.isDeleted)
             assertFalse(viewModel.state.value.isDeleteConfirmationVisible)
+        }
+
+    @Test
+    fun onlyPlanNoticeNeverShowsWhileLoadingOrLeavingAfterADelete() =
+        runTest {
+            val repository = FakeWorkoutPlanRepository(WorkoutPlans(listOf(fullBody, upperBody), activePlanId = 1))
+            val viewModel = WorkoutPlanEditorViewModel(planId = 1, repository = repository)
+            val states = mutableListOf<WorkoutPlanEditorUiState>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+            advanceUntilIdle()
+
+            viewModel.onEvent(DeleteRequested)
+            viewModel.onEvent(DeleteConfirmed)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isDeleted)
+            val showingOnlyPlanNotice = states.filter { !it.isNew && !it.isLoading && !it.canDelete }
+            assertEquals(emptyList(), showingOnlyPlanNotice)
         }
 
     @Test
