@@ -57,6 +57,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
+            // The notification permission prompt of the reminders card.
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

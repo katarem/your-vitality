@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -46,6 +47,7 @@ import com.katarem.yourvitality.ui.home.HomeScreen
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorScreen
 import com.katarem.yourvitality.ui.meal.log.MealLogScreen
 import com.katarem.yourvitality.ui.profile.ProfileScreen
+import com.katarem.yourvitality.ui.reminder.WorkoutRemindersSection
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
 import com.katarem.yourvitality.ui.update.UpdateAvailableDialog
 import com.katarem.yourvitality.ui.update.UpdatesEvent
@@ -57,10 +59,14 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** [openHomeRequests] switches to the Home tab every time it grows, e.g. when a reminder notification is tapped. */
 @Composable
-fun App() {
+fun App(openHomeRequests: Int = 0) {
     YourVitalityTheme {
         val navController = rememberNavController()
+        LaunchedEffect(openHomeRequests) {
+            if (openHomeRequests > 0) navController.navigateToTopLevel(TopLevelDestination.HOME)
+        }
         val backStackEntry by navController.currentBackStackEntryAsState()
         // Scoped to the activity: checks for updates once per launch and survives tab switches.
         val updatesViewModel: UpdatesViewModel = koinViewModel()
@@ -78,7 +84,10 @@ fun App() {
         ) { padding ->
             AppNavHost(
                 navController = navController,
-                updatesSection = { UpdatesSection(state = updatesState, onEvent = updatesViewModel::onEvent) },
+                profileFooter = {
+                    WorkoutRemindersSection()
+                    UpdatesSection(state = updatesState, onEvent = updatesViewModel::onEvent)
+                },
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             )
         }
@@ -99,7 +108,7 @@ fun App() {
 @Composable
 private fun AppNavHost(
     navController: NavHostController,
-    updatesSection: @Composable () -> Unit,
+    profileFooter: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
@@ -147,7 +156,7 @@ private fun AppNavHost(
             }
         }
         mealsGraph(navController)
-        composable<ProfileRoute> { ProfileScreen(footer = updatesSection) }
+        composable<ProfileRoute> { ProfileScreen(footer = profileFooter) }
     }
 }
 

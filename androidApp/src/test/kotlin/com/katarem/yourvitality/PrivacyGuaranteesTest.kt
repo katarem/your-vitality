@@ -1,5 +1,6 @@
 package com.katarem.yourvitality
 
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.XmlResourceParser
@@ -13,7 +14,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.xmlpull.v1.XmlPullParser
 
-/** The app asks only for the permissions the updater needs and keeps personal data out of cloud backups. */
+/**
+ * The app asks only for the permissions the updater and the workout reminders need, and keeps personal data out of
+ * cloud backups.
+ */
 @RunWith(RobolectricTestRunner::class)
 class PrivacyGuaranteesTest {
     private val application = RuntimeEnvironment.getApplication()
@@ -24,7 +28,7 @@ class PrivacyGuaranteesTest {
     }
 
     @Test
-    fun manifestRequestsOnlyTheUpdaterPermissions() {
+    fun manifestRequestsOnlyTheUpdaterAndReminderPermissions() {
         val requestedPermissions =
             application.packageManager
                 .getPackageInfo(application.packageName, PackageManager.GET_PERMISSIONS)
@@ -36,6 +40,9 @@ class PrivacyGuaranteesTest {
             setOf(
                 "android.permission.INTERNET",
                 "android.permission.REQUEST_INSTALL_PACKAGES",
+                // Workout reminders; no exact alarm permission (see ADR 0002).
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.RECEIVE_BOOT_COMPLETED",
                 // Added by androidx.core to protect its non-exported dynamic receivers.
                 "${application.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             ),
@@ -45,15 +52,20 @@ class PrivacyGuaranteesTest {
 
     @Test
     fun installResultReceiverIsNotExported() {
-        val receiver =
-            application.packageManager
-                .getPackageInfo(application.packageName, PackageManager.GET_RECEIVERS)
-                .receivers
-                .orEmpty()
-                .single { it.name.endsWith(".InstallResultReceiver") }
-
-        assertFalse(receiver.exported)
+        assertFalse(receiverNamed(".InstallResultReceiver").exported)
     }
+
+    @Test
+    fun reminderReceiverIsNotExported() {
+        assertFalse(receiverNamed(".ReminderReceiver").exported)
+    }
+
+    private fun receiverNamed(suffix: String): ActivityInfo =
+        application.packageManager
+            .getPackageInfo(application.packageName, PackageManager.GET_RECEIVERS)
+            .receivers
+            .orEmpty()
+            .single { it.name.endsWith(suffix) }
 
     @Test
     fun legacyBackupIsDisabled() {

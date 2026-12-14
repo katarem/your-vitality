@@ -7,3 +7,9 @@ val IoDispatcher = named("IoDispatcher")
 
 /** Preferences DataStore that holds the user profile, provided by the platform module. */
 val UserProfileDataStore = named("UserProfileDataStore")
+
+/** Preferences DataStore that holds the workout reminder settings, provided by the platform module. */
+val ReminderSettingsDataStore = named("ReminderSettingsDataStore")
+
+/** Scope for work that outlives any screen, e.g. handling a reminder alarm; provided by the platform module. */
+val ApplicationScope = named("ApplicationScope")

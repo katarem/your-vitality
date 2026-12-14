@@ -191,4 +191,21 @@
     <string name="updates_prompt_text">Version %1$s is ready to install.</string>
     <string name="updates_prompt_view">View</string>
     <string name="updates_prompt_later">Later</string>
+
+    <string name="reminders_title">Workout reminders</string>
+    <string name="reminders_enabled_label">Remind me on training days</string>
+    <string name="reminders_time_label">Reminder time</string>
+    <string name="reminders_delivery_note">Android may deliver the reminder a few minutes late to save battery.</string>
+    <string name="reminders_time_picker_title">Reminder time</string>
+    <string name="reminders_ok">OK</string>
+    <string name="reminders_cancel">Cancel</string>
+    <string name="reminders_notifications_blocked">Notifications are blocked for Your Vitality, so no reminder can be shown. Allow them in the system settings.</string>
+    <string name="reminders_open_settings">Open settings</string>
+    <string name="reminders_storage_error">Your reminder settings could not be read or saved. Please try again.</string>
+    <string name="reminders_channel_name">Workout reminders</string>
+    <string name="reminders_notification_title">Time to train: %1$s</string>
+    <plurals name="reminders_notification_text">
+        <item quantity="one">%1$d exercise today</item>
+        <item quantity="other">%1$d exercises today</item>
+    </plurals>
 </resources>
