@@ -146,7 +146,8 @@ class WorkoutReminderNotificationTest {
         fireReminderAt("2027-01-04T17:00:00Z")
         val tapIntent = shadowOf(notifications(application).single().contentIntent).savedIntent
 
-        scenario = ActivityScenario.launch(tapIntent)
+        // Same target and action without the task flags, which ActivityScenario cannot track (close() never returns).
+        scenario = ActivityScenario.launch(Intent(tapIntent.action).setComponent(tapIntent.component))
 
         composeRule.waitUntilExactlyOneExists(hasText("Ready to train today?"))
     }
