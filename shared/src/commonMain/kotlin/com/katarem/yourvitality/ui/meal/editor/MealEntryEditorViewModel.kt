@@ -2,6 +2,9 @@ package com.katarem.yourvitality.ui.meal.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.katarem.yourvitality.domain.food.FoodPhoto
+import com.katarem.yourvitality.domain.food.FoodRecognition
+import com.katarem.yourvitality.domain.food.FoodRecognizer
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealLogRepository
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.DeleteConfirmed
@@ -10,7 +13,12 @@ import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.DeleteReques
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.KcalChanged
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.MealTypeSelected
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.NameChanged
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.PhotoChosen
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.PhotoRecognitionDismissed
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.Save
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.SuggestionChosen
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,17 +30,21 @@ import kotlin.time.Instant
 /**
  * Creates or edits one meal entry. A new entry starts from its draft (date and, if known, the meal type); an
  * existing entry is read once and prefills the form. Save and a confirmed Delete finish the screen; leaving it
- * any other way discards the input.
+ * any other way discards the input. A new entry may also be filled from a photo: the recognised dishes are offered as
+ * suggestions and picking one fills the name and the approximate kcal, which stay editable.
  */
 class MealEntryEditorViewModel(
     target: MealEntryEditorTarget,
     private val repository: MealLogRepository,
+    private val foodRecognizer: FoodRecognizer,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(initialState(target))
     val state: StateFlow<MealEntryEditorUiState> = mutableState.asStateFlow()
 
     /** The stored entry being edited, `null` for a new entry or until it has been read. */
     private var storedEntry: MealEntry? = null
+
+    private var recognition: Job? = null
 
     init {
         if (target is MealEntryEditorTarget.Existing) load(target.entryId)
@@ -71,7 +83,62 @@ class MealEntryEditorViewModel(
             DeleteDismissed -> {
                 mutableState.update { it.copy(isDeleteConfirmationVisible = false) }
             }
+
+            is PhotoChosen -> {
+                recognize(event.photo)
+            }
+
+            MealEntryEditorEvent.CameraUnavailable -> {
+                showRecognition(PhotoRecognitionUiState.CameraUnavailable)
+            }
+
+            is SuggestionChosen -> {
+                mutableState.update {
+                    it.copy(
+                        name = event.name,
+                        kcal =
+                            event.suggestion.dish.kcalPerServing
+                                .toString(),
+                        errors = it.errors.copy(name = null, kcal = null),
+                        photoRecognition = PhotoRecognitionUiState.Idle,
+                    )
+                }
+            }
+
+            PhotoRecognitionDismissed -> {
+                showRecognition(PhotoRecognitionUiState.Idle)
+            }
         }
+    }
+
+    private fun recognize(photo: FoodPhoto) {
+        if (!state.value.isNew) return
+        showRecognition(PhotoRecognitionUiState.Recognizing)
+        recognition =
+            viewModelScope.launch {
+                val recognized =
+                    when (val result = foodRecognizer.recognize(photo)) {
+                        is FoodRecognition.Recognized -> {
+                            PhotoRecognitionUiState.Suggestions(result.suggestions.toImmutableList())
+                        }
+
+                        FoodRecognition.NothingRecognized -> {
+                            PhotoRecognitionUiState.NothingRecognized
+                        }
+
+                        FoodRecognition.Failed -> {
+                            PhotoRecognitionUiState.Failed
+                        }
+                    }
+                mutableState.update { it.copy(photoRecognition = recognized) }
+            }
+    }
+
+    /** Shows [recognition] instead of the photo being recognised, if any, whose result is then dropped. */
+    private fun showRecognition(recognition: PhotoRecognitionUiState) {
+        this.recognition?.cancel()
+        this.recognition = null
+        mutableState.update { it.copy(photoRecognition = recognition) }
     }
 
     // A read failure is surfaced to the user through storageError; the app has no logger to report it to.

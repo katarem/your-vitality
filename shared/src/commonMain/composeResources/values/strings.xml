@@ -179,6 +179,19 @@
     <string name="meal_editor_delete_confirm">Delete</string>
     <string name="meal_editor_delete_cancel">Cancel</string>
     <string name="meal_editor_storage_error">The entry could not be read or saved. Please try again.</string>
+    <!-- Language of the recognised dish names: "en" or "es" (the names are in files/food/dishes.tsv). -->
+    <string name="food_name_language">en</string>
+    <string name="meal_photo_title">Fill in from a photo</string>
+    <string name="meal_photo_take">Take photo</string>
+    <string name="meal_photo_choose">Choose photo</string>
+    <string name="meal_photo_recognizing">Recognising the dish…</string>
+    <string name="meal_photo_suggestions_title">Is it one of these?</string>
+    <string name="meal_photo_suggestion_details">≈ %1$d kcal per serving · %2$d% match</string>
+    <string name="meal_photo_approximate_note">Calories are an estimate for a typical serving. Check them before saving.</string>
+    <string name="meal_photo_nothing_recognized">No dish was recognised in this photo. Try another photo or fill in the entry yourself.</string>
+    <string name="meal_photo_failed">The photo could not be read. Try another photo.</string>
+    <string name="meal_photo_camera_unavailable">There is no camera app to take the photo. Choose a photo instead.</string>
+    <string name="meal_photo_dismiss">Dismiss</string>
 
     <string name="meal_error_required">This field is required</string>
     <string name="meal_error_name_too_long">Use at most 80 characters</string>

@@ -1,0 +1,1979 @@
+# AIY food classifier V1: model output index, Knowledge Graph id, approximate kcal per typical serving, English name, Spanish name
+1	/g/112yg39sc	250	Chaudin	Chaudin
+2	/g/119pg46t0	300	Bambalouni	Bambalouni
+3	/g/11b60_8qq2	150	Ghoriba	Ghoriba
+4	/g/11b6cn_mpy	450	Mango sticky rice	Arroz glutinoso con mango
+5	/g/11b6mnp4y5	400	Jianbing	Jianbing
+6	/g/11b6pmy2hk	200	Aguachile	Aguachile
+7	/g/11b6y44cyp	450	Carrozza	Carrozza
+8	/g/11b7_l6y6f	250	Miyan kuka	Miyan kuka
+9	/g/11b7_s8hdr	250	Efo riro	Efo riro
+10	/g/11b7xk393s	450	Ayam masak merah	Ayam masak merah
+11	/g/11b7yssqpr	350	Chiffon pie	Tarta chiffon
+13	/g/11bbxjw8my	500	Riso patate e cozze	Arroz, patatas y mejillones
+14	/g/11bc5t0chq	450	Bazin	Bazin
+15	/g/11bt_60y23	400	Black bottom pie	Tarta black bottom
+16	/g/11btw_n5_t	350	Palóc soup	Sopa palóc
+17	/g/11btxctxj6	550	Sailor sandwich	Sándwich sailor
+18	/g/11btzysxfc	450	Tuwo shinkafa	Tuwo shinkafa
+19	/g/11bv6mf02l	650	Carne a la tampiqueña	Carne a la tampiqueña
+20	/g/11bvg06jrs	550	Pastel azteca	Pastel azteca
+21	/g/11bw20ss7c	400	Fujian red wine chicken	Pollo al vino tinto de Fujian
+22	/g/11bw3c33ht	250	Boeber	Boeber
+23	/g/11bwdssrxv	400	Lady Baltimore cake	Tarta Lady Baltimore
+24	/g/11bwnxxq9b	250	Yam khai dao	Yam khai dao
+25	/g/11bwyw1z63	350	Texas Tommy	Texas Tommy
+26	/g/11bx1bcb0f	450	Har cheong gai	Har cheong gai
+27	/g/11bxb8j3g0	350	Kolokythopita	Kolokythopita
+28	/g/11bxb8w557	400	Karydopita	Karydopita
+29	/g/11bxc77x2s	350	Rinflajš	Rinflajš
+30	/g/11c3ww5mp3	600	Hainanese curry rice	Arroz al curry hainanés
+31	/g/11c3zs3y3t	500	Sonoran hot dog	Perrito caliente sonorense
+33	/g/11ckz35xs5	600	Afghani burger	Hamburguesa afgana
+34	/g/11clgl8tby	200	Teochew porridge	Gachas de arroz teochew
+35	/g/11clyt5qnm	300	Minestra di ceci	Minestra de garbanzos
+36	/g/11cmcdw0zr	500	Pastrami on rye	Sándwich de pastrami en pan de centeno
+37	/g/11cmhzkcyg	450	Roast beef sandwich	Sándwich de rosbif
+38	/g/11cn3d2whs	500	Chahan	Chahan
+39	/g/11cn3j6dld	250	Ekuru	Ekuru
+40	/g/11cn9w865w	250	Sciusceddu	Sciusceddu
+41	/g/11cnccskmk	550	Breakfast burrito	Burrito de desayuno
+43	/g/11dykf0b9	550	Sausage Stroganoff	Stroganoff de salchicha
+44	/g/11dyl767n	300	Roti jala	Roti jala
+45	/g/120hnml0	250	Pirao	Pirao
+46	/g/120hzctv	450	Casatiello	Casatiello
+47	/g/120jr82y	200	Khanom tan	Khanom tan
+48	/g/120m0pct	450	Muamba chicken	Pollo muamba
+49	/g/120ph237	400	Dobradinha	Dobradinha
+50	/g/120rs2wr	350	Bruckfleisch	Bruckfleisch
+51	/g/120spy4w	300	Molote	Molote
+52	/g/120yxm60	350	Spongata	Spongata
+53	/g/120z6yxj	350	Funge	Funge
+55	/g/1213hcs2	450	Köttbullar	Albóndigas suecas
+56	/g/1213tssg	250	Ka'ak	Ka'ak
+57	/g/1213v4_2	450	Papet vaudois	Papet vaudois
+59	/g/1214fms9	200	Prosciutto di Norcia	Jamón de Norcia
+60	/g/1214fy7q	450	Malloreddus	Malloreddus
+62	/g/1215clfs	350	Pannenkoek	Pannenkoek
+63	/g/1216fdzk	500	Dirty macaroni	Macarrones dirty
+65	/g/1218lbps	350	Garlic butter shrimp	Gambas al ajillo con mantequilla
+66	/g/1218lp6h	450	Fricasse	Fricasé
+67	/g/1219y32p	300	Stracciatella	Stracciatella
+69	/g/121dckg_	600	Sartù	Sartù
+70	/g/121hdw1v	400	Matelote	Matelote
+71	/g/121hfltk	250	Baodu	Baodu
+72	/g/121j1m3l	300	Mattentaart	Mattentaart
+73	/g/121jcc9h	300	Cartellate	Cartellate
+74	/g/121kq5c2	250	Gyeran-ppang	Gyeran-ppang
+75	/g/121kv_83	450	Torta Pasqualina	Torta Pasqualina
+76	/g/121kw974	300	Caltaboș	Caltaboș
+77	/g/121mdx15	250	Khanom mo kaeng	Khanom mo kaeng
+78	/g/121mkr4q	80	Suimono	Suimono
+79	/g/121n9kyw	450	Dimlama	Dimlama
+80	/g/121p1crn	450	Tavë Kosi	Tavë Kosi
+83	/g/121tbfnf	300	Kalach	Kalach
+84	/g/121tbkpt	250	Jambon persillé	Jambon persillé
+85	/g/121z6kjj	450	Pork Bones	Huesos de cerdo
+86	/g/122101br	400	Pozharsky cutlet	Filete ruso Pozharski
+87	/g/12214vlg	200	Roccocò	Roccocò
+88	/g/1222cp5p	350	Feijão de óleo de palma	Frijoles con aceite de palma
+89	/g/1223q_wr	350	Calulu	Calulu
+90	/g/1224tj85	300	Bey's Soup	Sopa de Bey
+92	/g/122724__	500	Thịt kho tàu	Thịt kho tàu
+93	/g/1229qlqm	350	Bon bon chicken	Pollo bon bon
+94	/g/122blxw4	200	Zoque	Zoque
+95	/g/122czmdd	500	Bint al-sahn	Bint al-sahn
+96	/g/122f2949	150	Tempoyak	Tempoyak
+97	/g/122fjjxf	300	Puran poli	Puran poli
+99	/g/122mwmg3	300	Chueo-tang	Chueo-tang
+100	/g/122pqxlw	200	Naem	Naem
+103	/g/122vx7ns	550	Pizokel	Pizokel
+105	/g/122whcxy	350	Schiacciata	Schiacciata
+106	/g/1231x6lb	150	Daheen	Daheen
+107	/g/123243gp9	250	Chapssal-tteok	Chapssal-tteok
+109	/g/1232c2r_	300	Crescentina modenese	Crescentina modenese
+110	/g/1232j95h	450	Pansotti	Pansotti
+111	/g/1232js5m	250	Fried eggplant	Berenjena frita
+112	/g/1233lk8t	500	Portuguese seafood rice	Arroz de marisco portugués
+113	/g/12345q3x	450	Tripes à la mode de Caen	Callos a la moda de Caen
+115	/g/1236ymwb	250	Brenebon	Brenebon
+116	/g/12384_y2	400	Gnocco fritto	Gnocco fritto
+118	/g/128dglf3g	400	Tahu tek-tek	Tahu tek-tek
+119	/g/12dpwymw5	250	Bibikkan	Bibikkan
+120	/g/12dpxc1cx	350	Squid tongseng	Tongseng de calamar
+122	/g/12lngy9rw	300	Bundevara	Bundevara
+123	/g/12lnh4_4t	300	Sop saudara	Sop saudara
+125	/g/1hb_fp1_l	350	Erbazzone	Erbazzone
+126	/g/1hc0g2tvh	250	Kisra	Kisra
+127	/g/1hc0hh95d	450	Meat from tiblica	Carne de tiblica
+129	/g/1hcnfq7j2	300	Yufka	Yufka
+130	/g/1hhzg1mj9	450	Pisarei e faśö	Pisarei e faśö
+132	/g/1q6j1gqzr	200	Pampushka	Pampushka
+133	/g/1q6jgcrcr	350	Makowiec	Makowiec
+134	/g/1ym_l7y5w	400	Saleeg	Saleeg
+136	/m/0100jp35	350	Jókai bean soup	Sopa de alubias Jókai
+137	/m/0100p_c3	250	Bookbinder soup	Sopa Bookbinder
+138	/m/01029jst	450	Selat solo	Selat solo
+139	/m/0102cnbm	150	Kutsinta	Kutsinta
+140	/m/0102g86x	200	Sago soup	Sopa de sagú
+141	/m/0104x9kv	200	Vinegret	Vinegret
+142	/m/0105kpy7	550	Shrimp and grits	Gambas con sémola de maíz
+143	/m/0105kq3_	100	Sirop de Liège	Sirope de Lieja
+144	/m/0105lxy5	300	Woku	Woku
+145	/m/0105mjlb	250	Muhallebi	Muhallebi
+146	/m/0105tsdn	400	Gepuk	Gepuk
+147	/m/010885vs	250	Fouée	Fouée
+148	/m/010f70t1	250	Octopus	Pulpo
+149	/m/010f94jb	250	Koba	Koba
+150	/m/010fhj03	450	Bò lúc lắc	Bò lúc lắc
+151	/m/010fjhpb	300	Squid lū'au	Calamar lū'au
+152	/m/010fkss2	350	Shrimp Louie	Ensalada Louie de gambas
+153	/m/010gpwg_	300	Black pudding	Morcilla
+154	/m/010hnpfs	400	Cherry kebab	Kebab de cerezas
+155	/m/010lvghm	200	Pitsi-pitsî	Pitsi-pitsî
+156	/m/010pdr9b	400	Sabich salad	Ensalada sabich
+157	/m/010ppjcv	450	Mie kocok	Mie kocok
+158	/m/010ppr8z	350	Maraca pie	Pastel maraca
+159	/m/010pq2rx	350	Banga	Banga
+160	/m/01117mw4	400	Baccalà alla lucana	Bacalao a la lucana
+161	/m/0114p98r	500	Nasi tumpang	Nasi tumpang
+162	/m/0118095y	350	Gratin dauphinois	Gratinado delfinés
+163	/m/011867f2	600	Arroz chaufa	Arroz chaufa
+164	/m/0118c96d	200	Kuih	Kuih
+165	/m/0118xxj0	450	Ayam goreng	Ayam goreng
+166	/m/011b7zlr	300	Chongos zamoranos	Chongos zamoranos
+168	/m/011f0qn8	300	Mămăligă	Mămăligă
+169	/m/011f3qmh	200	Candied almonds	Almendras garrapiñadas
+170	/m/011jxn	550	Lasagne	Lasaña
+171	/m/011l4t4h	450	Pecel Lele	Pecel Lele
+172	/m/011sny4m	150	Lettuce soup	Sopa de lechuga
+173	/m/011sp5_x	250	Acquacotta	Acquacotta
+174	/m/011sptyn	250	Pork blood soup	Sopa de sangre de cerdo
+176	/m/011v62h8	350	Buridda	Buridda
+177	/m/011v6v4t	300	Maccu	Maccu
+178	/m/011v7pjn	600	Turkey Devonshire	Turkey Devonshire
+179	/m/011v8y36	200	Ginestrata	Ginestrata
+180	/m/011vlhf8	250	Garmugia	Garmugia
+181	/m/011xdj	100	Meringue	Merengue
+182	/m/011xyw	400	Peanut butter and jelly sandwich	Sándwich de mantequilla de cacahuete y mermelada
+183	/m/0120w9_g	250	Couque de Dinant	Couque de Dinant
+184	/m/0121l7bs	350	Omo tuo	Omo tuo
+185	/m/01222770	250	Thapthim krop	Thapthim krop
+186	/m/0123hr4j	250	Pie tee	Pie tee
+187	/m/0123rbdn	200	Sutarfeni	Sutarfeni
+188	/m/01245r	700	Raclette	Raclette
+189	/m/0125y6pj	250	Wotou	Wotou
+190	/m/012bldgp	300	Punugulu	Punugulu
+191	/m/012c3y	250	Succotash	Succotash
+192	/m/012crnks	200	Chim chum	Chim chum
+193	/m/012dw8_g	400	Wachipa	Wachipa
+194	/m/012fxjd8	400	Boat noodles	Fideos del barco
+195	/m/012hcj3d	450	Tantuni	Tantuni
+196	/m/012hz6v1	500	Shab Deg	Shab Deg
+197	/m/012j2x4z	350	Chả giò	Rollitos fritos vietnamitas
+198	/m/012n8h8b	750	Ciabatta Bacon Cheeseburger	Hamburguesa con queso y beicon en chapata
+199	/m/012r436m	400	Mie kangkung	Mie kangkung
+200	/m/012r4slw	450	Tuwo masara	Tuwo masara
+201	/m/012vqn_3	350	Kokonte	Kokonte
+202	/m/012vqplv	350	Akple	Akple
+204	/m/012w5w43	200	Kwareżimal	Kwareżimal
+205	/m/012x5p	650	Bento	Bento
+206	/m/012x_7	600	Osechi	Osechi
+207	/m/012x_n	550	Okonomiyaki	Okonomiyaki
+208	/m/012xc3	80	Miso soup	Sopa de miso
+209	/m/012xv6	200	Dango	Dango
+210	/m/012xxq	200	Onigiri	Onigiri
+211	/m/012xyy	150	Hiyayakko	Hiyayakko
+212	/m/012xzr	450	Tempura	Tempura
+213	/m/012y0l	200	Mochi	Mochi
+214	/m/012z8bq4	300	Peppersoup	Sopa de pimienta
+215	/m/012z8vc_	350	Caldo de queso	Caldo de queso
+216	/m/0131jxdp	300	Dodo ikire	Dodo ikire
+217	/m/0132_3	200	Uirō	Uirō
+218	/m/0132v0	250	Hong dou tang	Sopa dulce de judías rojas
+219	/m/0132x9	200	Kakigōri	Kakigōri
+220	/m/01335n4k	250	Khichu	Khichu
+221	/m/0134pxx4	200	Bolo de arroz	Bolo de arroz
+222	/m/0134ygxl	400	Chips and dip	Patatas fritas con salsa
+223	/m/0135z8hz	700	Murgh musallam	Murgh musallam
+224	/m/0136_5w6	300	Utica greens	Verduras al estilo de Utica
+225	/m/0136_dsw	200	Zaalouk	Zaalouk
+226	/m/013700v1	500	Mutton curry	Curry de cordero
+227	/m/0138k04g	450	Mughlai paratha	Mughlai paratha
+228	/m/0139znwk	400	Tuo Zaafi	Tuo Zaafi
+229	/m/013cc9_2	250	Bánh bột lọc	Bánh bột lọc
+231	/m/013q4y	550	Cheeseburger	Hamburguesa con queso
+232	/m/013q65	150	Jelly bean	Gominolas
+233	/m/014_z9	400	Apple pie	Tarta de manzana
+234	/m/014jz8	450	Udon	Udon
+235	/m/015w3y	350	Falafel	Falafel
+236	/m/0169z3	250	Agedashi dōfu	Tofu agedashi
+237	/m/0169z_	30	Dashi	Dashi
+238	/m/016bks	300	Tortell	Tortell
+239	/m/016bn0	250	Omelette	Tortilla francesa
+240	/m/017bml	300	Crème brûlée	Crema catalana
+241	/m/017g1q	150	Cucumber soup	Sopa de pepino
+242	/m/017z01	400	French toast	Torrijas
+243	/m/018dxs	300	Tripe	Callos
+244	/m/018dy5	150	Pepperoni	Pepperoni
+245	/m/018dz0	150	Salami	Salami
+246	/m/018dz_	40	Kimchi	Kimchi
+247	/m/018f0l	250	Knödel	Knödel
+248	/m/018kx9	350	Takoyaki	Takoyaki
+249	/m/018zsg	250	Halva	Halva
+250	/m/019f38	350	Pigs in a blanket	Salchichas envueltas en hojaldre
+251	/m/019ldr	350	Spanakopita	Spanakopita
+252	/m/01_3j6	350	Pumpkin pie	Tarta de calabaza
+253	/m/01_545	500	Jambalaya	Jambalaya
+254	/m/01_6j8	600	Club sandwich	Sándwich club
+255	/m/01_8f5	300	Churro	Churros
+256	/m/01_g9d	700	Turducken	Turducken
+257	/m/01_xp9	450	Welsh rarebit	Welsh rarebit
+258	/m/01b9xk	300	Hot dog	Perrito caliente
+259	/m/01bl2r	600	Oyakodon	Oyakodon
+260	/m/01bzmc	300	Meatball	Albóndigas
+261	/m/01c5nc	300	Waldorf salad	Ensalada Waldorf
+262	/m/01cch6	350	Potato salad	Ensalada de patata
+263	/m/01crps	350	Satay	Satay
+264	/m/01cw97	300	Pemmican	Pemmican
+265	/m/01d_rv	250	Mämmi	Mämmi
+266	/m/01dtqk	500	Fideuà	Fideuà
+267	/m/01dwsz	300	Waffle	Gofre
+268	/m/01dwwc	350	Pancake	Tortitas
+269	/m/01f79n	450	Quiche	Quiche
+270	/m/01fs6v	200	Borscht	Borscht
+271	/m/01gxnj	300	Bratwurst	Bratwurst
+272	/m/01hh4n	300	Foie gras	Foie gras
+273	/m/01j3zr	600	Burrito	Burrito
+274	/m/01j75r	450	Goulash	Gulash
+275	/m/01jjr1	400	Spotted dick	Spotted dick
+276	/m/01kf5_	500	Coq au vin	Coq au vin
+277	/m/01kf7f	200	Ratatouille	Ratatouille
+278	/m/01kg8r	200	Cornbread	Pan de maíz
+279	/m/01l5h4	400	Souvlaki	Souvlaki
+280	/m/01npvx	450	Chow mein	Chow mein
+281	/m/01pldp	350	Roast beef	Rosbif
+282	/m/01pr2g	600	Peking duck	Pato laqueado de Pekín
+283	/m/01px4b	500	Fried chicken	Pollo frito
+284	/m/01q8th	400	Croquembouche	Croquembouche
+285	/m/01qf18	180	Tahini	Tahini
+286	/m/01qf88	400	Gumbo	Gumbo
+287	/m/01qq3s	450	Fajita	Fajita
+288	/m/01qr0m	600	Chicken fried steak	Filete empanado al estilo sureño
+289	/m/01r2v1	550	Sukiyaki	Sukiyaki
+290	/m/01r_dp	250	Scrapple	Scrapple
+291	/m/01rk86	400	Chili con carne	Chili con carne
+292	/m/01s081	650	Monte Cristo sandwich	Sándwich Monte Cristo
+293	/m/01sn4c	350	Kielbasa	Kielbasa
+294	/m/01tdyn	250	Polenta	Polenta
+295	/m/01v7jk	600	Reuben sandwich	Sándwich Reuben
+296	/m/01vjl6	200	S'more	S'more
+297	/m/01w0td	300	Andouille	Andouille
+298	/m/01wydv	250	Beignet	Buñuelos beignet
+299	/m/01x5j8	250	Crêpe	Crêpe
+300	/m/01x_c	450	Gulai	Gulai
+301	/m/01xg0j	250	Breakfast sausage	Salchichas de desayuno
+302	/m/01xg7s	300	Chorizo	Chorizo
+303	/m/01y28g	550	Gyro	Gyro
+304	/m/01yjq3	600	Nachos	Nachos
+305	/m/01yw8f	300	Larb	Larb
+306	/m/01z6s	350	Couscous	Cuscús
+307	/m/01z8mz	400	Meze	Meze
+308	/m/01zssy	650	Cheesesteak	Cheesesteak
+309	/m/020b3f	200	Frozen yogurt	Yogur helado
+310	/m/020g7f	200	Injera	Injera
+311	/m/020hqc	350	Muesli	Muesli
+312	/m/020j3z	400	Meatloaf	Pastel de carne
+313	/m/020lsx	200	Fuet	Fuet
+314	/m/020yw8	200	Nattō	Nattō
+315	/m/021nm2	550	Banana split	Banana split
+316	/m/022drf	300	Pączki	Pączki
+317	/m/022p1w	350	Pound cake	Bizcocho cuatro cuartos
+318	/m/022xhj	300	Fuqi feipian	Fuqi feipian
+319	/m/023779	600	Nasi lemak	Nasi lemak
+320	/m/0238fz	250	Flan	Flan
+321	/m/0238jq	550	Pad thai	Pad thai
+322	/m/023kc8	300	Yakitori	Yakitori
+323	/m/024959	200	Amanattō	Amanattō
+324	/m/0249gb	350	Tom kha kai	Tom kha kai
+325	/m/024lvg	300	Lokma	Lokma
+326	/m/025dhq	400	Mooncake	Pastel de luna
+327	/m/025dqg	150	Idli	Idli
+328	/m/025khl	350	Spätzle	Spätzle
+329	/m/025s71b	100	Nopalito	Nopalito
+330	/m/025scnp	450	Sincronizada	Sincronizada
+331	/m/025t31_	300	Žganci	Žganci
+332	/m/025t_hl	250	Totopo	Totopos
+333	/m/025tj6t	350	Folar	Folar
+334	/m/025tqsx	400	Cherry pie	Tarta de cerezas
+335	/m/025trk	20	Umeboshi	Umeboshi
+336	/m/025vd_8	450	Patty	Patty
+337	/m/025vlg8	400	Saltah	Saltah
+338	/m/025xpnk	400	Khinkali	Khinkali
+339	/m/025xsxj	150	Shkedei marak	Shkedei marak
+340	/m/025z9h8	500	Tekkadon	Tekkadon
+341	/m/025zd9k	200	Chadachadi	Chadachadi
+342	/m/025zrsr	150	Kaipen	Kaipen
+343	/m/0260zp8	300	Draw soup	Sopa draw
+344	/m/0262j9q	350	Shahan ful	Shahan ful
+345	/m/0262sms	250	Shiro	Shiro
+346	/m/0262t04	400	Ga'at	Ga'at
+347	/m/02639fs	200	Skordalia	Skordalia
+348	/m/0263xl_	550	Budae jjigae	Budae jjigae
+349	/m/0263y68	400	Anju	Anju
+350	/m/02641tt	350	Fried Coke	Coca-Cola frita
+351	/m/0264_tc	300	Lemang	Lemang
+352	/m/0264hx2	350	Basundi	Basundi
+353	/m/0264rbn	350	Brown Betty	Brown Betty
+354	/m/0264ww9	300	Khabees	Khabees
+355	/m/02656sk	550	Kottu	Kottu
+356	/m/0265wq0	350	Isterband	Isterband
+357	/m/02668rj	200	Ciauscolo	Ciauscolo
+358	/m/0266p36	300	Khatkhate	Khatkhate
+359	/m/02671nl	350	Pan de muerto	Pan de muerto
+360	/m/0267c6g	200	Caponata	Caponata
+362	/m/0267v9x	350	Sabaayad	Sabaayad
+363	/m/0268j4y	100	Miyeok-guk	Miyeok-guk
+364	/m/02691gy	400	Imoni	Imoni
+365	/m/0269z3h	250	Pitha	Pitha
+366	/m/026_9m	500	Kedgeree	Kedgeree
+367	/m/026bpwh	650	Bife a cavalo	Bife a cavalo
+368	/m/026c52y	450	Yaki udon	Yaki udon
+369	/m/026cx6f	300	She-crab soup	Sopa de cangrejo hembra
+370	/m/026df1m	200	Koozh	Koozh
+371	/m/026dn91	450	Keşkek	Keşkek
+372	/m/026f5pg	450	Cabidela	Cabidela
+373	/m/026fxsh	450	Gerber sandwich	Sándwich Gerber
+374	/m/026gppj	400	Zagorski Štrukli	Zagorski Štrukli
+375	/m/026htfj	250	Himbasha	Himbasha
+376	/m/026j3mz	150	Sataraš	Sataraš
+377	/m/026j3z9	450	Kakuni	Kakuni
+378	/m/026jjms	900	Enormous Omelet Sandwich	Sándwich de tortilla gigante
+379	/m/026khh	200	Turrón	Turrón
+380	/m/026kn08	100	Tsukudani	Tsukudani
+381	/m/026kxx2	600	Hawaiian haystack	Hawaiian haystack
+382	/m/026lpz9	300	Kateh	Kateh
+383	/m/026lz2_	350	Stoemp	Stoemp
+384	/m/026r6ly	400	Pajeon	Pajeon
+385	/m/026v701	150	Ġbejna	Ġbejna
+386	/m/026vhy3	350	Kaya toast	Tostada kaya
+387	/m/026wtr8	300	Fit-fit	Fit-fit
+388	/m/026wts_	250	Kitcha	Kitcha
+389	/m/026y7jt	300	Thalipeeth	Thalipeeth
+390	/m/026zqjm	400	Figgy pudding	Pudin de higos
+391	/m/0270xt5	500	Cachupa	Cachupa
+392	/m/0271bsk	350	Cherries jubilee	Cerezas jubilee
+393	/m/02726ws	300	Crappit heid	Crappit heid
+394	/m/02727mv	500	Mince and tatties	Carne picada con patatas
+395	/m/02735rs	200	Anadama bread	Pan anadama
+396	/m/0273gv	650	Carbonara	Carbonara
+397	/m/0273nmq	350	Kladdkaka	Kladdkaka
+398	/m/02781hn	350	Shakshouka	Shakshouka
+399	/m/0278h2b	650	Chicken Vesuvio	Pollo Vesuvio
+400	/m/0278hj3	700	Jibarito	Jibarito
+401	/m/0279hn_	450	Chicken Divan	Pollo Divan
+402	/m/0279ys5	450	Motsunabe	Motsunabe
+403	/m/027c1t4	450	Sonofabitch stew	Guiso Sonofabitch
+404	/m/027d923	300	Corn pudding	Pudin de maíz
+405	/m/027dcht	550	Johnny Marzetti	Johnny Marzetti
+406	/m/027fqck	150	Mostarda	Mostarda
+407	/m/027ggn0	500	Maafe	Maafe
+408	/m/027h9x_	400	Churma	Churma
+409	/m/027hq5s	700	Chole bhature	Chole bhature
+410	/m/027j7r_	400	Dobos torte	Tarta Dobos
+411	/m/027lb5q	550	Carne de porco à alentejana	Carne de cerdo a la alentejana
+412	/m/027mlyq	550	Khao soi	Khao soi
+413	/m/027mqds	150	Kissel	Kissel
+414	/m/027mw_y	200	Cottage loaf	Pan cottage
+415	/m/027n826	350	Silver needle noodles	Fideos aguja de plata
+416	/m/027ng4n	400	Shrimp DeJonghe	Gambas DeJonghe
+417	/m/027qhq6	300	Kiritanpo	Kiritanpo
+418	/m/027s4t0	400	Bean pie	Tarta de judías
+419	/m/027tly9	250	Churchkhela	Churchkhela
+420	/m/027tvc6	400	Yahni	Yahni
+421	/m/027vyzd	500	Gringas	Gringas
+422	/m/027w7rt	200	Annin tofu	Tofu de almendra
+423	/m/027wmf	400	Jiaozi	Jiaozi
+424	/m/027x8l3	450	Breakfast sandwich	Sándwich de desayuno
+425	/m/027x9cl	200	Tanghulu	Tanghulu
+426	/m/027x9lt	250	Black sesame soup	Sopa de sésamo negro
+427	/m/027xns3	200	Gougère	Gougère
+428	/m/027xxzv	100	Namul	Namul
+429	/m/027zyj0	150	Kosambari	Kosambari
+430	/m/0280fsz	200	Ma'amoul	Ma'amoul
+431	/m/0280n4x	250	Caldo de pollo	Caldo de pollo
+432	/m/0281mc3	300	Loukaniko	Loukaniko
+433	/m/02845mq	450	Doberge cake	Tarta Doberge
+434	/m/0284d_b	600	Nasi campur	Nasi campur
+435	/m/0288v73	300	Snack cake	Pastelito
+436	/m/028c9c	250	Taiyaki	Taiyaki
+437	/m/028cc6n	400	Karnıyarık	Karnıyarık
+438	/m/028ph1	350	Pierogi	Pierogi
+439	/m/029hpc	500	Macaroni and cheese	Macarrones con queso
+440	/m/029hvt	500	Huevos motuleños	Huevos motuleños
+441	/m/029q0m	400	Chislic	Chislic
+442	/m/02_ty7	350	Corn dog	Perrito de maíz
+443	/m/02bbz9	600	Shawarma	Shawarma
+444	/m/02cs5j	350	Zongzi	Zongzi
+445	/m/02cv5l	300	Dumpling	Empanadillas al vapor
+446	/m/02cxqb	350	Syrniki	Syrniki
+447	/m/02dlfy	400	King cake	Roscón King cake
+448	/m/02dmwz	300	Soufflé	Suflé
+449	/m/02f82r	650	Gyūdon	Gyūdon
+450	/m/02fjhf	300	Chicken nugget	Nuggets de pollo
+451	/m/02flbl	450	Bulgogi	Bulgogi
+452	/m/02fnxc	600	Eggs Benedict	Huevos Benedict
+453	/m/02fslx	500	Hot dry noodles	Fideos secos picantes
+454	/m/02fvjy	250	Mashed potato	Puré de patata
+455	/m/02g1xf	250	Anpan	Anpan
+456	/m/02g3bz	500	Quesadilla	Quesadilla
+457	/m/02g3g4	250	Youtiao	Youtiao
+458	/m/02g3h_	200	Congee	Congee
+459	/m/02g8cb	350	Sekihan	Sekihan
+460	/m/02gbsm	350	Semla	Semla
+461	/m/02ghqp	250	Arctic roll	Brazo de gitano helado
+462	/m/02gs9l	250	Castella	Bizcocho castella
+463	/m/02h1qq	200	Hanabiramochi	Hanabiramochi
+464	/m/02h36m	300	Falukorv	Falukorv
+465	/m/02hg9x	200	Ketupat	Ketupat
+466	/m/02hgbm	500	Rendang	Rendang
+467	/m/02hlnc	250	Chocolate brownie	Brownie de chocolate
+468	/m/02hr6d	400	Mapo doufu	Mapo doufu
+469	/m/02hz3p	450	Chinese noodles	Fideos chinos
+470	/m/02jvms	300	Empanada	Empanada
+471	/m/02jwtj	500	Fried rice	Arroz frito
+472	/m/02jwxb	700	Chicago-style pizza	Pizza al estilo de Chicago
+473	/m/02km33	600	Cuban sandwich	Sándwich cubano
+474	/m/02l9ml	400	Tarte Tatin	Tarta Tatin
+475	/m/02ln79	500	Yakisoba	Yakisoba
+476	/m/02lsfl	1000	Dagwood sandwich	Sándwich Dagwood
+477	/m/02mg4z	400	Cheesecake	Tarta de queso
+478	/m/02mn0l	250	Samosa	Samosa
+479	/m/02mzgq	400	Devil's food cake	Tarta devil's food
+480	/m/02p1p9m	450	Shashlik	Shashlik
+481	/m/02p2d5	800	Horseshoe sandwich	Sándwich herradura
+482	/m/02p74fl	400	City chicken	Brochetas de cerdo City chicken
+483	/m/02pchp	400	Key lime pie	Tarta de lima
+484	/m/02pdgfz	400	Potato skins	Pieles de patata rellenas
+485	/m/02pg_sb	350	Haejang-guk	Haejang-guk
+486	/m/02ph_cw	200	Burmese tofu	Tofu birmano
+487	/m/02phwyk	250	Shumai	Shumai
+488	/m/02pjdbr	200	Sour cherry soup	Sopa de guindas
+489	/m/02pjls0	350	Gigandes plaki	Gigandes plaki
+490	/m/02pl1fs	600	Majboos	Majboos
+491	/m/02plgjv	450	Chicken curry	Curry de pollo
+492	/m/02pn5tp	400	Shrimp Creole	Gambas a la criolla
+493	/m/02pn6_s	550	Pork tenderloin sandwich	Sándwich de solomillo de cerdo
+494	/m/02pnqzx	350	Dampfnudel	Dampfnudel
+495	/m/02pp46_	300	Finnan haddie	Finnan haddie
+496	/m/02pp6x0	350	Kenkey	Kenkey
+497	/m/02pp8n1	300	Pincho	Pincho
+498	/m/02pqjrj	50	Gundruk	Gundruk
+499	/m/02pvp89	350	Chilorio	Chilorio
+500	/m/02pw6ts	150	Koulourakia	Koulourakia
+501	/m/02q24dq	500	Bryndzové halušky	Bryndzové halušky
+502	/m/02q2b29	250	Imagawayaki	Imagawayaki
+503	/m/02q2skw	350	Vasilopita	Vasilopita
+504	/m/02q3rxk	450	Strapačky	Strapačky
+505	/m/02q4f5	600	Po' boy	Po' boy
+506	/m/02q5pkp	400	Capirotada	Capirotada
+507	/m/02q670w	650	Beef Manhattan	Sándwich de ternera Manhattan
+508	/m/02q6hb6	500	Sandwich loaf	Pastel de sándwich
+509	/m/02q6z0x	250	Jian dui	Jian dui
+510	/m/02q6zmg	150	Almond biscuit	Galleta de almendra
+511	/m/02q7g9p	250	West Slavic fermented cereal soups	Sopas de cereales fermentados eslavas
+512	/m/02q7pp2	300	Fried plantain	Plátano macho frito
+513	/m/02q8hw1	350	Stuffed peppers	Pimientos rellenos
+514	/m/02q99tb	200	Piperade	Piperrada
+515	/m/02q9nc	500	Rogan josh	Rogan josh
+516	/m/02q_fl	600	Fabada asturiana	Fabada asturiana
+517	/m/02qbjtx	350	Potato wedges	Patatas gajo
+518	/m/02qct5d	100	Calisson	Calisson
+519	/m/02qd07p	300	Prawn ball	Bolas de gamba
+520	/m/02qf0bv	400	Kushikatsu	Kushikatsu
+521	/m/02qf255	250	Lo mai chi	Lo mai chi
+522	/m/02qfh3z	250	Manchet	Manchet
+523	/m/02qg7dt	150	Leek soup	Sopa de puerro
+524	/m/02qhw_2	550	Vanillerostbraten	Vanillerostbraten
+525	/m/02qk2yd	500	Hangtown fry	Hangtown fry
+526	/m/02qljmr	350	Cabbie claw	Cabbie claw
+527	/m/02qngv0	400	Chitranna	Chitranna
+528	/m/02qnyt9	350	Ragi mudde	Ragi mudde
+529	/m/02qp5gs	450	Denver sandwich	Sándwich Denver
+530	/m/02qrym0	100	Laverbread	Pan de algas
+531	/m/02qsq_1	250	Elote	Elote
+532	/m/02qtnzl	300	Kulolo	Kulolo
+533	/m/02qwbhf	300	Oxtail soup	Sopa de rabo de buey
+534	/m/02qyrtb	300	Pantua	Pantua
+535	/m/02r0chn	80	Corn relish	Encurtido de maíz
+536	/m/02r0mf0	300	Pogača	Pogača
+537	/m/02r3xt7	300	Qubani-ka-Meetha	Qubani-ka-Meetha
+538	/m/02r407z	250	Boondi	Boondi
+539	/m/02r6jrt	350	Arrosticini	Arrosticini
+540	/m/02r6tfb	300	Panelle	Panelle
+541	/m/02r7pnp	150	Santula	Santula
+542	/m/02r_4d6	250	Tofu skin roll	Rollito de piel de tofu
+543	/m/02r_4gm	500	Crispy fried chicken	Pollo frito crujiente
+544	/m/02r_mzw	300	Steamed meatball	Albóndiga al vapor
+545	/m/02rbq0s	300	Lobio	Lobio
+546	/m/02rdmj2	250	Suman	Suman
+547	/m/02rdmvr	450	Hōtō	Hōtō
+548	/m/02rfjwx	150	Matbukha	Matbukha
+550	/m/02rh_4b	350	Açorda	Açorda
+551	/m/02rjvn1	300	Makdous	Makdous
+552	/m/02rk570	350	Soto	Soto
+553	/m/02rl1d3	250	Frangollo	Frangollo
+554	/m/02rng1	650	Patty melt	Patty melt
+555	/m/02rp16r	250	Taro dumpling	Empanadilla de taro
+556	/m/02rr8f_	400	Entomatada	Entomatadas
+557	/m/02rrf0v	300	Bánh cuốn	Bánh cuốn
+558	/m/02rskxl	200	Corunda	Corunda
+559	/m/02rtv7f	200	Zhaliang	Zhaliang
+560	/m/02rwww	650	Cassoulet	Cassoulet
+561	/m/02rwxs4	300	Debrecener	Debrecener
+562	/m/02s3cz	400	Scampi	Scampi
+563	/m/02s819	400	Pilaf	Pilaf
+564	/m/02s_nm	200	Sambar	Sambar
+565	/m/02sf4s	70	Century egg	Huevo centenario
+566	/m/02sp32	250	Escargot	Caracoles
+567	/m/02t4z1	300	Cong you bing	Cong you bing
+568	/m/02tcfg	500	Beef noodle soup	Sopa de fideos con ternera
+569	/m/02thqf	300	Magiritsa	Magiritsa
+570	/m/02v55x	350	Gugelhupf	Gugelhupf
+571	/m/02v_gm_	250	Sachima	Sachima
+572	/m/02vdjb	200	White rice	Arroz blanco
+573	/m/02vhd1	400	Maultasche	Maultasche
+574	/m/02vk8tg	500	American chop suey	American chop suey
+575	/m/02vkskg	200	Fish slice	Filetes de pescado
+576	/m/02vkzck	100	Sea cucumber	Pepino de mar
+577	/m/02vmfw8	250	Beef ball	Albóndigas de ternera
+578	/m/02vmgsj	450	Siu yuk	Siu yuk
+579	/m/02vqg_k	350	Seafood birdsnest	Nido de marisco
+580	/m/02vqjz4	400	White cut chicken	Pollo blanco cocido
+582	/m/02vwvn6	400	Satsivi	Satsivi
+583	/m/02vxnsb	300	Malpua	Malpua
+584	/m/02vy9d3	250	Chhena gaja	Chhena gaja
+585	/m/02vyhlx	650	Flying Jacob	Flying Jacob
+586	/m/02vypt9	500	Steak de Burgo	Filete de Burgo
+587	/m/02w2hqc	350	Crab Louie	Ensalada Louie de cangrejo
+588	/m/02w3c7	500	Butter chicken	Pollo a la mantequilla
+589	/m/02w8fpy	350	Amok trey	Amok trey
+590	/m/02w9mlj	300	Menemen	Menemen
+591	/m/02w_bwr	450	Piadina	Piadina
+592	/m/02wcf79	300	Orange cuttlefish	Sepia a la naranja
+593	/m/02wryl	150	Fudge	Dulce de azúcar fudge
+594	/m/02wwp1y	350	Cottage Pudding	Pudin cottage
+595	/m/02wws3y	500	Meatcake	Tarta de carne
+596	/m/02x0lb4	400	Buttermilk pie	Tarta de suero de mantequilla
+597	/m/02x0sy7	250	Kalamay	Kalamay
+598	/m/02x0wc8	200	Puto	Puto
+599	/m/02x33x8	350	Dal makhani	Dal makhani
+600	/m/02x58_l	450	Mixiote	Mixiote
+601	/m/02x9thg	400	Bagel dog	Perrito en bagel
+602	/m/02xcdrf	450	Bún riêu	Bún riêu
+603	/m/02xsv6	600	Feijoada	Feijoada
+604	/m/02y17j	450	Pho	Pho
+605	/m/02z1_1	350	Milk toast	Tostada con leche
+606	/m/02z5_rf	450	Liver and onions	Hígado encebollado
+607	/m/02z5s24	300	Iced bun	Bollo glaseado
+608	/m/02z61_7	350	Sheer khurma	Sheer khurma
+609	/m/02z66r9	450	Yi mein	Yi mein
+610	/m/02z67s9	400	Shrimp roe noodles	Fideos con huevas de gamba
+611	/m/02z6828	400	Lai fun	Lai fun
+612	/m/02z6lqm	500	Oil noodles	Fideos con aceite
+613	/m/02z80b4	450	Kal-guksu	Kal-guksu
+614	/m/02z9bss	400	Youmian	Youmian
+615	/m/02zl7n	200	Avgolemono	Avgolemono
+616	/m/02zrkh	400	Pork roll	Rollo de cerdo
+617	/m/02zvsm	350	Tart	Tartaleta
+618	/m/02zw_z	350	Leberkäse	Leberkäse
+619	/m/03097t	500	Kalakukko	Kalakukko
+620	/m/032hkx	300	Mustamakkara	Mustamakkara
+621	/m/032lrz	200	Baba ghanoush	Baba ghanoush
+622	/m/032rkl	200	Karelian pasty	Empanada carelia
+623	/m/0333qm	350	Shortcake	Shortcake
+624	/m/033nb2	300	Profiterole	Profiteroles
+625	/m/033xwr	550	Moussaka	Musaca
+626	/m/0347py	150	Dulce de leche	Dulce de leche
+627	/m/034mvn	250	Blaa	Blaa
+628	/m/034xzm	450	Risotto	Risotto
+629	/m/034yds	400	Funnel cake	Buñuelo funnel cake
+630	/m/0357y_	300	Fried dough	Masa frita
+631	/m/035y9b	80	Consommé	Consomé
+632	/m/03603h	300	Clam chowder	Crema de almejas
+633	/m/036q70	650	Tartiflette	Tartiflette
+634	/m/037lls	450	Red curry	Curry rojo
+635	/m/037p63	400	Tandoori chicken	Pollo tandoori
+636	/m/037rw	150	Gazpacho	Gazpacho
+637	/m/037vsg	200	Prosciutto	Prosciutto
+638	/m/038d28	400	Boerewors	Boerewors
+639	/m/039blp	300	Baked potato	Patata asada
+640	/m/039v41	450	Bouillabaisse	Bullabesa
+641	/m/03b_4x9	300	Kralan	Kralan
+642	/m/03b_mfk	200	Chireta	Chireta
+643	/m/03bkq8	400	Bakewell tart	Tarta Bakewell
+644	/m/03bmz	200	Grits	Sémola de maíz
+645	/m/03bxptd	200	Shaved ice	Hielo raspado
+646	/m/03bxx6n	150	Choco pie	Choco pie
+647	/m/03by76r	400	Cumian	Cumian
+648	/m/03bycmd	500	Jokbal	Jokbal
+649	/m/03bzyjq	450	Grillades	Grillades
+650	/m/03c073t	250	Hotteok	Hotteok
+651	/m/03c14tl	250	Ezogelin soup	Sopa ezogelin
+652	/m/03c246s	300	Knedle	Knedle
+653	/m/03c3792	400	Masgouf	Masgouf
+654	/m/03c3jn1	300	Sope	Sope
+655	/m/03c5ct3	350	Coconut rice	Arroz con coco
+656	/m/03c70gk	300	Bakarkhani	Bakarkhani
+657	/m/03c7hj1	350	Asida	Asida
+658	/m/03c7qgv	400	Dirt cake	Tarta de tierra
+659	/m/03c7qqd	250	Sel roti	Sel roti
+660	/m/03c7v2m	200	Kalakand	Kalakand
+661	/m/03c8qdg	400	Ghevar	Ghevar
+662	/m/03c8qdt	500	Sussex pond pudding	Pudin Sussex pond
+663	/m/03c8xt9	200	Lontong	Lontong
+664	/m/03c9xkp	250	Bánh bèo	Bánh bèo
+665	/m/03cblny	500	Pringá	Pringá
+666	/m/03cbrmw	450	Bull roast	Bull roast
+667	/m/03cbrx3	400	Stuffed ham	Jamón relleno
+668	/m/03cbxq1	350	Lablabi	Lablabi
+669	/m/03cclr	450	Gooey butter cake	Tarta de mantequilla gooey
+670	/m/03ccp03	300	Carciofi alla giudia	Alcachofas a la judía
+671	/m/03cf1p9	250	Yin si juan	Yin si juan
+672	/m/03cfcjn	500	Babi panggang	Babi panggang
+673	/m/03cfhvh	350	Chao hong guo	Chao hong guo
+674	/m/03cg4g3	250	Fun guo	Fun guo
+675	/m/03cglfw	300	Khira sagara	Khira sagara
+676	/m/03ckzxm	250	Coconut bar	Barrita de coco
+677	/m/03cl000	400	Sundae	Sundae
+678	/m/03cl2zk	400	Tuna fish sandwich	Sándwich de atún
+679	/m/03cm58f	500	Zhangcha duck	Pato ahumado con té
+680	/m/03cnwx7	300	Marry girl cake	Pastel marry girl
+681	/m/03cpwwf	350	Frijoles charros	Frijoles charros
+682	/m/03cpzmn	400	Rosca de reyes	Roscón de Reyes
+683	/m/03cqd1j	300	Happy Faces	Happy Faces
+684	/m/03cqsyc	300	Deviled crab	Cangrejo endiablado
+685	/m/03crf92	350	Sundubu-jjigae	Sundubu-jjigae
+686	/m/03crglc	400	Sinseollo	Sinseollo
+687	/m/03csffj	50	Dongchimi	Dongchimi
+688	/m/03csngp	40	Nabak-kimchi	Nabak-kimchi
+689	/m/03ct4s0	300	Dhondas	Dhondas
+690	/m/03ct4zk	200	Soan papdi	Soan papdi
+691	/m/03cvbgp	50	Baek-kimchi	Baek-kimchi
+692	/m/03cvpsv	650	Chicken riggies	Chicken riggies
+693	/m/03cvrnn	500	Afelia	Afelia
+694	/m/03cwjw	350	Gulyásleves	Sopa gulash
+695	/m/03cwlqd	100	Marie biscuit	Galletas María
+696	/m/03cxf6j	350	Café liégeois	Café helado a la lieja
+697	/m/03cyssk	250	Chè	Chè
+698	/m/03cztxt	150	Pootharekulu	Pootharekulu
+699	/m/03d05j8	500	Escalope	Escalope
+700	/m/03d0flb	350	Rajma	Rajma
+701	/m/03d0rvp	650	Beshbarmak	Beshbarmak
+702	/m/03d2sjf	400	Torta Tre Monti	Torta Tre Monti
+703	/m/03d362	600	French dip	Sándwich french dip
+704	/m/03d7751	300	Pumpkin-coconut custard	Natillas de calabaza y coco
+705	/m/03d86qq	150	Rose hip soup	Sopa de escaramujo
+706	/m/03f476	450	Veggie burger	Hamburguesa vegetal
+707	/m/03f5_w	350	Steak tartare	Steak tartar
+708	/m/03f7_0	300	Bologna sausage	Mortadela de Bolonia
+709	/m/03g5sy	300	Pâté	Paté
+710	/m/03g917	550	Bibimbap	Bibimbap
+711	/m/03g_8bh	450	Shahi paneer	Shahi paneer
+712	/m/03gdwl	350	Fufu	Fufu
+713	/m/03gq2s	450	Pyttipanna	Pyttipanna
+714	/m/03gq8yn	450	Chicken sandwich	Sándwich de pollo
+715	/m/03grvpb	300	Ghari	Ghari
+716	/m/03grwxw	300	Michigan salad	Ensalada Michigan
+717	/m/03gsfq9	350	Cabinet pudding	Pudin cabinet
+718	/m/03gv_z8	550	American fried rice	Arroz frito americano
+719	/m/03gvn81	300	Korovai	Korovai
+720	/m/03gywp	600	Churrasco	Churrasco
+721	/m/03gz89v	350	Pasulj	Pasulj
+722	/m/03gz_nl	900	Mitraillette	Mitraillette
+723	/m/03gzjrf	400	Salată de boeuf	Ensalada boeuf
+724	/m/03gzlp	300	Rice pudding	Arroz con leche
+725	/m/03gzr1	350	Rösti	Rösti
+726	/m/03h1lhr	500	Naryn	Naryn
+727	/m/03h2_5j	500	Kaldereta	Caldereta
+728	/m/03h5s8n	200	Makroudh	Makroudh
+729	/m/03h64tz	80	Kachumbari	Kachumbari
+730	/m/03hdt8	30	Tsukemono	Tsukemono
+731	/m/03hftb1	550	Cheese fries	Patatas fritas con queso
+732	/m/03hgwg3	100	Slatko	Slatko
+733	/m/03hjt1s	300	Qatayef	Qatayef
+734	/m/03hm0hs	350	Passatelli	Passatelli
+735	/m/03hnpzy	200	Sweet potato soup	Sopa de boniato
+736	/m/03jjb_	150	Shchi	Shchi
+737	/m/03kh21	250	Kulfi	Kulfi
+738	/m/03kr5_	300	Dolma	Dolmas
+739	/m/03l441	450	Kai yang	Kai yang
+740	/m/03l4l4	200	Shark fin soup	Sopa de aleta de tiburón
+741	/m/03ldyd	400	Pozole	Pozole
+742	/m/03m283	300	Pakora	Pakora
+743	/m/03m5j7_	400	Chantilly cake	Tarta chantilly
+744	/m/03m5vr5	150	Krówki	Krówki
+745	/m/03m717k	150	Russian tea cake	Polvorones rusos
+746	/m/03m76cx	300	Ox-tongue pastry	Hojaldre de lengua de buey
+747	/m/03m7wd	400	Sachertorte	Tarta Sacher
+748	/m/03m84qy	200	Palitaw	Palitaw
+749	/m/03m8bjp	250	Jolpan	Jolpan
+750	/m/03m_8_	200	Mantou	Mantou
+751	/m/03mdc0j	500	Finger steaks	Tiras de filete fritas
+752	/m/03mdz11	600	Steak sandwich	Sándwich de filete
+753	/m/03mg4r6	150	Talo	Talo
+754	/m/03mgjby	350	Erkuai	Erkuai
+755	/m/03mhzzg	400	Mixian	Mixian
+756	/m/03mtz3	650	St. Louis-style pizza	Pizza al estilo de St. Louis
+757	/m/03mwgn	500	Moambe	Moambe
+758	/m/03myzy	250	Upma	Upma
+759	/m/03npqws	300	Panjiri	Panjiri
+760	/m/03nqmdz	500	Eggs Sardou	Huevos Sardou
+761	/m/03nvr75	500	Shanghai fried noodles	Fideos fritos de Shanghái
+762	/m/03nx04f	300	Quarkkäulchen	Quarkkäulchen
+763	/m/03p1r4	300	Cupcake	Magdalena cupcake
+764	/m/03p4r6	150	Snickerdoodle	Snickerdoodle
+765	/m/03p4tm	200	Farl	Farl
+766	/m/03pn8h	150	Coleslaw	Ensalada de col
+767	/m/03pnr7	250	Calas	Calas
+768	/m/03q6mh	550	Beef Stroganoff	Ternera Stroganoff
+769	/m/03qcm6c	250	Shimotsukare	Shimotsukare
+770	/m/03qgm_2	400	Squab	Pichón
+771	/m/03qj7cp	300	Basbousa	Basbousa
+772	/m/03qksvp	350	Watalappam	Watalappam
+773	/m/03ql8l4	450	Tepsi baytinijan	Tepsi baytinijan
+774	/m/03qmw8f	200	Kuli-kuli	Kuli-kuli
+775	/m/03qt4l	450	Shabu-shabu	Shabu-shabu
+776	/m/03rbhq	400	Sundae	Sundae
+777	/m/03rjn6	500	Fried brain sandwich	Sándwich de sesos fritos
+778	/m/03stqz	200	Rollmops	Rollmops
+779	/m/03t8s1	100	Higashi	Higashi
+780	/m/03v_2q	300	Panna cotta	Panna cotta
+781	/m/03vfk9	200	Aloo gobi	Aloo gobi
+782	/m/03vhz0	150	Aspic	Áspic
+783	/m/03vj6r	300	Obatzda	Obatzda
+784	/m/03w204	300	Gulab jamun	Gulab jamun
+785	/m/03w96sg	450	Tuna casserole	Pastel de atún al horno
+786	/m/03wc6th	300	Ribollita	Ribollita
+787	/m/03wcbs6	200	Chomchom	Chomchom
+788	/m/03wcfvl	250	Rassolnik	Rassolnik
+789	/m/03wcvc2	400	Jeongol	Jeongol
+790	/m/03wfhbw	250	Cantonese seafood soup	Sopa de marisco cantonesa
+791	/m/03wgbk0	150	Eggplant Salad	Ensalada de berenjena
+792	/m/03wh__0	400	Kürtőskalács	Kürtőskalács
+793	/m/03wp0_	400	Pölsa	Pölsa
+794	/m/03wp90	500	Lobster roll	Bocadillo de langosta
+795	/m/03x3y6	500	Sloppy joe	Sloppy joe
+796	/m/03xbgv	500	Schnitzel	Escalope empanado
+797	/m/03y0yh	450	Bacalhau	Bacalao
+798	/m/03y1t20	250	Sfenj	Sfenj
+799	/m/03yc7l	350	Menudo	Menudo
+800	/m/03ydvx6	200	Gujia	Gujia
+801	/m/03yjwrj	250	Liver soup	Sopa de hígado
+802	/m/03ykc9q	200	Panocha	Panocha
+803	/m/03ykmjk	400	Chakapuli	Chakapuli
+804	/m/03ylnzr	300	Sklandrausis	Sklandrausis
+805	/m/03ym0p	200	Liver pâté	Paté de hígado
+806	/m/03ymxb	150	Rullepølse	Rullepølse
+807	/m/03z3dw	350	Frikadeller	Frikadeller
+808	/m/03z3j5	300	Frikandel	Frikandel
+809	/m/0400bw	400	Cinnamon roll	Rollo de canela
+810	/m/0403dg	450	Scotch pie	Pastel de carne escocés
+811	/m/0404nmz	350	Hot wiener	Perrito caliente hot wiener
+812	/m/0404vq9	250	Wodzionka	Wodzionka
+813	/m/04059x	300	Greek salad	Ensalada griega
+814	/m/0405cd	80	Raita	Raita
+815	/m/04089p8	400	Dong'an chicken	Pollo de Dong'an
+816	/m/0408_pp	250	Boortsog	Boortsog
+817	/m/0408vf3	350	Coca	Coca
+818	/m/040_td	600	Champon	Champon
+819	/m/040p4s	200	Tabbouleh	Tabulé
+820	/m/0410k9	300	Korokke	Croquetas japonesas
+821	/m/0410ztm	450	Chile relleno	Chile relleno
+822	/m/04115dg	350	Brandade	Brandade
+823	/m/0412srs	250	Hoppang	Hoppang
+824	/m/04147s7	200	Gozinaki	Gozinaki
+825	/m/0415hv_	200	Lazarakia	Lazarakia
+826	/m/041704k	300	Puff Puff	Puff Puff
+827	/m/0417fvk	500	Fatteh	Fatteh
+828	/m/04191v	150	Speculaas	Speculaas
+829	/m/041st8	100	Karasumi	Karasumi
+830	/m/04210nx	150	Brandy snaps	Brandy snaps
+831	/m/04215mg	350	Trdelník	Trdelník
+832	/m/04218gt	700	Cocido madrileño	Cocido madrileño
+833	/m/0425l8	400	Red velvet cake	Tarta red velvet
+834	/m/042ckl	400	Kringle	Kringle
+835	/m/042wcm	300	Quenelle	Quenelle
+836	/m/04311l	400	Toasted ravioli	Raviolis fritos
+837	/m/0435xj	500	Tajine	Tajín
+838	/m/0436xv	400	Cranachan	Cranachan
+839	/m/0439qp	150	Rusk	Biscote
+840	/m/043jgq	400	Mille-feuille	Milhojas
+841	/m/043k4rv	300	Acorn noodle soup	Sopa de fideos de bellota
+842	/m/043mfh5	300	Gachas	Gachas
+843	/m/043n0wp	550	Jingisukan	Jingisukan
+844	/m/043p00s	200	Thekua	Thekua
+845	/m/043qx8p	300	Ghugni	Ghugni
+846	/m/044_b2	150	Tarama	Tarama
+847	/m/044d99	600	Italian beef	Sándwich de ternera italiano
+848	/m/044dt_	250	Challah	Challah
+849	/m/045bn2	400	Fried ice cream	Helado frito
+850	/m/045dxv	350	Onion ring	Aros de cebolla
+851	/m/045f6k	350	Smoked meat	Carne ahumada
+852	/m/045qt3	300	Dahi vada	Dahi vada
+853	/m/0462hwq	400	Mother-in-law	Mother-in-law
+854	/m/0462j_m	250	Blondie	Blondie
+855	/m/0462w3c	250	Guk	Guk
+856	/m/0463z5r	450	Hiyashi chūka	Hiyashi chūka
+857	/m/0463zks	200	Sweet shells	Conchas dulces
+858	/m/046b30	500	Salisbury steak	Filete Salisbury
+859	/m/046rsf	250	Poffertjes	Poffertjes
+860	/m/047b428	550	Eggs Neptune	Huevos Neptune
+861	/m/047c0hj	550	Galbi-jjim	Galbi-jjim
+862	/m/047c4vd	400	Agwi-jjim	Agwi-jjim
+863	/m/047cgc9	300	Ladob	Ladob
+864	/m/047d0sh	500	Instant-boiled mutton	Cordero cocido al instante
+865	/m/047dblp	50	Cincalok	Cincalok
+866	/m/047m2z7	400	Jook-sing noodles	Fideos jook-sing
+867	/m/047pbvx	250	Potbrood	Potbrood
+868	/m/047qcdx	400	Burkinabe cuisine	Cocina burkinesa
+869	/m/047s86y	200	Taralli	Taralli
+870	/m/047sdkg	550	Carbonade flamande	Carbonada flamenca
+871	/m/047syx_	350	Xôi	Xôi
+872	/m/047t99	500	Sauerbraten	Sauerbraten
+873	/m/048bjj	400	Spiedie	Spiedie
+874	/m/048wsd	350	Gimbap	Gimbap
+875	/m/0490lp	300	Czernina	Czernina
+876	/m/0497pj	400	Kroppkaka	Kroppkaka
+877	/m/049txw	250	Buddha's delight	Delicia de Buda
+878	/m/04_bbx	300	Pain au chocolat	Napolitana de chocolate
+879	/m/04_hpx	300	Goetta	Goetta
+880	/m/04bhvm	450	German chocolate cake	Tarta alemana de chocolate
+881	/m/04brsc	600	Melt sandwich	Sándwich fundido
+882	/m/04bstj	250	Popiah	Popiah
+883	/m/04bv5_	450	Haleem	Haleem
+884	/m/04chx7	450	Hornazo	Hornazo
+885	/m/04cqlf9	400	Janchi-guksu	Janchi-guksu
+886	/m/04ct4	300	Kipper	Arenque ahumado
+887	/m/04cw72z	500	Bossam	Bossam
+888	/m/04cwm2	300	Arbroath smokie	Arbroath smokie
+889	/m/04czfcc	400	Bologna sandwich	Sándwich de mortadela
+890	/m/04d3vm	400	Cobbler	Cobbler
+891	/m/04d8_c	400	Kouign-amann	Kouign-amann
+892	/m/04d8s2	650	Char kway teow	Char kway teow
+893	/m/04d__3b	450	Rostbrätel	Rostbrätel
+894	/m/04d_nv0	300	Doenjang-jjigae	Doenjang-jjigae
+895	/m/04d_rrg	550	Tharid	Tharid
+896	/m/04dcp6	600	Hainanese chicken rice	Arroz con pollo hainanés
+897	/m/04dkzb	450	Bak kut teh	Bak kut teh
+898	/m/04dl0k	350	Cabbage roll	Rollitos de col rellenos
+899	/m/04dmqd	450	Runza	Runza
+900	/m/04dvyp	500	Bananas Foster	Plátanos Foster
+901	/m/04dyzmx	250	Kozhukkatta	Kozhukkatta
+902	/m/04f3mhk	200	Kūčiukai	Kūčiukai
+903	/m/04f6_6g	350	Smørrebrød	Smørrebrød
+904	/m/04fjm	300	Kutia	Kutia
+905	/m/04fp11	150	Deviled egg	Huevos rellenos
+906	/m/04fzr7d	350	Buchteln	Buchteln
+907	/m/04g0lp	350	Apple strudel	Strudel de manzana
+908	/m/04g132	300	Wonton	Wonton
+909	/m/04gg3x	400	Chess pie	Tarta chess
+910	/m/04ggdpp	250	Pirozhki	Pirozhki
+911	/m/04gjckd	100	Douzhi	Douzhi
+912	/m/04gkwqw	400	Macaroni soup	Sopa de macarrones
+913	/m/04gqt5g	500	Crossing-the-bridge noodles	Fideos cruzando el puente
+914	/m/04gr7sp	600	Lechazo	Lechazo
+915	/m/04gw01w	350	Rolled oyster	Ostra enrollada
+916	/m/04hcmb	350	Asam pedas	Asam pedas
+917	/m/04j49s	350	Mi krop	Mi krop
+918	/m/04jb5ls	300	Patoleo	Patoleo
+919	/m/04jdnw1	400	Rigó Jancsi	Rigó Jancsi
+920	/m/04jhns3	450	Ollada	Ollada
+921	/m/04jmyrb	400	Garbure	Garbure
+922	/m/04jng8q	400	Sabudana Khichadi	Sabudana Khichadi
+923	/m/04jngct	450	Potée	Potée
+924	/m/04jpl_f	450	Phanaeng curry	Curry phanaeng
+925	/m/04k91v	200	Madeleine	Magdalena
+926	/m/04kcsp	150	Mashed pumpkin	Puré de calabaza
+927	/m/04kpwn7	450	Suet pudding	Pudin de sebo
+928	/m/04kq01	250	Bombay mix	Mezcla Bombay
+929	/m/04l9y4	150	Namagashi	Namagashi
+930	/m/04lcll8	350	Struffoli	Struffoli
+931	/m/04lfsxz	500	Dak-galbi	Dak-galbi
+932	/m/04lj6kg	400	Chuchvara	Chuchvara
+933	/m/04ljhk5	350	Misal	Misal
+934	/m/04m_2g5	350	Patatnik	Patatnik
+935	/m/04m_gnz	400	Yuxiang	Yuxiang
+936	/m/04m_j_x	200	Frozen banana	Plátano helado
+937	/m/04mx_yy	250	Psarosoupa	Sopa de pescado griega
+938	/m/04mzfdg	300	Mekitsa	Mekitsa
+939	/m/04mzzsz	200	Sanna	Sanna
+940	/m/04n1d4v	300	Qazı	Qazı
+941	/m/04n1t0n	200	Sorbetes	Sorbetes
+942	/m/04n2ltt	350	Potatoes O'Brien	Patatas O'Brien
+943	/m/04n3_8	200	Tom yum	Tom yum
+944	/m/04n58xr	200	Balushahi	Balushahi
+945	/m/04nqvt	550	Arroz a la cubana	Arroz a la cubana
+946	/m/04nyjg	300	Jalebi	Jalebi
+947	/m/04py7r	250	Sopaipilla	Sopaipilla
+948	/m/04q02nx	250	Ukha	Ukha
+949	/m/04q6ny3	550	Svíčková	Svíčková
+950	/m/04q6qsz	500	Túrós csusza	Túrós csusza
+951	/m/04qkj9	600	Pinnekjøtt	Pinnekjøtt
+952	/m/04r_pf	100	Salty liquorice	Regaliz salado
+953	/m/04sss1	400	Lemon ice box pie	Tarta helada de limón
+954	/m/04t5pr	500	Knickerbocker glory	Copa Knickerbocker glory
+955	/m/04tk_v	550	Zhajiangmian	Zhajiangmian
+956	/m/04tpl7	500	Cobb salad	Ensalada Cobb
+957	/m/04v0d3	350	Misua	Misua
+958	/m/04v9g_	400	Shoofly pie	Tarta shoofly
+959	/m/04vhd0	200	Bhakri	Bhakri
+960	/m/04w5k8	350	Apple cake	Bizcocho de manzana
+961	/m/04wg4d	550	Orange chicken	Pollo a la naranja
+962	/m/04wzs6	200	Jamón serrano	Jamón serrano
+963	/m/04x7m2	350	Bundt cake	Bizcocho bundt
+964	/m/04x9ny	300	Bara brith	Bara brith
+965	/m/04y0_x	600	Hot pot	Olla caliente
+966	/m/04y5c8	450	Kung Pao chicken	Pollo Kung Pao
+967	/m/04y5gfg	300	Mulukhiyah	Mulukhiyah
+968	/m/04y7524	500	Piti	Piti
+969	/m/04y_mn	350	Double ka meetha	Double ka meetha
+970	/m/04ycdwt	300	Choila	Choila
+971	/m/04ydqdm	200	Moustalevria	Moustalevria
+972	/m/04ygbzd	450	Arizona cheese crisp	Arizona cheese crisp
+973	/m/04znch	200	Rice Krispies Treats	Rice Krispies Treats
+974	/m/04zw0rn	350	Liangpi	Liangpi
+975	/m/04zw_tl	300	Prinskorv	Prinskorv
+976	/m/04zwkx	250	Salmorejo	Salmorejo
+977	/m/04zwvt_	450	Chicken Française	Pollo a la francesa
+978	/m/04zy15v	300	Fläskkorv	Fläskkorv
+979	/m/04zzs65	300	Glorified rice	Arroz glorificado
+981	/m/0500_w	300	Stinky tofu	Tofu apestoso
+982	/m/0502pq	800	Muffuletta	Muffuletta
+983	/m/050jxs	450	Soy sauce chicken	Pollo con salsa de soja
+984	/m/050lqd	400	Chicken fingers	Tiras de pollo
+985	/m/0518z0	500	Pecan pie	Tarta de nueces pecanas
+986	/m/051dlx	350	Eba	Eba
+987	/m/051x7ny	300	Parfait	Parfait
+988	/m/051ym28	400	Ndolé	Ndolé
+989	/m/0520n6f	400	Cheese sandwich	Sándwich de queso
+990	/m/05231rz	500	Carne de vinha d'alhos	Carne de vinha d'alhos
+991	/m/0524r1l	400	Bob Andy pie	Tarta Bob Andy
+992	/m/0524tc	600	Cincinnati chili	Chili de Cincinnati
+993	/m/052_bp3	300	Frico	Frico
+994	/m/052k6z	250	Tapioca pudding	Pudin de tapioca
+995	/m/052q5	200	Minestrone	Minestrone
+996	/m/053jzp	300	Boxty	Boxty
+997	/m/054w4s	500	Naengmyeon	Naengmyeon
+998	/m/054y44k	400	Seven-layer salad	Ensalada de siete capas
+1000	/m/055hx5	400	Cawl	Cawl
+1001	/m/055vs5	250	Chocolate pudding	Natillas de chocolate
+1002	/m/056c17	500	Hotdish	Hotdish
+1003	/m/056kp7s	250	Ciccioli	Ciccioli
+1004	/m/056l_g	150	Douhua	Douhua
+1005	/m/056y0l	300	Berliner	Berlinesa
+1006	/m/056ywg	400	Fried fish	Pescado frito
+1007	/m/056yz7	350	Apple crisp	Crujiente de manzana
+1008	/m/056z5l	300	Boudin	Boudin
+1009	/m/057fnh	300	Yusheng	Yusheng
+1010	/m/057r8t	350	Babka	Babka
+1011	/m/05848m	600	Pizzoccheri	Pizzoccheri
+1012	/m/058bdz	150	Welsh cake	Pastelito galés
+1013	/m/058n5r	150	Parker House roll	Panecillo Parker House
+1014	/m/0592j2	300	Tripe soup	Sopa de callos
+1015	/m/059jcr	550	Chimichanga	Chimichanga
+1016	/m/059qt9	700	Jucy Lucy	Jucy Lucy
+1017	/m/05_ykb	350	Dodger Dog	Dodger Dog
+1018	/m/05_zwz	400	Pastiera	Pastiera
+1019	/m/05b2ln6	500	Huarache	Huarache
+1020	/m/05b45p5	100	Solkadhi	Solkadhi
+1021	/m/05b4qms	350	Schupfnudel	Schupfnudel
+1022	/m/05b4rbn	300	Waldorf pudding	Pudin Waldorf
+1023	/m/05b517	450	Harees	Harees
+1024	/m/05b58jg	400	Ash reshteh	Ash reshteh
+1025	/m/05b5qz8	150	Celery Victor	Apio Victor
+1026	/m/05b66nm	200	Diples	Diples
+1027	/m/05b6mvj	100	Kompot	Compota
+1028	/m/05b72n	350	French onion soup	Sopa de cebolla francesa
+1029	/m/05bdd4	400	Tres leches cake	Pastel de tres leches
+1030	/m/05bqtc	400	Torta caprese	Tarta caprese
+1031	/m/05bx6n	400	Black Forest gateau	Tarta Selva Negra
+1032	/m/05c11g7	400	Pâté aux pommes de terre	Pastel de patatas
+1033	/m/05c22mq	350	Lâpa	Lâpa
+1034	/m/05c40br	450	Bündner Nusstorte	Tarta de nueces engadina
+1035	/m/05c47bm	450	Hachee	Hachee
+1036	/m/05c5y0b	500	Spaghetti aglio e olio	Espaguetis con ajo y aceite
+1037	/m/05ckym	350	Whoopie pie	Pastelito whoopie
+1038	/m/05cpp4	250	Ais kacang	Ais kacang
+1039	/m/05dczb	100	Chermoula	Chermoula
+1040	/m/05dh_0	400	Gado-gado	Gado-gado
+1041	/m/05dzk2	300	Merguez	Merguez
+1042	/m/05f37s5	400	Snickers salad	Ensalada Snickers
+1043	/m/05f3ctl	500	Giouvetsi	Giouvetsi
+1044	/m/05f3x0z	350	Kharcho	Kharcho
+1045	/m/05f447g	500	Chicken fried bacon	Beicon empanado frito
+1046	/m/05f6p7m	300	Dessert bar	Barrita de postre
+1047	/m/05f872r	450	Coulibiac	Coulibiac
+1048	/m/05f8n2l	600	Thieboudienne	Thieboudienne
+1049	/m/05f97k_	350	Rabri	Rabri
+1050	/m/05f9c67	250	Sapin-sapin	Sapin-sapin
+1051	/m/05f_dx	350	Sealed crustless sandwich	Sándwich sellado sin corteza
+1052	/m/05gbwj	450	Carne asada	Carne asada
+1053	/m/05gkmz	250	Coyotas	Coyotas
+1054	/m/05h2s9s	250	Chocolate-covered bacon	Beicon cubierto de chocolate
+1055	/m/05hbln	150	Stroopwafel	Stroopwafel
+1056	/m/05j15t	200	Gravlax	Gravlax
+1057	/m/05j5g_	550	Pot pie	Pastel de carne en hojaldre
+1058	/m/05jhgd	400	Ghormeh sabzi	Ghormeh sabzi
+1059	/m/05jwcq	700	Surf and turf	Mar y montaña
+1060	/m/05jyl2	400	Brunswick stew	Guiso Brunswick
+1061	/m/05k272	350	Mititei	Mititei
+1062	/m/05k89d	400	Fluffernutter	Fluffernutter
+1063	/m/05kg6w	250	Khaja	Khaja
+1064	/m/05kvpd	300	Stottie cake	Pan stottie
+1065	/m/05l240	450	London broil	London broil
+1066	/m/05m1gh	300	Fasolada	Fasolada
+1067	/m/05m8_w	350	Strudel	Strudel
+1068	/m/05mr7vb	300	Øllebrød	Øllebrød
+1069	/m/05mr95	350	Tamago kake gohan	Tamago kake gohan
+1070	/m/05mrhxj	200	Hot water corn bread	Pan de maíz con agua caliente
+1071	/m/05mv_63	450	Philippine adobo	Adobo filipino
+1072	/m/05mymls	250	Hulatang	Hulatang
+1073	/m/05myxj4	300	Dyrlægens natmad	Dyrlægens natmad
+1074	/m/05n016l	300	Chistorra	Chistorra
+1075	/m/05n024z	100	Polkagris	Polkagris
+1076	/m/05n_6b2	450	Galbi-tang	Galbi-tang
+1077	/m/05p1hpt	500	Mrouzia	Mrouzia
+1078	/m/05p1m1r	450	Gopchang-jeongol	Gopchang-jeongol
+1079	/m/05p47p3	150	Miang kham	Miang kham
+1080	/m/05p4ngs	300	Clams casino	Almejas casino
+1081	/m/05p4v5l	300	Nanbanzuke	Nanbanzuke
+1082	/m/05p6_8x	300	Dripping cake	Bizcocho de manteca
+1083	/m/05p75c3	350	Cookie salad	Ensalada de galletas
+1084	/m/05p7xwv	300	Usal	Usal
+1085	/m/05p9ywt	400	Mandu-guk	Mandu-guk
+1086	/m/05pszw	600	Smalahove	Smalahove
+1087	/m/05q487w	200	Kokis	Kokis
+1088	/m/05q52nf	450	Ori-tang	Ori-tang
+1089	/m/05qfbp	300	Pakhala	Pakhala
+1090	/m/05qzrf	400	Cream pie	Tarta de crema
+1091	/m/05r8py	200	Butajiru	Butajiru
+1092	/m/05rvld	550	New England boiled dinner	Cocido de Nueva Inglaterra
+1093	/m/05s_qqn	300	Chhena jalebi	Chhena jalebi
+1094	/m/05svn5	600	Pastitsio	Pastitsio
+1095	/m/05sxlsm	300	Panucho	Panucho
+1096	/m/05sxp38	300	Chhena kheeri	Chhena kheeri
+1097	/m/05t4pp	200	Kifli	Kifli
+1098	/m/05tdq1	300	Solyanka	Solyanka
+1099	/m/05w3m6	800	Sadhya	Sadhya
+1100	/m/05xlqv	350	Cullen skink	Cullen skink
+1101	/m/05y37l	150	Havregrynskugle	Havregrynskugle
+1102	/m/05y5rb	300	Harira	Harira
+1103	/m/05y6cd	600	Cornish game hen	Pollito Cornish asado
+1104	/m/05z6fm	550	Beef on weck	Sándwich de ternera en pan weck
+1105	/m/05zj0n	300	Tompouce	Tompouce
+1106	/m/05zk3kl	350	Caldo de siete mares	Caldo de siete mares
+1107	/m/05zqtxm	450	Millionbøf	Millionbøf
+1108	/m/05ztbl	400	Chicago-style hot dog	Perrito caliente al estilo de Chicago
+1109	/m/05ztpf7	350	Risalamande	Risalamande
+1110	/m/05zvscb	500	Alinazik kebab	Alinazik kebab
+1111	/m/05zwyj2	350	Medisterpølse	Medisterpølse
+1112	/m/05zxs34	350	Sarson da saag	Sarson da saag
+1113	/m/05zybcl	200	Liangfen	Liangfen
+1114	/m/05zyj84	200	Pistolette	Pistolette
+1115	/m/05zzjsw	250	Steamed clams	Almejas al vapor
+1116	/m/05zzjtx	100	Ulam	Ulam
+1117	/m/060m6q	300	Kheer	Kheer
+1118	/m/060tl9	300	Tlacoyo	Tlacoyo
+1119	/m/061dy3	150	Tarator	Tarator
+1122	/m/062qd6	450	Cochinita pibil	Cochinita pibil
+1123	/m/063_4t	500	Buddha Jumps Over the Wall	Buda salta el muro
+1124	/m/063_97j	250	Sfouf	Sfouf
+1125	/m/063h8c	400	Ham and cheese sandwich	Sándwich de jamón y queso
+1126	/m/063zfdv	600	Peanut butter, banana and bacon sandwich	Sándwich de mantequilla de cacahuete, plátano y beicon
+1127	/m/064m446	450	Bacon, egg and cheese sandwich	Sándwich de beicon, huevo y queso
+1128	/m/064nkzq	450	Chicken karahi	Pollo karahi
+1129	/m/064ntp5	350	Maple bacon donut	Dónut de beicon y arce
+1130	/m/064pc4m	350	Litti	Litti
+1131	/m/064pfdp	400	Nam Khao	Nam Khao
+1132	/m/064qpth	300	Nam tok	Nam tok
+1133	/m/0659_7	250	Baozi	Baozi
+1134	/m/065pt4	300	Kibbeh	Quibe
+1135	/m/065r8t	600	Kushari	Kushari
+1136	/m/065zm0r	150	Jiuniang	Jiuniang
+1138	/m/0660bgh	350	Machher Jhol	Machher Jhol
+1139	/m/06615c8	400	Fahsa	Fahsa
+1140	/m/066z1f	200	Mysore pak	Mysore pak
+1141	/m/067_fm	400	Chalupa	Chalupa
+1142	/m/067b4q	300	Swiss roll	Brazo de gitano
+1143	/m/067mdz	300	Balkenbrij	Balkenbrij
+1144	/m/067xpd	200	Tortas de aceite	Tortas de aceite
+1145	/m/0682xs	150	Popover	Popover
+1146	/m/0684hw	450	Falooda	Falooda
+1147	/m/068c9g	350	Macaroni salad	Ensalada de macarrones
+1148	/m/068dr1	450	Barbacoa	Barbacoa
+1149	/m/068gc4	300	Hushpuppy	Hushpuppy
+1150	/m/068nvr	900	Luther Burger	Hamburguesa Luther
+1151	/m/06976v	450	Ragout	Ragú
+1152	/m/069dmg	300	Bánh bao	Bánh bao
+1153	/m/06_p19	350	Moronga	Moronga
+1154	/m/06_q8q	650	Hayashi rice	Arroz hayashi
+1155	/m/06_v_gw	550	Zürcher Geschnetzeltes	Zürcher Geschnetzeltes
+1156	/m/06bn0z	250	Éclair	Pepito de crema
+1157	/m/06br1f	300	Colcannon	Colcannon
+1158	/m/06c_dx	400	Bear claw	Bear claw
+1159	/m/06chkr	900	Francesinha	Francesinha
+1160	/m/06cq12	350	Wat	Wat
+1161	/m/06cvxx	750	Loco moco	Loco moco
+1162	/m/06d3rs	300	Hot milk cake	Bizcocho de leche caliente
+1163	/m/06d4gr	300	Hoe	Hoe
+1164	/m/06d9tl	400	Gordita	Gordita
+1165	/m/06dfcj	100	Macaron	Macarons
+1166	/m/06fj6q	350	Pepperoni roll	Bollo de pepperoni
+1167	/m/06gb8_	250	Rasgulla	Rasgulla
+1168	/m/06gd3r	250	Angel wings	Orejas fritas
+1169	/m/06grhb	500	Huevos rancheros	Huevos rancheros
+1170	/m/06gs1f	300	Caprese salad	Ensalada caprese
+1171	/m/06h5z4	500	Kombdi vade	Kombdi vade
+1172	/m/06hk0j	350	Yong tau foo	Yong tau foo
+1173	/m/06hxsx	400	Chai tow kway	Chai tow kway
+1174	/m/06j70w	350	Machaca	Machaca
+1175	/m/06j7tx	350	Ugali	Ugali
+1176	/m/06jsyl	500	Arròs negre	Arroz negro
+1177	/m/06kwcl	500	Kimchi fried rice	Arroz frito con kimchi
+1178	/m/06l0r7	300	Frybread	Pan frito
+1179	/m/06lgcb	350	Halo-halo	Halo-halo
+1180	/m/06lh5j	60	Shiokara	Shiokara
+1181	/m/06lk81	450	Janssons frestelse	Tentación de Jansson
+1182	/m/06lz54	700	Hot Brown	Hot Brown
+1183	/m/06mnj7	500	Torta	Torta
+1184	/m/06mxww	400	Ćevapi	Ćevapi
+1185	/m/06n2_3	150	Salt water taffy	Caramelos taffy
+1186	/m/06n4r1	300	Çılbır	Çılbır
+1187	/m/06n7yw	500	Murtabak	Murtabak
+1188	/m/06n85x	300	Tahu goreng	Tahu goreng
+1189	/m/06n9k0	300	Soto ayam	Soto ayam
+1190	/m/06nmqm	450	Mee siam	Mee siam
+1191	/m/06pcq	600	Submarine sandwich	Bocadillo submarino
+1192	/m/06ph11	450	Halušky	Halušky
+1193	/m/06q545	300	Kimchi-jjigae	Kimchi-jjigae
+1194	/m/06qglb	200	Fish ball	Bolas de pescado
+1195	/m/06qxz5	300	Blodpalt	Blodpalt
+1196	/m/06r6cc	200	Lebanon bologna	Mortadela de Líbano
+1197	/m/06rf8_	250	Okroshka	Okroshka
+1198	/m/06rk9l	400	Linzer torte	Tarta Linzer
+1199	/m/06rrk5	300	Shrikhand	Shrikhand
+1200	/m/06sr5g	550	Yakiniku	Yakiniku
+1201	/m/06srnc	450	Huevos divorciados	Huevos divorciados
+1202	/m/06t143	500	Nihari	Nihari
+1203	/m/06tb3m	450	Sautéed reindeer	Reno salteado
+1204	/m/06v96l	250	Hasty pudding	Gachas hasty pudding
+1205	/m/06vgvn	900	Mission burrito	Burrito Mission
+1206	/m/06vpw4	500	Sweet and sour pork	Cerdo agridulce
+1207	/m/06w1c4j	200	Rødgrød	Rødgrød
+1208	/m/06w1qvm	350	Booyah	Booyah
+1209	/m/06w2b0h	400	Bienenstich	Bienenstich
+1210	/m/06w3v5s	300	Dressed herring	Arenque bajo abrigo
+1211	/m/06w3w0	600	New York-style pizza	Pizza al estilo de Nueva York
+1212	/m/06w675	450	Bistek	Bistek
+1213	/m/06w6c0	300	Sinigang	Sinigang
+1214	/m/06w6vwt	200	Fios de ovos	Fios de ovos
+1215	/m/06w7f26	350	Vitello tonnato	Vitello tonnato
+1216	/m/06w9jt	300	Bisque	Bisque
+1218	/m/06ww6_	200	Modak	Modak
+1219	/m/06wxzf	600	New Haven-style pizza	Pizza al estilo de New Haven
+1220	/m/06wypr	550	California-style pizza	Pizza al estilo de California
+1221	/m/06x5sp	450	Wrap	Wrap
+1222	/m/06x661	150	Puri	Puri
+1223	/m/06x9vw	200	Jamón	Jamón
+1224	/m/06y9xs	400	Khash	Khash
+1225	/m/06y_pt	550	Beef bourguignon	Ternera a la borgoñona
+1226	/m/06y_vv	600	Truffade	Truffade
+1227	/m/06yj1b	350	Bò nướng lá lốt	Bò nướng lá lốt
+1228	/m/06yrp2	350	Ful medames	Ful medames
+1229	/m/06yvp3	450	Aligot	Aligot
+1230	/m/06zkd9	300	Kolach	Kolach
+1231	/m/06zrdy1	300	Guaiwei	Guaiwei
+1232	/m/06zs2yk	400	Kesme	Kesme
+1233	/m/06zs858	400	Funeral potatoes	Patatas funeral
+1234	/m/07030	350	Sushi	Sushi
+1235	/m/0705rn	300	Arancini	Arancini
+1236	/m/070g37	200	Creamed corn	Crema de maíz
+1237	/m/070k08	400	Mozzarella sticks	Palitos de mozzarella
+1238	/m/070tcj	500	American goulash	Gulash americano
+1239	/m/0717z9	300	Gofio	Gofio
+1240	/m/07212	400	Soup alla Canavese	Sopa a la canavesana
+1241	/m/0734p_	450	Red beans and rice	Alubias rojas con arroz
+1242	/m/073k59	350	Rössypottu	Rössypottu
+1243	/m/073svp	500	Fläskpannkaka	Fläskpannkaka
+1244	/m/074cvd	700	Hyderabadi biryani	Biryani de Hyderabad
+1245	/m/074hmn	600	Baeckeoffe	Baeckeoffe
+1246	/m/074jt3	400	Eton mess	Eton mess
+1247	/m/075brp	600	Khachapuri	Jachapuri
+1248	/m/075qs7	500	Banoffee pie	Tarta banoffee
+1249	/m/075r0n	400	Ants climbing a tree	Hormigas trepando a un árbol
+1250	/m/075r56	550	Dandan noodles	Fideos dandan
+1251	/m/075r6s	350	Suanla chaoshou	Suanla chaoshou
+1252	/m/0760k0	700	Samgye-tang	Samgye-tang
+1253	/m/0766x_	300	Spam musubi	Spam musubi
+1254	/m/076lpm	500	Bridie	Bridie
+1255	/m/076pbw	200	Kaju katli	Kaju katli
+1256	/m/076tnlz	250	Chocolate-covered potato chips	Patatas chips cubiertas de chocolate
+1257	/m/076w461	350	Enne gai	Enne gai
+1258	/m/076y3sj	150	Ruske kape	Ruske kape
+1259	/m/0772h	450	Spaghetti	Espaguetis
+1260	/m/077_cx	100	Grass jelly	Gelatina de hierba
+1261	/m/077y2v	250	Salt potatoes	Patatas en salmuera
+1262	/m/0797dp	700	Katsudon	Katsudon
+1263	/m/079_32	500	Pasanda	Pasanda
+1264	/m/079_rd	400	Banitsa	Banitsa
+1265	/m/079ftr	500	Flammekueche	Flammekueche
+1266	/m/079l46	500	Twice-cooked pork	Cerdo dos veces cocinado
+1267	/m/079pwk	500	Kare-kare	Kare-kare
+1268	/m/079yk5	400	Laobing	Laobing
+1269	/m/07_1h6	400	Banmian	Banmian
+1270	/m/07_nnr	400	Honey cake	Pastel de miel
+1271	/m/07_wn3	400	Swiss wing	Alitas suizas
+1272	/m/07bp0z	400	Michigan hot dog	Perrito caliente de Michigan
+1273	/m/07cmh2	250	Tong sui	Tong sui
+1274	/m/07crc	200	Taco	Taco
+1275	/m/07cxjj	350	Sosatie	Sosatie
+1276	/m/07d2xm	250	Pap	Pap
+1277	/m/07d32t	350	Umngqusho	Umngqusho
+1278	/m/07d3c8	400	Malva pudding	Pudin malva
+1279	/m/07d7hg	250	Vichyssoise	Vichyssoise
+1280	/m/07d8fz	300	Zōni	Zōni
+1281	/m/07dsbb	550	Maxwell Street Polish	Maxwell Street Polish
+1282	/m/07fjx2	300	Vetkoek	Vetkoek
+1283	/m/07fjz5	200	Mealie bread	Pan de maíz mealie
+1284	/m/07flps	150	Chakalaka	Chakalaka
+1285	/m/07flxx	300	Frikkadel	Frikkadel
+1287	/m/07hcnb	400	Tteokguk	Tteokguk
+1288	/m/07jl02	400	Coney Island hot dog	Perrito caliente Coney Island
+1289	/m/07k6z9f	150	Tirokafteri	Tirokafteri
+1290	/m/07kcgwq	300	Fesikh	Fesikh
+1291	/m/07kcws	400	Boston cream pie	Tarta Boston cream
+1292	/m/07kds07	250	Buttermilk koldskål	Buttermilk koldskål
+1293	/m/07khsmj	250	White boiled shrimp	Gambas cocidas
+1294	/m/07kj1cf	300	Bagnun	Bagnun
+1295	/m/07kj84q	250	Buntil	Buntil
+1297	/m/07ll3p	200	Pisto	Pisto
+1298	/m/07lm_y	250	Dhokla	Dhokla
+1299	/m/07m8k8	400	Al pastor	Al pastor
+1300	/m/07mrm5	500	St. Paul sandwich	Sándwich St. Paul
+1301	/m/07mvq2	350	Melonpan	Melonpan
+1302	/m/07mzpp	150	Haupia	Haupia
+1303	/m/07n14c	500	Lángos	Lángos
+1304	/m/07n6j3	450	Étouffée	Étouffée
+1305	/m/07n9pt	400	Galaktoboureko	Galaktoboureko
+1306	/m/07ns47	400	Börek	Börek
+1307	/m/07p9hh	350	Suya	Suya
+1308	/m/07qmlj	150	Rye bread	Pan de centeno
+1309	/m/07qsqq	700	Escudella i carn d'olla	Escudella i carn d'olla
+1310	/m/07rjcy	350	Gari	Gari
+1311	/m/07rs39	150	Tilkut	Tilkut
+1312	/m/07s5kd6	200	Botok	Botok
+1313	/m/07s6vdz	350	Tatws Pum Munud	Tatws Pum Munud
+1314	/m/07s7dz	400	Char siu	Char siu
+1315	/m/07ty_r	450	Burgoo	Burgoo
+1316	/m/07v9lw	100	Cacık	Cacık
+1317	/m/07v9rt	200	Barfi	Barfi
+1318	/m/07vc6k	450	Mulligan stew	Guiso Mulligan
+1319	/m/07vn5f	550	Biangbiang noodles	Fideos biangbiang
+1320	/m/07wpmc	350	Banana pudding	Pudin de plátano
+1321	/m/07xjdg	300	Crab cake	Pastelitos de cangrejo
+1322	/m/07yv70	250	Chinese sausage	Salchicha china
+1323	/m/07z2l	400	Veal	Ternera
+1324	/m/07zd3z	300	Curry bread	Pan de curry
+1325	/m/0804z11	300	Pastry heart	Corazón de hojaldre
+1326	/m/08078z3	250	Crème caramel	Flan
+1327	/m/080db5j	300	Panada	Panada
+1328	/m/080f5rc	550	Pie à la Mode	Tarta con helado
+1329	/m/080fgsk	300	Bonus Jack	Bonus Jack
+1330	/m/080fklz	400	Princess cake	Tarta princesa
+1331	/m/080h17v	400	Harihari-nabe	Harihari-nabe
+1332	/m/080hx6n	600	Hot chicken	Pollo picante de Nashville
+1333	/m/080j5ks	250	Chhena Jhili	Chhena Jhili
+1334	/m/080kkj1	400	Grape pie	Tarta de uvas
+1335	/m/080kl9b	500	Chicken bog	Arroz con pollo bog
+1336	/m/0824hp	300	Sausage gravy	Salsa de salchicha
+1337	/m/082f20	500	Derby pie	Tarta Derby
+1338	/m/082kzh	400	Ice cream cake	Tarta helada
+1339	/m/082t70	450	Swiss steak	Filete suizo
+1341	/m/0846mg	400	Stack cake	Tarta de capas
+1342	/m/084t_r	550	Lobster Newberg	Langosta Newberg
+1343	/m/0851_g	400	Nikujaga	Nikujaga
+1344	/m/085714	450	Manti	Manti
+1345	/m/085fdt	450	Parmigiana	Parmigiana
+1346	/m/085znw	300	Palatschinke	Palatschinke
+1347	/m/0861ty	350	Gujeolpan	Gujeolpan
+1348	/m/08698t	250	Rajas con crema	Rajas con crema
+1349	/m/086hsc	450	Mak-guksu	Mak-guksu
+1350	/m/086rd1	600	Tetrazzini	Tetrazzini
+1351	/m/0879r3	250	Squid	Calamar
+1352	/m/087b5r	350	Palak paneer	Palak paneer
+1353	/m/087f7v	150	Krumkake	Krumkake
+1354	/m/087q_w	350	Bolani	Bolani
+1355	/m/087rn6	350	Pork and beans	Alubias con cerdo
+1356	/m/08894s	300	Nian gao	Nian gao
+1357	/m/088kg2	350	Oysters Rockefeller	Ostras Rockefeller
+1358	/m/0892f9	350	Tavče gravče	Tavče gravče
+1359	/m/089c9j	250	Bakkwa	Bakkwa
+1360	/m/08_9lx	450	Xacuti	Xacuti
+1361	/m/08_g97	450	Sarapatel	Sarapatel
+1362	/m/08chc_	350	Taquito	Taquitos
+1363	/m/08d531	100	Egg drop soup	Sopa de huevo
+1364	/m/08dl6d	250	Shaobing	Shaobing
+1365	/m/08fyx1	150	Chawanmushi	Chawanmushi
+1366	/m/08g5m3	350	Nshima/Nsima	Nshima/Nsima
+1367	/m/08g6gy	100	Pollock roe	Huevas de abadejo
+1368	/m/08gwgv	900	Slinger	Slinger
+1369	/m/08gyzm	400	Japchae	Japchae
+1370	/m/08h7cb	450	St. Honoré cake	Tarta Saint-Honoré
+1371	/m/08h958	250	Barm cake	Panecillo barm
+1372	/m/08jfys	300	Tulumba	Tulumba
+1373	/m/08jhp4	300	Xiaolongbao	Xiaolongbao
+1374	/m/08jj0f	700	Delmonico steak	Filete Delmonico
+1375	/m/08km_y	600	Stromboli	Stromboli
+1376	/m/08l55l	450	Kanafeh	Kunafa
+1377	/m/08m1dh	450	Hamdog	Hamdog
+1378	/m/08mr_c	350	Garri	Garri
+1379	/m/08myc3	350	Kofta	Kofta
+1380	/m/08nj45	350	Chana masala	Chana masala
+1381	/m/08nqvp	300	Salo	Salo
+1382	/m/08p6hh	300	Lung fung soup	Sopa del dragón y el fénix
+1383	/m/08ptql	400	Dirty rice	Arroz sucio
+1384	/m/08pvd8	200	Urnebes	Urnebes
+1385	/m/08qpc5	450	Andouillette	Andouillette
+1386	/m/08t80d	250	Landjäger	Landjäger
+1387	/m/08tk9y	300	Fisherman's soup	Sopa de pescador
+1388	/m/08tnvc	300	Romeritos	Romeritos
+1389	/m/08vhxj	400	Lane cake	Tarta Lane
+1390	/m/08vk7q	250	Pork jelly	Gelatina de cerdo
+1391	/m/08vswk	250	Idiyappam	Idiyappam
+1392	/m/08w2lx	500	Smörgåstårta	Smörgåstårta
+1393	/m/08w5l4	500	Smažený sýr	Queso frito
+1394	/m/08wcf_	550	Arroz con pollo	Arroz con pollo
+1396	/m/08y4yq	400	Petit gâteau	Coulant
+1397	/m/08y66y	80	Tea egg	Huevo de té
+1398	/m/08yzxh	300	Cocada amarela	Cocada amarela
+1399	/m/08z2gl	600	Japanese curry	Curry japonés
+1400	/m/08zgs3	400	Qeema	Qeema
+1401	/m/08zj5m	350	Unagi	Anguila
+1402	/m/09053f	400	Hoppin' John	Hoppin' John
+1403	/m/090b55	150	Gyūhi	Gyūhi
+1404	/m/090l68	300	Clafoutis	Clafoutis
+1405	/m/091qsl	450	Green curry	Curry verde
+1406	/m/092_h2	200	Gỏi cuốn	Rollitos de primavera frescos
+1407	/m/092ldk	600	Chilli crab	Cangrejo al chile
+1408	/m/093kt3	450	Lo mai gai	Lo mai gai
+1409	/m/09448n	500	Lo mein	Lo mein
+1410	/m/09459r	300	Puttu	Puttu
+1411	/m/0948gn	350	Fried pie	Empanadilla frita dulce
+1412	/m/094_69	350	Spanish rice	Arroz a la mexicana
+1413	/m/094q_b	400	Nuea phat phrik	Nuea phat phrik
+1414	/m/094qkv	50	Jeow bong	Jeow bong
+1415	/m/094qt4	500	Massaman curry	Curry massaman
+1416	/m/095v15	300	Ostkaka	Ostkaka
+1417	/m/096bv8	100	Guilinggao	Guilinggao
+1418	/m/096jf5	350	Spettekaka	Spettekaka
+1419	/m/096p79	350	Cudighi	Cudighi
+1420	/m/096txy	450	Saltimbocca	Saltimbocca
+1421	/m/097xx1	300	Sfogliatella	Sfogliatella
+1422	/m/097ykl	550	Beef chow fun	Chow fun de ternera
+1423	/m/0981pb	450	Chow mein sandwich	Sándwich de chow mein
+1424	/m/0985p5	450	Carnitas	Carnitas
+1425	/m/098t3w	150	Chinese steamed eggs	Huevos al vapor chinos
+1426	/m/099cwp	450	Oyster omelette	Tortilla de ostras
+1427	/m/099p0c	100	Garden salad	Ensalada verde
+1428	/m/099pqr	400	Salade niçoise	Ensalada nizarda
+1429	/m/09_pt2	550	Dal bhat	Dal bhat
+1430	/m/09cc0q	550	Biscuits and gravy	Galletas con salsa
+1431	/m/09fmx9	600	Omurice	Omurice
+1432	/m/09fxdh	40	Pao cai	Pao cai
+1433	/m/09g6ctn	500	Nasi liwet	Nasi liwet
+1434	/m/09g7f3j	400	Thai suki	Thai suki
+1435	/m/09g7js	450	Moo shu pork	Cerdo moo shu
+1436	/m/09g7lh	200	Corn crab soup	Sopa de maíz y cangrejo
+1437	/m/09g7t_w	550	Fabes con almejas	Fabes con almejas
+1438	/m/09g8v11	600	Golden Opulence Sundae	Copa Golden Opulence
+1439	/m/09g9c4x	400	Ketoprak	Ketoprak
+1440	/m/09gcx9w	350	Mala Mogodu	Mala Mogodu
+1441	/m/09gfx2r	250	Tekwan	Tekwan
+1442	/m/09gfzbr	250	Vatrushka	Vatrushka
+1443	/m/09gkl6g	500	Yin Yang fish	Pescado yin yang
+1444	/m/09gllkd	350	Boston cream doughnut	Dónut Boston cream
+1445	/m/09gms	500	Ramen	Ramen
+1446	/m/09gnq8	300	Home fries	Patatas salteadas caseras
+1447	/m/09gpc_6	150	Mustacciuoli	Mustacciuoli
+1448	/m/09gs1x	300	Clam cake	Buñuelos de almeja
+1449	/m/09hrxl	350	Sarma	Sarma
+1450	/m/09jpb7	400	Shahe fen	Shahe fen
+1451	/m/09k4mjy	400	Charleston red rice	Arroz rojo de Charleston
+1452	/m/09kmnt	500	Fish head curry	Curry de cabeza de pescado
+1453	/m/09lhbr	450	Podvarak	Podvarak
+1454	/m/09lhcf	200	Pihtije	Pihtije
+1455	/m/09lhg5	300	Popara	Popara
+1456	/m/09lhgw	400	Kačamak	Kačamak
+1457	/m/09llzg	400	Seolleongtang	Seolleongtang
+1458	/m/09lrbv	350	Gołąbki	Gołąbki
+1459	/m/09ltdb	150	Szaloncukor	Szaloncukor
+1460	/m/09n80v	400	Kalduny	Kalduny
+1461	/m/09ntfj	450	Zrazy	Zrazy
+1462	/m/09pwh	400	Panettone	Panetone
+1463	/m/09q1tg	200	Ambelopoulia	Ambelopoulia
+1464	/m/09r71b	350	Persimmon pudding	Pudin de caqui
+1465	/m/09r8z5	300	Floating island	Isla flotante
+1466	/m/09rth03	300	Zeeuwse bolus	Zeeuwse bolus
+1467	/m/09rvk8h	250	Ambuyat	Ambuyat
+1468	/m/09rw213	400	Smulpaj	Smulpaj
+1469	/m/09s6yt	100	Moravian spice cookies	Galletas especiadas moravas
+1470	/m/09sglw	450	Mee pok	Mee pok
+1471	/m/09spl0	300	Jjigae	Jjigae
+1472	/m/09t03v	300	Pizza bagel	Bagel de pizza
+1473	/m/09tj9h	250	Tteok	Tteok
+1474	/m/09v1p5r	450	Brændende kærlighed	Brændende kærlighed
+1475	/m/09v2_8d	150	Beaten biscuit	Galleta batida
+1476	/m/09v3hvk	450	Æbleflæsk	Æbleflæsk
+1477	/m/09v4y3x	500	Chicken paprikash	Pollo a la páprika
+1478	/m/09vbsy	250	Tangyuan	Tangyuan
+1479	/m/09x3tq	400	Tuna pot	Olla de atún
+1480	/m/09xbpg	450	Burnt ends	Burnt ends
+1481	/m/09xdf2	200	Jamón ibérico	Jamón ibérico
+1482	/m/09xftf	250	Rakfisk	Rakfisk
+1483	/m/09xss5	250	Zarangollo	Zarangollo
+1484	/m/09xx6j	150	Túró Rudi	Túró Rudi
+1485	/m/09xzxj	250	Flummery	Flummery
+1486	/m/09ynbl	200	Cecina	Cecina
+1487	/m/09yqww	450	Galinha à portuguesa	Pollo a la portuguesa
+1488	/m/09yw48	150	Ankimo	Ankimo
+1489	/m/09zbcg	500	Galinha à africana	Pollo a la africana
+1490	/m/09zzf2	250	Cha siu bao	Cha siu bao
+1491	/m/0_fppsw	250	Fugu chiri	Fugu chiri
+1492	/m/0_fq0m8	400	Assidat Zgougou	Assidat Zgougou
+1493	/m/0_fqhj7	550	Oxtail stew	Rabo de toro guisado
+1494	/m/0_ftyhm	300	Laping	Laping
+1495	/m/0_g_wkt	150	Chaku	Chaku
+1496	/m/0_gx5mp	250	Caldillo de perro	Caldillo de perro
+1497	/m/0_gx8dc	200	Sopa de Gato	Sopa de gato
+1498	/m/0_gywpj	400	Keledoş	Keledoş
+1499	/m/0_qd2n2	300	Mücver	Mücver
+1500	/m/0_v4v62	600	Brotzeit	Brotzeit
+1501	/m/0_v9gsy	200	Shekerbura	Shekerbura
+1502	/m/0_x5mnb	350	Oeufs en meurette	Huevos en meurette
+1503	/m/0_yjnp6	300	Pappa al pomodoro	Pappa al pomodoro
+1504	/m/0b17kb	350	Teurgoule	Teurgoule
+1505	/m/0b2hk8	400	Bánh xèo	Bánh xèo
+1506	/m/0b37t5	600	Musakhan	Musakhan
+1507	/m/0b383t	600	Maqluba	Maqluba
+1508	/m/0b3mhd	350	Bob chorba	Bob chorba
+1509	/m/0b3tn9	350	Rum baba	Bizcocho borracho al ron
+1510	/m/0b3vjn	150	Veda bread	Pan veda
+1511	/m/0b4rl8	350	Fried shrimp	Gambas fritas
+1512	/m/0b5q59	500	Pastilla	Pastela
+1513	/m/0b6dz7s	400	Strawberry delight	Delicia de fresa
+1514	/m/0b6f6cc	400	Cheese dream	Tostada de queso fundido
+1515	/m/0b6gnjm	300	Frejon	Frejon
+1516	/m/0b6gq75	150	Gyeran-jjim	Gyeran-jjim
+1517	/m/0b6hddk	350	Revithia	Revithia
+1518	/m/0b6hw47	550	Nasi bogana	Nasi bogana
+1519	/m/0b6jxkz	450	Torta de gazpacho	Torta de gazpacho
+1520	/m/0b6n1qr	750	Double Down	Double Down
+1521	/m/0b74j9w	250	Seri Muka	Seri Muka
+1522	/m/0b75019	300	Obi non	Obi non
+1523	/m/0b75tgw	450	Garganelli	Garganelli
+1524	/m/0b762vt	600	Kig ha farz	Kig ha farz
+1525	/m/0b7p4f	500	Mississippi mud pie	Tarta de barro de Misisipi
+1526	/m/0b803t	350	Eve's pudding	Pudin de Eva
+1527	/m/0b8kw6	350	Amala	Amala
+1528	/m/0b960h	450	Okinawa soba	Okinawa soba
+1529	/m/0b97cn	450	Lamian	Lamian
+1530	/m/0b9_75	450	Soki	Soki
+1531	/m/0b9k1w	600	Chicken Maryland	Pollo Maryland
+1532	/m/0b9npq	350	Chanpurū	Chanpurū
+1533	/m/0b_0sx	300	Mlinci	Mlinci
+1534	/m/0b__s8f	400	Smyrna meatballs	Albóndigas de Esmirna
+1535	/m/0bb7_q	450	Tavern sandwich	Sándwich tavern
+1536	/m/0bbsy8	550	Yangzhou fried rice	Arroz frito de Yangzhou
+1537	/m/0bbttsn	300	Qutab	Qutab
+1538	/m/0bbvm5s	350	Dum Aloo	Dum Aloo
+1539	/m/0bbw43m	150	Queijo do Pico	Queso de Pico
+1540	/m/0bbx1tk	200	Cocada	Cocada
+1541	/m/0bbynvj	500	Calf's liver and bacon	Hígado de ternera con beicon
+1542	/m/0bbz0w9	700	Moules-frites	Mejillones con patatas fritas
+1543	/m/0bbzz6t	200	Anarsa	Anarsa
+1544	/m/0bcrxp	650	Tlayuda	Tlayuda
+1545	/m/0bd3bq	400	Šakotis	Šakotis
+1546	/m/0bddyn	450	Jollof rice	Arroz jollof
+1547	/m/0bdf27	250	Moin moin	Moin moin
+1548	/m/0bg_nc	450	Jam roly-poly	Jam roly-poly
+1549	/m/0bh9ch1	250	Hochzeitssuppe	Hochzeitssuppe
+1550	/m/0bhb1pb	300	Mucenici	Mucenici
+1551	/m/0bhbfq2	300	Ema datshi	Ema datshi
+1552	/m/0bhcrf	350	Ngo hiang	Ngo hiang
+1553	/m/0bhcs3	200	Jello salad	Ensalada de gelatina
+1554	/m/0bhj7w	600	Claypot chicken rice	Arroz con pollo en cazuela de barro
+1555	/m/0bhtpc	300	Maeun-tang	Maeun-tang
+1556	/m/0bj3zn	400	Cifantuan	Cifantuan
+1557	/m/0bjdsn	400	Rhubarb pie	Tarta de ruibarbo
+1558	/m/0blmsy	650	Olla podrida	Olla podrida
+1559	/m/0bm8nk	250	Har gow	Har gow
+1560	/m/0bmcfrg	300	Sayur lodeh	Sayur lodeh
+1561	/m/0bmcm2q	300	Memela	Memela
+1562	/m/0bmhj_s	400	Wenchang chicken	Pollo de Wenchang
+1563	/m/0bmk5gm	500	Galinhada	Galinhada
+1564	/m/0bmlrs	200	Lecsó	Lecsó
+1565	/m/0bmst5	400	Gypsy tart	Tarta gitana
+1566	/m/0bp8ms	400	Bougatsa	Bougatsa
+1567	/m/0br4jw	450	Germknödel	Germknödel
+1568	/m/0br_p7j	200	Haystack	Haystack
+1569	/m/0brh6k	400	Yule log	Tronco de Navidad
+1570	/m/0bs61s	150	Butter cookie	Galletas de mantequilla
+1571	/m/0bs701y	500	Chicken à la King	Pollo a la King
+1572	/m/0bs7bcg	550	Méchoui	Méchoui
+1573	/m/0bs9vz	300	Croquette	Croquetas
+1574	/m/0bt6cg	300	Shami kebab	Shami kebab
+1575	/m/0btcqz	800	Chicken and waffles	Pollo con gofres
+1576	/m/0btg7q	450	Poke	Poke
+1577	/m/0bwgcfr	300	Punsch-roll	Rollito Punsch
+1578	/m/0bxmfd	250	Turtle soup	Sopa de tortuga
+1579	/m/0bxzybb	300	Kansar	Kansar
+1580	/m/0by2mv	300	Glamorgan sausage	Salchicha de Glamorgan
+1581	/m/0by70h	250	Mango pudding	Pudin de mango
+1582	/m/0bydkk	450	Bánh canh	Bánh canh
+1583	/m/0byrsb	450	Caparrones	Caparrones
+1584	/m/0bzky6	250	Zopf	Zopf
+1585	/m/0bzt0d	300	Bath bun	Bollo de Bath
+1586	/m/0bzt60	350	Chelsea bun	Bollo de Chelsea
+1587	/m/0bztbw	300	London bun	Bollo de Londres
+1588	/m/0bztk9	300	Saffron bun	Bollo de azafrán
+1589	/m/0c00z50	500	Chakhchoukha	Chakhchoukha
+1590	/m/0c01n2z	200	Angel food cake	Bizcocho de ángel
+1591	/m/0c02gc9	100	Lalab	Lalab
+1592	/m/0c0qdr	500	Suckling pig	Cochinillo
+1593	/m/0c1shf	300	Barmbrack	Barmbrack
+1594	/m/0c3_w1b	500	Kotlet schabowy	Kotlet schabowy
+1595	/m/0c3jc8	200	Pastel de nata	Pastel de nata
+1596	/m/0c3vk4w	200	Shave ice	Shave ice
+1597	/m/0c3vlsw	400	Tipsy cake	Bizcocho borracho tipsy
+1598	/m/0c3xsj5	400	Creamed eggs on toast	Huevos a la crema sobre tostada
+1599	/m/0c3zmf4	350	Kerak telor	Kerak telor
+1600	/m/0c41ngr	350	Ogok-bap	Ogok-bap
+1601	/m/0c6lc	200	Mortadella	Mortadela
+1602	/m/0c7r77	350	Nut roll	Rollo de nueces
+1603	/m/0c7x5g	300	Fried green tomatoes	Tomates verdes fritos
+1604	/m/0c81rt	200	Beondegi	Beondegi
+1605	/m/0c8995	350	Tsoureki	Tsoureki
+1606	/m/0c8rp0	350	Tiropita	Tiropita
+1607	/m/0c8v7q	500	Pljeskavica	Pljeskavica
+1608	/m/0c8vgp	700	Karađorđeva šnicla	Karađorđeva šnicla
+1609	/m/0c8x6z	400	Kokoretsi	Kokoretsi
+1610	/m/0c97nn	350	Skilpadjies	Skilpadjies
+1611	/m/0c9lrt	300	Corn chowder	Crema de maíz chowder
+1612	/m/0c9vm2	200	Tarhana	Tarhana
+1613	/m/0c9zzt	300	Tufahije	Tufahije
+1614	/m/0c_f28	450	Birria	Birria
+1615	/m/0c_fnn	550	Veal Orloff	Ternera Orloff
+1616	/m/0c_t7h	250	Fattoush	Fattoush
+1617	/m/0cbx8	250	Pane carasau	Pane carasau
+1618	/m/0cc5sz6	300	Rab cake	Pastel Rab
+1619	/m/0cc7bks	600	Buffalo burger	Hamburguesa de búfalo
+1620	/m/0cdkwh	400	Treacle tart	Tarta de melaza
+1621	/m/0cdn1	550	Hamburger	Hamburguesa
+1622	/m/0cf5lc	450	Stamppot	Stamppot
+1623	/m/0cgdld	350	Kopytka	Kopytka
+1624	/m/0ch0sm	350	Khai yat sai	Khai yat sai
+1625	/m/0ch1t_8	450	Minchee	Minchee
+1626	/m/0ch4576	150	Kinema	Kinema
+1627	/m/0ch5d4z	300	Sgabeo	Sgabeo
+1628	/m/0ch5ncy	450	Chili dog	Perrito con chili
+1629	/m/0ch5nsq	550	Spaghetti alle vongole	Espaguetis con almejas
+1630	/m/0cjhhh	300	Bavarian cream	Crema bávara
+1631	/m/0cjjb7	250	Bhaji	Bhaji
+1632	/m/0cjjmn	300	Kachori	Kachori
+1633	/m/0cjrj	300	Chowder	Chowder
+1634	/m/0ckl6	250	Scotch broth	Caldo escocés
+1635	/m/0cklk	300	Pea soup	Sopa de guisantes
+1636	/m/0ckm6m	400	Kitfo	Kitfo
+1637	/m/0ckm9d	400	Gored gored	Gored gored
+1638	/m/0clcc9	400	Bánh chưng	Bánh chưng
+1639	/m/0clcjj	500	Bún bò Huế	Bún bò Huế
+1640	/m/0clckl	600	Bò 7 món	Bò 7 món
+1641	/m/0clct8	650	Cơm tấm	Cơm tấm
+1642	/m/0cltwb	250	Ambrosia	Ambrosía
+1643	/m/0cm8ngk	250	Rönttönen	Rönttönen
+1644	/m/0cm9k3h	300	Balchão	Balchão
+1645	/m/0cm9kzf	300	Gibassier	Gibassier
+1646	/m/0cmcnmx	600	Bacalhau à Zé do Pipo	Bacalhau à Zé do Pipo
+1647	/m/0cmd8cr	250	Pane di Altamura	Pan de Altamura
+1648	/m/0cmhrl	300	Mykyrokka	Mykyrokka
+1649	/m/0cmnf5	350	Paska	Paska
+1650	/m/0cmpmf	400	Blackberry pie	Tarta de moras
+1651	/m/0cn1w	250	Mince pie	Pastelito de frutas picadas
+1652	/m/0cnz5x9	150	Corn cookie	Galleta de maíz
+1653	/m/0cp1qjn	900	Francesinha poveira	Francesinha poveira
+1654	/m/0cp2jx	350	Picadillo	Picadillo
+1655	/m/0cpb18	300	Runeberg torte	Tarta de Runeberg
+1656	/m/0cpp8k	150	Khakhra	Khakhra
+1657	/m/0crdqwj	450	Ohn no khao swè	Ohn no khao swè
+1658	/m/0crf1h3	350	Sultsina	Sultsina
+1660	/m/0ct59	550	Paella	Paella
+1661	/m/0ct5rs	450	Espetada	Espetada
+1662	/m/0ct6nr	200	Pathiri	Pathiri
+1663	/m/0ct715	450	Horumonyaki	Horumonyaki
+1664	/m/0cvhbj	250	Khubz	Khubz
+1665	/m/0cw_nc	250	Ciorbă	Ciorbă
+1666	/m/0cxjpk	350	Kimchi-buchimgae	Kimchi-buchimgae
+1667	/m/0cy07_	550	Sesame chicken	Pollo al sésamo
+1668	/m/0cy8mp	400	Thukpa	Thukpa
+1669	/m/0cz6vl	100	Chwinamul	Chwinamul
+1670	/m/0czb26h	600	Kabuni	Kabuni
+1671	/m/0d0g5y	250	Jhunka	Jhunka
+1672	/m/0d101p	200	Jolada rotti	Jolada rotti
+1673	/m/0d11_f	300	Spoonbread	Pan de cuchara
+1674	/m/0d125p	400	Kulich	Kulich
+1675	/m/0d1r43	350	Phat khing	Phat khing
+1676	/m/0d2mv3	50	Namasu	Namasu
+1677	/m/0d2xmz	450	Wonton noodles	Fideos con wonton
+1678	/m/0d4ggl	200	Johnnycake	Johnnycake
+1679	/m/0d4qgd	150	Panellets	Panellets
+1680	/m/0d4sy2	200	Manjū	Manjū
+1681	/m/0d4tnd	650	Mandi	Mandi
+1682	/m/0d5nn	50	Fortune cookie	Galleta de la fortuna
+1683	/m/0d6_ns	300	Noppe	Noppe
+1684	/m/0d823p	350	Slavink	Slavink
+1685	/m/0d9v32	200	Cockle bread	Pan cockle
+1686	/m/0d_199	350	Caruru	Caruru
+1687	/m/0d_90l	200	Chả lụa	Chả lụa
+1688	/m/0d_msv	550	Pan bagnat	Pan bagnat
+1689	/m/0dbxbw	400	Sardenara	Sardenara
+1690	/m/0dc3k	450	Enchilada	Enchiladas
+1691	/m/0dcd0k	450	Sausage sandwich	Sándwich de salchicha
+1692	/m/0dcdrm	250	Pistachio pudding	Pudin de pistacho
+1693	/m/0dck7t	200	Chikki	Chikki
+1694	/m/0dcnjs	300	Champorado	Champorado
+1695	/m/0ddc13f	400	Coconut cake	Tarta de coco
+1696	/m/0dgnpjm	350	Kaassoufflé	Kaassoufflé
+1697	/m/0dgpff4	450	Carne pizzaiola	Carne a la pizzaiola
+1698	/m/0dgsnrw	300	Khauk swè thoke	Khauk swè thoke
+1699	/m/0dgv00	500	Gamja-tang	Gamja-tang
+1700	/m/0dj2h6	200	Kadhi	Kadhi
+1701	/m/0djhcg	250	Green bean casserole	Gratinado de judías verdes
+1702	/m/0dk0r5	400	Apple dumpling	Manzana en hojaldre
+1703	/m/0dkb9w	350	Cozonac	Cozonac
+1704	/m/0dkg2h	350	Pissaladière	Pissaladière
+1705	/m/0dl1v4	500	Phat si-io	Phat si-io
+1706	/m/0dl21s	550	Drunken noodles	Fideos borrachos
+1707	/m/0dll5pj	450	Jing Jiang Rou Si	Jing Jiang Rou Si
+1708	/m/0dlm8gh	250	Enduri Pitha	Enduri Pitha
+1709	/m/0dlmdx1	200	Kakara pitha	Kakara pitha
+1710	/m/0dlt9s	400	Tarta de Santiago	Tarta de Santiago
+1712	/m/0dp5vr	350	Sheftalia	Sheftalia
+1713	/m/0dpbg_	100	Soybean sprout	Brotes de soja
+1714	/m/0dpq_y	600	Italian hot dog	Perrito caliente italiano
+1715	/m/0dr_02	400	Makchang	Makchang
+1716	/m/0drwxpk	400	Meeshay	Meeshay
+1717	/m/0drxz6z	600	Bacalhau com natas	Bacalao con nata
+1718	/m/0dryj0c	400	Mazurek	Mazurek
+1719	/m/0ds0mtw	450	Nan gyi thohk	Nan gyi thohk
+1720	/m/0ds2nlq	200	Ajapsandali	Ajapsandali
+1721	/m/0ds2ygf	250	Carac	Carac
+1722	/m/0ds8213	400	Mont di	Mont di
+1723	/m/0dsdct7	300	Geng	Geng
+1724	/m/0dsdqgv	250	Vispipuuro	Vispipuuro
+1725	/m/0dsf4fq	350	Bakso	Bakso
+1726	/m/0dshxs	300	Canjica	Canjica
+1727	/m/0dstfw	350	Fougasse	Fougasse
+1728	/m/0dtlc8	1000	Fool's Gold Loaf	Fool's Gold Loaf
+1729	/m/0dv27g	400	Blueberry pie	Tarta de arándanos
+1730	/m/0dwn8	20	Pickled cucumber	Pepinillo en vinagre
+1731	/m/0dx8xw	400	Ogbono soup	Sopa ogbono
+1732	/m/0dxb91	300	Champ	Champ
+1733	/m/0dyj1q	400	Oysters en brochette	Ostras en brocheta
+1734	/m/0dyqf_	400	Paskha	Paskha
+1735	/m/0dyxqq	400	Shish taouk	Shish taouk
+1736	/m/0dzcqd	350	Acarajé	Acarajé
+1737	/m/0dzn5_	300	Ras malai	Ras malai
+1738	/m/0dzr2d	100	San-nakji	San-nakji
+1739	/m/0f04q0	250	Bungeo-ppang	Bungeo-ppang
+1740	/m/0f14y5	300	Skilandis	Skilandis
+1741	/m/0f47jq	200	Gosh-e Fil	Gosh-e Fil
+1742	/m/0f5jxq	550	Nasi dagang	Nasi dagang
+1743	/m/0f701b	450	Gheimeh	Gheimeh
+1744	/m/0f70rn	500	Fesenjān	Fesenjān
+1745	/m/0f72rc	550	Bacalhau à Gomes de Sá	Bacalao a Gomes de Sá
+1746	/m/0f7swz	550	Fårikål	Fårikål
+1747	/m/0f93mj	500	Bedfordshire clanger	Bedfordshire clanger
+1748	/m/0f99t	550	Tonkatsu	Tonkatsu
+1749	/m/0f9lr8	550	Thai fried rice	Arroz frito tailandés
+1750	/m/0fc_rc	400	Manakish	Manakish
+1751	/m/0fdkxf	900	Schweinshaxe	Codillo de cerdo
+1752	/m/0ffm_c	250	Chorba	Chorba
+1753	/m/0fg1yw	200	Oliebol	Oliebol
+1754	/m/0fgyj6	400	Ropa vieja	Ropa vieja
+1755	/m/0fhwkk	400	Natchitoches meat pie	Empanada de carne de Natchitoches
+1756	/m/0fjdy6	400	Icebox cake	Tarta de nevera
+1757	/m/0fknp4	150	Sorrel soup	Sopa de acedera
+1758	/m/0fkvp3	200	Lahoh	Lahoh
+1759	/m/0flsmt	200	Bolillo	Bolillo
+1760	/m/0flt3t	300	Mollete	Mollete
+1761	/m/0fmwsq	400	Caldeirada	Caldeirada
+1762	/m/0fmy_8	150	Ogi	Ogi
+1763	/m/0fn036	250	Watergate salad	Ensalada Watergate
+1764	/m/0fny9n	300	Yaksik	Yaksik
+1765	/m/0fnycd	350	Half-smoke	Half-smoke
+1766	/m/0fp_yyz	300	Dakos	Dakos
+1767	/m/0fppz4	400	Sweet potato pie	Tarta de boniato
+1768	/m/0fq0r7b	500	Cappon magro	Cappon magro
+1769	/m/0fq1rzd	200	Serundeng	Serundeng
+1770	/m/0fq21w9	350	Rijstevlaai	Rijstevlaai
+1771	/m/0fqk62	300	Ajoblanco	Ajoblanco
+1772	/m/0fqrt41	450	Yaka mein	Yaka mein
+1773	/m/0fqymj	450	Jujeh kabab	Jujeh kabab
+1774	/m/0frzhw	90	Soy egg	Huevo en salsa de soja
+1775	/m/0fs1j3	500	Shuizhu	Shuizhu
+1776	/m/0fs4v1	400	Puliyogare	Puliyogare
+1777	/m/0fscp	250	Sago	Sagú
+1778	/m/0fsdks	500	Laulau	Laulau
+1779	/m/0fss2f	50	Curtido	Curtido
+1780	/m/0fszvh	200	Tapai	Tapai
+1781	/m/0ft152	300	Press cake	Tarta prensada
+1782	/m/0fvld_	400	Cuchifritos	Cuchifritos
+1783	/m/0fxc7b	350	Vlaai	Vlaai
+1784	/m/0fzb17	300	Malvern pudding	Pudin de Malvern
+1785	/m/0g07j	300	Baklava	Baklava
+1786	/m/0g09rd	400	Cheese dog	Perrito con queso
+1787	/m/0g1xzs	150	Luchi	Luchi
+1788	/m/0g2bbv	350	Cowboy beans	Alubias vaqueras
+1789	/m/0g2zv2	200	Sandesh	Sandesh
+1790	/m/0g41fq	600	Steak Diane	Filete Diane
+1791	/m/0g57txx	400	Lobster stew	Guiso de langosta
+1792	/m/0g59hw7	150	Finikia	Finikia
+1793	/m/0g5pw87	300	Bibingka	Bibingka
+1794	/m/0g678v	500	Tafelspitz	Tafelspitz
+1795	/m/0g69j1	200	Ploye	Ploye
+1796	/m/0g8wqj	150	Sayur asem	Sayur asem
+1797	/m/0g9_n4_	300	Trinxat	Trinxat
+1798	/m/0g9fr1	300	Nikuman	Nikuman
+1799	/m/0g9q69	700	Cozido à portuguesa	Cocido portugués
+1800	/m/0g9qdv	500	Bacalhau à Brás	Bacalao dorado
+1801	/m/0g9sxl8	100	Tomato compote	Compota de tomate
+1802	/m/0g9tj5n	200	Sesame seed candy	Caramelo de sésamo
+1803	/m/0g9wv2n	200	Dhebra	Dhebra
+1804	/m/0g9x9r7	300	Kaeng pa	Kaeng pa
+1805	/m/0g9ygbn	400	Mas riha	Mas riha
+1806	/m/0g_wpz	250	Zosui	Zosui
+1807	/m/0gcsmf	450	Yassa	Yassa
+1808	/m/0gf756	550	Pambazo	Pambazo
+1809	/m/0gfddys	250	Imarti	Imarti
+1810	/m/0gg4968	500	Bacalhau com todos	Bacalao con todo
+1811	/m/0gg5gn	600	Black pepper crab	Cangrejo a la pimienta negra
+1812	/m/0gg6q3s	500	Queso flameado	Queso flameado
+1813	/m/0ggw1_	300	Black and white cookie	Galleta blanca y negra
+1814	/m/0gh7mbk	600	Red braised pork belly	Panceta de cerdo estofada en rojo
+1815	/m/0ghkbk	300	Krofne	Krofne
+1816	/m/0ghksr	300	Uštipci	Uštipci
+1817	/m/0ghl2r	300	Rožata	Rožata
+1818	/m/0ghl5h	400	Punjena paprika	Pimientos rellenos
+1819	/m/0ghrsj	400	Fusi	Fusi
+1820	/m/0ghrtx	350	Maneštra	Maneštra
+1821	/m/0ghrv7	200	Kroštule	Kroštule
+1822	/m/0ghrzq	300	Fritule	Fritule
+1823	/m/0gj9gxy	220	Protein bar	Barrita de proteínas
+1824	/m/0gj9rzv	600	Cordon bleu	San Jacobo
+1825	/m/0gjbx25	400	Pirog	Pirog
+1826	/m/0gjf1_2	100	Pachi Pulusu	Pachi Pulusu
+1827	/m/0gk0c1	400	Frigărui	Frigărui
+1828	/m/0gkf18	300	Chhena poda	Chhena poda
+1829	/m/0gkzn5b	250	Poornalu	Poornalu
+1830	/m/0gl05ll	250	Ponganalu	Ponganalu
+1831	/m/0glm4r	300	Bing	Bing
+1832	/m/0glpfrj	300	Flaouna	Flaouna
+1833	/m/0glq_kr	250	Chakodi	Chakodi
+1834	/m/0glrw8y	350	Aloo paratha	Aloo paratha
+1835	/m/0gmcvcm	400	Konro	Konro
+1836	/m/0gmf8q	600	Cemita	Cemita
+1837	/m/0gmfy1q	200	Asinan	Asinan
+1838	/m/0gr__p	200	Broa	Broa
+1839	/m/0gth6	350	Trifle	Trifle
+1840	/m/0gtljt	450	Rat na	Rat na
+1841	/m/0gttc_t	300	Borlengo	Borlengo
+1842	/m/0gtxct7	300	Gazpachuelo	Gazpachuelo
+1843	/m/0gvs7r1	400	Esterházy torte	Tarta Esterházy
+1844	/m/0gvt080	250	Magenbrot	Magenbrot
+1845	/m/0gwh_4	650	Detroit-style pizza	Pizza al estilo de Detroit
+1846	/m/0gwspy	250	Fuling jiabing	Fuling jiabing
+1847	/m/0gwv4r	200	Lakhamari	Lakhamari
+1848	/m/0gwyq_	450	Mućkalica	Mućkalica
+1849	/m/0gwzhnh	250	Sukhdi	Sukhdi
+1850	/m/0gx21mg	200	Kilishi	Kilishi
+1851	/m/0gxp1v	500	Baji	Baji
+1852	/m/0gxwm0	150	Peanut butter cookie	Galleta de mantequilla de cacahuete
+1853	/m/0gxz2dl	500	Rabbit pie	Pastel de conejo
+1854	/m/0gy0n4v	450	Paling in 't groen	Paling in 't groen
+1855	/m/0gyfhf	300	Chataamari	Chataamari
+1856	/m/0gytcy_	250	Lawar	Lawar
+1857	/m/0gyvbyh	250	Arisa Pitha	Arisa Pitha
+1858	/m/0gywyzk	450	Empal gentong	Empal gentong
+1859	/m/0gzf7x	900	Carne asada fries	Patatas fritas con carne asada
+1860	/m/0gzs81	400	Takikomi gohan	Takikomi gohan
+1861	/m/0gzsgr	450	Kamameshi	Kamameshi
+1862	/m/0gzxy_	350	Pasta salad	Ensalada de pasta
+1863	/m/0h0tgx	500	Fasole cu cârnați	Alubias con salchichas
+1864	/m/0h0wqm	350	Zelnik	Zelnik
+1865	/m/0h1bx80	300	Plăcintă	Plăcintă
+1866	/m/0h1c9ms	400	Tongseng	Tongseng
+1867	/m/0h1gh8x	400	Soto mie	Soto mie
+1868	/m/0h1hpzr	400	Sarburma	Sarburma
+1869	/m/0h1rl	250	Lutefisk	Lutefisk
+1870	/m/0h3c45	350	Khichdi	Khichdi
+1871	/m/0h3q91w	250	Briouat	Briouat
+1872	/m/0h3rxk4	600	Chili burger	Hamburguesa con chili
+1873	/m/0h3t2ps	400	Bolo de mel	Bolo de mel
+1874	/m/0h48km	400	Clootie	Clootie
+1875	/m/0h52d4p	500	Seswaa	Seswaa
+1876	/m/0h52hx_	250	Tahu sumedang	Tahu sumedang
+1877	/m/0h52nb1	450	Pichelsteiner	Pichelsteiner
+1878	/m/0h530tf	250	Bread soup	Sopa de pan
+1879	/m/0h533kz	200	Scotcheroos	Scotcheroos
+1880	/m/0h54dhl	200	Kartoffelkäse	Kartoffelkäse
+1881	/m/0h55lz9	250	Schuxen	Schuxen
+1882	/m/0h55s	150	Caramel	Caramelo
+1883	/m/0h55zyd	300	Zwetschgenkuchen	Tarta de ciruelas
+1884	/m/0h5dlp	350	Alloco	Alloco
+1885	/m/0h63frv	400	Vangibath	Vangibath
+1886	/m/0h63fsl	400	Torricado	Torricado
+1887	/m/0h65094	400	Phat phrik khing	Phat phrik khing
+1888	/m/0h65k7y	150	Tomato and egg soup	Sopa de tomate y huevo
+1890	/m/0h67t_g	350	Spanakorizo	Spanakorizo
+1891	/m/0h695fk	450	Ostropel	Ostropel
+1892	/m/0h6_1	300	Tamale	Tamal
+1893	/m/0h7lmv2	500	Seattle-style hot dog	Perrito caliente al estilo de Seattle
+1894	/m/0h7nn0h	100	Ammonia cookie	Galleta de amoníaco
+1895	/m/0h9619g	350	Boston baked beans	Alubias al horno de Boston
+1896	/m/0h_8_0q	300	Amandine	Amandine
+1897	/m/0hgm6lm	300	Duck blood and vermicelli soup	Sopa de sangre de pato y fideos
+1898	/m/0hgn64y	300	Azerbaijani pakhlava	Baklava azerí
+1899	/m/0hnbb18	250	Bakwan	Bakwan
+1900	/m/0hnd7bv	500	Wallenbergare	Wallenbergare
+1901	/m/0hnyx	300	Pastry	Pastelito
+1902	/m/0hr6mx1	150	Melomakarono	Melomakarono
+1903	/m/0hr7jz0	700	Cocido lebaniego	Cocido lebaniego
+1904	/m/0hr8mdr	150	Koi	Koi
+1905	/m/0hrblhw	250	Stir-fried tomato and scrambled eggs	Tomate salteado con huevos revueltos
+1906	/m/0hrd_xv	500	Flæskesteg	Flæskesteg
+1907	/m/0hzm2x0	550	Beggar's Chicken	Pollo del mendigo
+1909	/m/0j24mz0	350	Konkonte	Konkonte
+1910	/m/0j29dx8	300	Stuffed squash	Calabaza rellena
+1911	/m/0j2b8_h	250	Kaeng som	Kaeng som
+1912	/m/0j3dbs4	450	Kentucky jam cake	Tarta de mermelada de Kentucky
+1913	/m/0j3dmt3	50	Murături	Murături
+1914	/m/0j3h07c	600	Tochitură	Tochitură
+1915	/m/0j43cg_	200	Urap	Urap
+1916	/m/0j43cp8	150	Cornulețe	Cornulețe
+1917	/m/0j63nvt	650	Quad City-style pizza	Pizza al estilo de Quad City
+1918	/m/0j63ztt	350	Paneer tikka	Paneer tikka
+1919	/m/0j665r9	300	Ciorbă de perișoare	Sopa de albóndigas
+1921	/m/0j7jrvx	400	Shaker lemon pie	Tarta de limón shaker
+1922	/m/0j7lw7t	300	Doodhpak	Doodhpak
+1923	/m/0j8k6	200	Ceviche	Ceviche
+1924	/m/0j9pdf9	150	Cabbage soup	Sopa de col
+1925	/m/0j_3k7b	500	Nasi timbel	Nasi timbel
+1926	/m/0jc4q	250	Pa amb tomàquet	Pan con tomate
+1927	/m/0jc72	200	Escalivada	Escalivada
+1928	/m/0jkwx33	400	Međimurska gibanica	Međimurska gibanica
+1929	/m/0jt6sxm	200	Khanom chan	Khanom chan
+1930	/m/0jwttzx	250	Ohaw	Ohaw
+1931	/m/0jwvpyk	200	Baghrir	Baghrir
+1932	/m/0jwyx6r	500	Hummingbird cake	Tarta colibrí
+1933	/m/0jwzxjd	700	Neapolitan pizza	Pizza napolitana
+1934	/m/0jy4k	250	Doughnut	Dónut
+1935	/m/0jzps	200	Hummus	Hummus
+1936	/m/0k2lbq0	200	Nimono	Nimono
+1937	/m/0k5sl	150	Chocolate chip cookie	Galleta con pepitas de chocolate
+1938	/m/0k8dqpg	450	Bún ốc	Bún ốc
+1939	/m/0k93npc	150	Cheese straw	Palitos de queso
+1940	/m/0kdzn	300	Sausage	Salchicha
+1941	/m/0knsbc1	300	Frogeye salad	Ensalada frogeye
+1942	/m/0knvrfm	300	Senate bean soup	Sopa de alubias del Senado
+1943	/m/0ksrx	350	Botifarra	Butifarra
+1944	/m/0ktxhhq	300	Leberknödel	Leberknödel
+1945	/m/0kvfv0v	550	Laziji	Laziji
+1946	/m/0kvjk1j	600	Quzi	Quzi
+1947	/m/0l20k	300	Chazuke	Chazuke
+1948	/m/0l515	400	Sandwich	Sándwich
+1949	/m/0m06w	450	BLT	Sándwich BLT
+1950	/m/0m0lhk9	300	Chikhirtma	Chikhirtma
+1951	/m/0m1gt	50	Pico de gallo	Pico de gallo
+1952	/m/0m2yl	300	Oden	Oden
+1953	/m/0m4wc	300	Tostada	Tostada
+1954	/m/0m4z8	500	Chilaquiles	Chilaquiles
+1955	/m/0n41bgs	700	Cocido montañés	Cocido montañés
+1956	/m/0n45k51	600	Lontong Cap Go Meh	Lontong Cap Go Meh
+1957	/m/0n53j0k	300	Porra antequerana	Porra antequerana
+1958	/m/0n5snrx	450	Kedjenou	Kedjenou
+1959	/m/0n5vv	200	Tourin	Tourin
+1960	/m/0n8z87p	300	Attiéké	Attiéké
+1961	/m/0nbc__7	450	Dak-bokkeum-tang	Dak-bokkeum-tang
+1962	/m/0nc7sd9	400	Žemlovka	Žemlovka
+1963	/m/0ndk7k5	200	Dovga	Dovga
+1964	/m/0nfwpfl	550	Rice and gravy	Arroz con salsa gravy
+1965	/m/0ngsp2k	300	Sai ua	Sai ua
+1966	/m/0ngtb8w	450	Nam ngiao	Nam ngiao
+1967	/m/0nhgpv9	300	Kaeng khae	Kaeng khae
+1968	/m/0nhj0jn	300	Kaeng tai pla	Kaeng tai pla
+1969	/m/0pmbh	300	Dim sum	Dim sum
+1970	/m/0py2fll	450	Tahri	Tahri
+1971	/m/0q39wpw	250	Bolo do caco	Bolo do caco
+1972	/m/0qf0c	450	Buffalo wing	Alitas de pollo búfalo
+1973	/m/0qfpd5s	200	Pustakari	Pustakari
+1974	/m/0r4s2ds	500	Pieds paquets	Pieds paquets
+1975	/m/0r8lb7f	300	Tinginys	Tinginys
+1976	/m/0rf7hdh	200	Sunnundallu	Sunnundallu
+1977	/m/0rfb6cl	500	Lapskaus	Lapskaus
+1978	/m/0rpfwxc	300	Caldo tlalpeño	Caldo tlalpeño
+1979	/m/0ryvl7z	300	Milho frito	Milho frito
+1980	/m/0swkst7	200	Kalu dodol	Kalu dodol
+1981	/m/0swl47x	350	Poppyseed muffin	Magdalena de semillas de amapola
+1982	/m/0v3bg91	350	Peanut soup	Sopa de cacahuete
+1983	/m/0v3bw80	350	Tarte à la Bouillie	Tarte à la Bouillie
+1984	/m/0v3bwjb	300	Caldo gallego	Caldo gallego
+1985	/m/0v3f2my	600	Samay Baji	Samay Baji
+1986	/m/0vpj11w	500	Limburger sandwich	Sándwich de limburger
+1987	/m/0vpqh7d	400	Huachinango a la Veracruzana	Huachinango a la veracruzana
+1988	/m/0vpsdkv	400	Sambal stingray	Raya con sambal
+1989	/m/0vpv8s7	150	Kuluban	Kuluban
+1990	/m/0vsj6m8	100	Modjeska	Modjeska
+1991	/m/0vxfrdn	300	Pan dulce	Pan dulce
+1992	/m/0vzssh2	50	Florina pepper	Pimiento de Florina
+1993	/m/0w1cys9	350	Oysters Bienville	Ostras Bienville
+1994	/m/0w3345d	400	Cronut	Cronut
+1995	/m/0w334n0	550	Duck rice	Arroz con pato
+1996	/m/0wfpptc	350	Sulu köfte	Sulu köfte
+1997	/m/0wftbng	250	Toyga soup	Sopa toyga
+1998	/m/0wklgkc	200	Majjige huli	Majjige huli
+1999	/m/0wqccrz	350	Ikan goreng	Ikan goreng
+2000	/m/0wxpldh	250	Lekor	Lekor
+2001	/m/0wxtm1p	450	Ciulama	Ciulama
+2002	/m/0wxy43t	450	Ayam bakar	Ayam bakar
+2003	/m/0wxyt90	200	Hinava	Hinava
+2004	/m/0wy_v1x	500	Waakye	Waakye
+2005	/m/0x0xj8r	300	Salbute	Salbute
+2006	/m/0x1t7cc	250	Kuchmachi	Kuchmachi
+2007	/m/0x1xypb	350	Kibinai	Kibinai
+2008	/m/0x215yz	450	Lobiani	Lobiani
+2009	/m/0x239ws	400	Chanakhi	Chanakhi
+2010	/m/0x245g4	300	Baghali ghatogh	Baghali ghatogh
+2011	/m/0x24h2t	150	Pkhali	Pkhali
+2012	/m/0x2g3ll	450	Poc Chuc	Poc chuc
+2013	/m/0xph9n_	300	Bionico	Bionico
+2014	/m/0y6c8ns	250	Bamischijf	Bamischijf
+2015	/m/0y6g3zx	300	Racuchy	Racuchy
+2016	/m/0y7tmxh	500	Kuurdak	Kuurdak
+2017	/m/0ywyvk9	550	Hokkien fried rice	Arroz frito Hokkien
+2018	/m/0z8rhx3	600	Mu kratha	Mu kratha
+2019	/m/0z905_9	150	Thong yip	Thong yip
+2020	/m/0zdnw7m	350	Zuppa toscana	Zuppa toscana
+2021	/m/0zg8zd2	300	Dhindo	Dhindo
+2022	/m/0zm_ll_	300	Thiakry	Thiakry
+2023	/m/0zwklht	350	Kondowole	Kondowole

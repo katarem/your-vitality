@@ -59,6 +59,8 @@ kotlin {
             implementation(libs.koin.android)
             // The notification permission prompt of the reminders card.
             implementation(libs.androidx.activity.compose)
+            // Runs the on-device food classifier (see ADR 0003).
+            implementation(libs.litert)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

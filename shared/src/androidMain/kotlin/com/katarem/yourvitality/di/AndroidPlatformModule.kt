@@ -9,6 +9,8 @@ import com.katarem.yourvitality.data.activity.AndroidActivityRecognitionPermissi
 import com.katarem.yourvitality.data.activity.AndroidStepReadingAlarmScheduler
 import com.katarem.yourvitality.data.activity.AndroidStepSensor
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
+import com.katarem.yourvitality.data.food.AndroidFoodRecognizer
+import com.katarem.yourvitality.data.food.LiteRtFoodImageClassifier
 import com.katarem.yourvitality.data.reminder.AndroidNotificationPermission
 import com.katarem.yourvitality.data.reminder.AndroidReminderAlarmScheduler
 import com.katarem.yourvitality.data.reminder.AndroidReminderNotifier
@@ -17,6 +19,8 @@ import com.katarem.yourvitality.data.update.HttpReleasesSource
 import com.katarem.yourvitality.data.update.ReleasesSource
 import com.katarem.yourvitality.domain.activity.StepReadingAlarmScheduler
 import com.katarem.yourvitality.domain.activity.StepSensor
+import com.katarem.yourvitality.domain.food.FoodImageClassifier
+import com.katarem.yourvitality.domain.food.FoodRecognizer
 import com.katarem.yourvitality.domain.reminder.ReminderAlarmScheduler
 import com.katarem.yourvitality.domain.reminder.ReminderNotifier
 import com.katarem.yourvitality.domain.update.UpdateInstaller
@@ -86,6 +90,15 @@ val androidPlatformModule =
         single<ActivityRecognitionPermission> { AndroidActivityRecognitionPermission(context = androidContext()) }
         single<StepSensor> { AndroidStepSensor(context = androidContext(), permission = get()) }
         single<StepReadingAlarmScheduler> { AndroidStepReadingAlarmScheduler(context = androidContext()) }
+        single<FoodImageClassifier> { LiteRtFoodImageClassifier(context = androidContext()) }
+        single<FoodRecognizer> {
+            AndroidFoodRecognizer(
+                contentResolver = androidContext().contentResolver,
+                classifier = get(),
+                catalog = get(),
+                dispatcher = get(IoDispatcher),
+            )
+        }
         single<UpdateInstaller> {
             AndroidUpdateInstaller(context = androidContext(), ioDispatcher = get(IoDispatcher))
         }

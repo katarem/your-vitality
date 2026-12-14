@@ -29,6 +29,16 @@ is only used to check for and download app updates.
   (or how many over); without a profile it shows the consumed kcal and a button to set up the profile. "Today" is
   the date in your current time zone; you can go back to previous days and log into them (each day uses the
   current profile's target), but not into future days.
+- **Food recognition from a photo** (new meal entry, "Fill in from a photo"): take a photo with the camera app or
+  choose one with the system photo picker, and the app recognises the dish on the phone with Google's AIY food
+  classifier (1978 dishes from many cuisines, see [ADR 0003](docs/adr/0003-on-device-food-classifier.md)). It offers
+  up to three dishes the model gives at least 10% confidence, most likely first, each with its name in the app
+  language (English or Spanish), an approximate kcal for a typical serving and the match percentage; tapping one fills
+  the name and calories, which stay editable, and keeps the chosen meal. If no dish reaches 10% or the photo cannot be
+  read, a message says so and the form is left as it was. Recognition is offered for new entries only. The calories
+  are estimates written for this app (`shared/src/commonMain/composeResources/files/food/dishes.tsv`), not from a
+  nutrition database. The photo is cropped to its centered square and scaled to 192 x 192 pixels; from Android 9 it
+  is also turned upright as its EXIF data says.
 - **Today's calories** (Home): today's consumed, target and remaining kcal (or the profile prompt) and a
   "Log meal" button that opens the entry form for today in the Meals tab.
 - **Calorie target** (Profile tab): from date of birth, sex, weight, height, activity level and goal, the app
@@ -80,13 +90,17 @@ is only used to check for and download app updates.
   the app private storage (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`,
   `step_tracking.preferences_pb`) and workout plans, their completions, the meal log and the daily steps in an
   on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is
-  allowed).
+  allowed). Food recognition needs no permission and no network: the system photo picker and camera app hand the app
+  a single photo, the model runs on the phone, and a photo taken for recognition is saved to the app cache
+  (`cache/food_photos/`, shared with the camera app through a non-exported FileProvider) and deleted once read;
+  photos are never stored.
 
 ## Tech stack
 
 - Kotlin Multiplatform + Compose Multiplatform (Android target for now, see [ADR 0001](docs/adr/0001-android-only-target.md))
 - Material 3, Navigation Compose (type-safe routes), lifecycle `ViewModel`, Koin
 - Room 2.8 (Kotlin Multiplatform) with the bundled SQLite driver and KSP; DataStore Preferences
+- LiteRT 1.4 (on-device food classifier, Android only; see [ADR 0003](docs/adr/0003-on-device-food-classifier.md))
 - `kotlinx-datetime` with an injected `kotlin.time.Clock` and time zone
 - Tests: `kotlin-test`, `kotlinx-coroutines-test`, Turbine, Robolectric + Compose UI test
 - Quality: ktlint (via Spotless), detekt, Android Lint
@@ -119,7 +133,9 @@ debug APK from any machine or CI run updates a previous one in place and keeps i
 Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
 `robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
 `Europe/Madrid` time zone (tests may move both, e.g. to fire a reminder), fresh DataStore files and a fresh in-memory
-Room database per test. Step counting tests add a step counter to Robolectric's sensor manager and send its values.
+Room database per test, and replaces the LiteRT food model, whose native library cannot load on the host JVM, with a
+fake that returns the probabilities a test sets (photos are still decoded, cropped and scaled for real, with native
+graphics). Step counting tests add a step counter to Robolectric's sensor manager and send its values.
 Tests build the database with the Android framework SQLite driver, because the bundled driver's native library cannot
 load on the Robolectric host JVM.
 
