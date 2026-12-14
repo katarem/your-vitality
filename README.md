@@ -43,9 +43,12 @@ is only used to check for and download app updates.
   "N / goal steps" with a progress bar, or a link to Profile when the permission was revoked.
   The counter only reports the steps since the phone booted, so the app stores the difference between readings and
   credits it to the day of the later reading. Readings are taken live while the app is open, by an inexact daily
-  alarm at 23:50 and after a reboot, a clock or time zone change and an app update. The first reading after turning
-  counting on is only a baseline, so steps taken while it was off are not counted; steps between the last reading and
-  a reboot are lost.
+  alarm at 23:50 and after a reboot, a clock or time zone change and an app update. The alarm may arrive after
+  midnight (up to an hour late from Android 12, more on older versions), so its reading is credited to the day it was
+  due. The first reading after turning counting on, or after it was blocked (permission revoked), is only a baseline,
+  so steps taken while it was off or blocked are not counted; steps between the last reading and a reboot are lost.
+  Android may hold back step counter values from an app in the background, so a reading after a system event may
+  find none; the next reading then carries those steps.
   While counting is active (on, permission given, step counter present) the daily calorie target uses measured
   activity instead of the activity level: **Mifflin-St Jeor BMR × 1.2 (sedentary) + goal adjustment**, with the
   same safety floor, **+ the net kcal burned that day**:
@@ -116,9 +119,9 @@ debug APK from any machine or CI run updates a previous one in place and keeps i
 Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
 `robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
 `Europe/Madrid` time zone (tests may move both, e.g. to fire a reminder), fresh DataStore files and a fresh in-memory
-Room database per test. Step counting tests add a step counter to Robolectric's sensor manager and send its values. Tests build the
-database with the Android framework SQLite driver, because the bundled driver's native library cannot load on the
-Robolectric host JVM.
+Room database per test. Step counting tests add a step counter to Robolectric's sensor manager and send its values.
+Tests build the database with the Android framework SQLite driver, because the bundled driver's native library cannot
+load on the Robolectric host JVM.
 
 The Room schema of every database version is exported to `shared/schemas/` and committed; a schema change needs a
 new version with a migration (destructive migrations are not allowed, user data must never be wiped). Version 1
