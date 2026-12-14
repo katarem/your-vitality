@@ -11,7 +11,6 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
-import androidx.test.platform.app.InstrumentationRegistry
 import com.katarem.yourvitality.MainActivity
 import com.katarem.yourvitality.TestYourVitalityApplication
 import com.katarem.yourvitality.data.reminder.AndroidReminderNotifier
@@ -36,9 +35,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.stopKoin
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import kotlin.time.Instant
 
@@ -54,6 +55,7 @@ class WorkoutReminderNotificationTest {
 
     private val application = RuntimeEnvironment.getApplication() as TestYourVitalityApplication
     private var scenario: ActivityScenario<MainActivity>? = null
+    private var activityController: ActivityController<MainActivity>? = null
 
     @Before
     fun setUp() {
@@ -67,6 +69,7 @@ class WorkoutReminderNotificationTest {
     @After
     fun tearDown() {
         scenario?.close()
+        activityController?.pause()?.stop()?.destroy()
         stopKoin()
     }
 
@@ -156,13 +159,13 @@ class WorkoutReminderNotificationTest {
     fun tappingTheReminderWhileTheAppIsOnAnotherTabShowsHome() {
         fireReminderAt("2027-01-04T17:00:00Z")
         val tapIntent = shadowOf(notifications(application).single().contentIntent).savedIntent
-        scenario = ActivityScenario.launch(MainActivity::class.java)
+        // A controller rather than ActivityScenario: newIntent pauses the activity, delivers the intent and resumes
+        // it, as the system does for a single-top launch.
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup().also { activityController = it }
         composeRule.onNodeWithTag("nav_profile").performClick()
         composeRule.waitUntilExactlyOneExists(hasTestTag(WorkoutRemindersTags.SECTION))
 
-        scenario?.onActivity { activity ->
-            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, Intent(tapIntent))
-        }
+        controller.newIntent(tapIntent)
 
         composeRule.waitUntilExactlyOneExists(hasText("Ready to train today?"))
         composeRule.onNodeWithTag("nav_home").assertIsSelected()
