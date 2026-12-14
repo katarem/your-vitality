@@ -28,14 +28,26 @@ is only used to check for and download app updates.
   computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
   + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
   max(BMR, 1200 kcal for women / 1500 kcal for men); the screen says so when that floor applies.
+- **Workout reminders** (Profile tab): turn on "Remind me on training days" and pick the time (one time for every
+  training day). Reminders are off until you turn them on, and the time starts at 18:00. On each training weekday of
+  the active plan a notification says "Time to train: <plan>" and how many exercises today has; tapping it opens
+  Home. Whether to remind is decided at that moment, so switching the active plan or its days needs nothing else.
+  The alarm is inexact (Android may deliver it a few minutes late to save battery, see
+  [ADR 0002](docs/adr/0002-inexact-workout-reminder-alarms.md)) and is set again after a reboot, a clock or time zone
+  change and an app update; a reminder missed while the phone was off is shown once when it starts again later the
+  same day. On Android 13 and later turning reminders on asks for the notifications permission; if notifications are
+  blocked, reminders stay off and the card links to the system settings.
 - **App updates** (Profile tab): at start-up the app looks for a newer build and offers it; "Check for updates" looks
   again. Release builds follow the GitHub Releases; debug builds follow the debug prereleases CI publishes
   (one per open PR plus `master`) and list every newer one. Install downloads the APK into a system install session
   and Android asks to confirm; the first time it also asks to allow installing apps from Your Vitality.
 - **Private**: the only permissions are `INTERNET` and `REQUEST_INSTALL_PACKAGES`, used by the updater alone, which
-  sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets. The
-  profile is stored in a Preferences DataStore in the app private storage and workout plans and the meal log in an on-device
-  Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is allowed).
+  sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets, and
+  `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`, used by the workout reminders alone (no exact-alarm permission).
+  The profile and the reminder settings are stored in Preferences DataStores in the app private storage
+  (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`) and workout plans and the meal log in an
+  on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is
+  allowed).
 
 ## Tech stack
 
@@ -73,7 +85,8 @@ debug APK from any machine or CI run updates a previous one in place and keeps i
 
 Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
 `robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
-`Europe/Madrid` time zone, a fresh DataStore file and a fresh in-memory Room database per test. Tests build the
+`Europe/Madrid` time zone (tests may move both, e.g. to fire a reminder), fresh DataStore files and a fresh in-memory
+Room database per test. Tests build the
 database with the Android framework SQLite driver, because the bundled driver's native library cannot load on the
 Robolectric host JVM.
 
