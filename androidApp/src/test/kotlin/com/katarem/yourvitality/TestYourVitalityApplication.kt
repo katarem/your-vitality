@@ -14,7 +14,9 @@ import com.katarem.yourvitality.di.STEP_TRACKING_DATASTORE_FILE
 import com.katarem.yourvitality.di.StepTrackingDataStore
 import com.katarem.yourvitality.di.USER_PROFILE_DATASTORE_FILE
 import com.katarem.yourvitality.di.UserProfileDataStore
+import com.katarem.yourvitality.domain.food.FoodImageClassifier
 import com.katarem.yourvitality.domain.update.UpdateInstaller
+import com.katarem.yourvitality.food.FakeFoodImageClassifier
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,9 +37,9 @@ import kotlin.time.Instant
 /**
  * Application used by every Robolectric test (see `robolectric.properties`): the real app modules
  * plus [testOverridesModule], with a clock and time zone fixed unless a test moves them ([now], [timeZone]), fresh
- * DataStore files and a fresh in-memory database per test. Robolectric calls [onTerminate] after each test, which
- * stops the work still running in the application scope, closes the database, stops the DataStores and deletes
- * their directory.
+ * DataStore files, a fresh in-memory database per test and a fake food model ([foodClassifier]). Robolectric calls
+ * [onTerminate] after each test, which stops the work still running in the application scope, closes the database,
+ * stops the DataStores and deletes their directory.
  */
 open class TestYourVitalityApplication : YourVitalityApplication() {
     private val dataStoreDirectory: File = Files.createTempDirectory("your-vitality-test").toFile()
@@ -80,6 +82,9 @@ open class TestYourVitalityApplication : YourVitalityApplication() {
 
     val updateInstaller = FakeUpdateInstaller()
 
+    /** Replaces the LiteRT food model; photos are still decoded, cropped and scaled by the real recognizer. */
+    val foodClassifier = FakeFoodImageClassifier()
+
     override fun onCreate() {
         // A test that forgot stopKoin() must not break the next one.
         stopKoin()
@@ -116,6 +121,7 @@ open class TestYourVitalityApplication : YourVitalityApplication() {
             // No test reaches the network: the updater sees a fixed list of releases and a fake installer.
             single<ReleasesSource> { ReleasesSource { releasesJson } }
             single<UpdateInstaller> { updateInstaller }
+            single<FoodImageClassifier> { foodClassifier }
         }
 
     private inner class TestClock : Clock {

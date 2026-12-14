@@ -9,6 +9,9 @@ import com.katarem.yourvitality.data.activity.AndroidActivityRecognitionPermissi
 import com.katarem.yourvitality.data.activity.AndroidStepReadingAlarmScheduler
 import com.katarem.yourvitality.data.activity.AndroidStepSensor
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
+import com.katarem.yourvitality.data.food.AndroidFoodRecognizer
+import com.katarem.yourvitality.data.food.BundledDishCatalog
+import com.katarem.yourvitality.data.food.LiteRtFoodImageClassifier
 import com.katarem.yourvitality.data.reminder.AndroidNotificationPermission
 import com.katarem.yourvitality.data.reminder.AndroidReminderAlarmScheduler
 import com.katarem.yourvitality.data.reminder.AndroidReminderNotifier
@@ -17,12 +20,15 @@ import com.katarem.yourvitality.data.update.HttpReleasesSource
 import com.katarem.yourvitality.data.update.ReleasesSource
 import com.katarem.yourvitality.domain.activity.StepReadingAlarmScheduler
 import com.katarem.yourvitality.domain.activity.StepSensor
+import com.katarem.yourvitality.domain.food.FoodImageClassifier
+import com.katarem.yourvitality.domain.food.FoodRecognizer
 import com.katarem.yourvitality.domain.reminder.ReminderAlarmScheduler
 import com.katarem.yourvitality.domain.reminder.ReminderNotifier
 import com.katarem.yourvitality.domain.update.UpdateInstaller
 import com.katarem.yourvitality.platform.ActivityRecognitionPermission
 import com.katarem.yourvitality.platform.NotificationPermission
 import com.katarem.yourvitality.platform.TimeZoneProvider
+import com.katarem.yourvitality.resources.Res
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -86,7 +92,27 @@ val androidPlatformModule =
         single<ActivityRecognitionPermission> { AndroidActivityRecognitionPermission(context = androidContext()) }
         single<StepSensor> { AndroidStepSensor(context = androidContext(), permission = get()) }
         single<StepReadingAlarmScheduler> { AndroidStepReadingAlarmScheduler(context = androidContext()) }
+        single<FoodImageClassifier> {
+            LiteRtFoodImageClassifier(context = androidContext(), modelAssetPath = foodModelAssetPath())
+        }
+        single<FoodRecognizer> {
+            AndroidFoodRecognizer(
+                contentResolver = androidContext().contentResolver,
+                classifier = get(),
+                catalog = get(),
+                dispatcher = get(IoDispatcher),
+            )
+        }
         single<UpdateInstaller> {
             AndroidUpdateInstaller(context = androidContext(), ioDispatcher = get(IoDispatcher))
         }
     }
+
+/** Compose resources are packaged as APK assets; LiteRT memory-maps the model from there. */
+private fun foodModelAssetPath(): String {
+    val uri = Res.getUri(BundledDishCatalog.FOOD_MODEL_PATH)
+    require(uri.startsWith(ANDROID_ASSET_URI_PREFIX)) { "The food model is not an APK asset: $uri" }
+    return uri.removePrefix(ANDROID_ASSET_URI_PREFIX)
+}
+
+private const val ANDROID_ASSET_URI_PREFIX = "file:///android_asset/"
