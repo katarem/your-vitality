@@ -1,14 +1,20 @@
 package com.katarem.yourvitality
 
 import android.app.Application
+import com.katarem.yourvitality.di.ApplicationScope
 import com.katarem.yourvitality.di.androidPlatformModule
 import com.katarem.yourvitality.di.appModules
+import com.katarem.yourvitality.domain.reminder.WorkoutReminders
 import com.katarem.yourvitality.domain.update.InstalledBuild
 import com.katarem.yourvitality.domain.update.UpdateChannel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import java.io.IOException
 
 open class YourVitalityApplication : Application() {
     /** Production fails fast on duplicated definitions; tests enable it to swap platform dependencies. */
@@ -20,6 +26,23 @@ open class YourVitalityApplication : Application() {
             allowOverride(allowKoinOverrides)
             androidContext(this@YourVitalityApplication)
             modules(koinModules())
+        }
+        syncReminderSchedule()
+    }
+
+    /**
+     * A safety net for a lost reminder alarm, e.g. after the app data was moved to a new device. A missed reminder
+     * is not delivered here: Home already shows today's workout.
+     */
+    @Suppress("SwallowedException")
+    private fun syncReminderSchedule() {
+        val koin = GlobalContext.get()
+        koin.get<CoroutineScope>(ApplicationScope).launch {
+            try {
+                koin.get<WorkoutReminders>().syncSchedule()
+            } catch (error: IOException) {
+                // Storage could not be read; the next system event or app start tries again.
+            }
         }
     }
 
