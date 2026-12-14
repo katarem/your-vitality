@@ -15,6 +15,7 @@ import androidx.test.core.app.ActivityScenario
 import com.katarem.yourvitality.MainActivity
 import com.katarem.yourvitality.TestYourVitalityApplication
 import com.katarem.yourvitality.reminder.ReminderTestSupport.alarms
+import com.katarem.yourvitality.reminder.ReminderTestSupport.awaitCondition
 import com.katarem.yourvitality.reminder.ReminderTestSupport.grantNotificationPermission
 import com.katarem.yourvitality.reminder.ReminderTestSupport.onBackgroundThread
 import com.katarem.yourvitality.reminder.ReminderTestSupport.reminders
@@ -68,7 +69,7 @@ class WorkoutRemindersFlowTest {
 
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).performScrollTo().performClick()
 
-        composeRule.waitUntil(TIMEOUT_MILLIS) { alarms(application).isNotEmpty() }
+        awaitCondition { alarms(application).isNotEmpty() }
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).assertIsOn()
         val alarm = alarms(application).single()
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.type)
@@ -85,7 +86,7 @@ class WorkoutRemindersFlowTest {
 
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).performClick()
 
-        composeRule.waitUntil(TIMEOUT_MILLIS) { alarms(application).isEmpty() }
+        awaitCondition { alarms(application).isEmpty() }
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).assertIsOff()
     }
 
@@ -132,7 +133,7 @@ class WorkoutRemindersFlowTest {
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).performScrollTo().performClick()
         answerPermissionRequest(granted = true)
 
-        composeRule.waitUntil(TIMEOUT_MILLIS) { alarms(application).isNotEmpty() }
+        awaitCondition { alarms(application).isNotEmpty() }
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).assertIsOn()
         composeRule.onNodeWithTag(WorkoutRemindersTags.NOTIFICATIONS_BLOCKED).assertDoesNotExist()
     }
@@ -144,7 +145,7 @@ class WorkoutRemindersFlowTest {
 
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).performScrollTo().performClick()
 
-        composeRule.waitUntil(TIMEOUT_MILLIS) { alarms(application).isNotEmpty() }
+        awaitCondition { alarms(application).isNotEmpty() }
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).assertIsOn()
         scenario?.onActivity { activity -> assertNull(shadowOf(activity).lastRequestedPermission) }
     }
@@ -166,10 +167,5 @@ class WorkoutRemindersFlowTest {
             @Suppress("DEPRECATION")
             activity.onRequestPermissionsResult(request.requestCode, request.requestedPermissions, intArrayOf(result))
         }
-    }
-
-    private companion object {
-        /** Saving goes through the DataStore on a background thread, which can take over a second under Robolectric. */
-        const val TIMEOUT_MILLIS = 5_000L
     }
 }
