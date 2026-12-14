@@ -42,6 +42,8 @@ import com.katarem.yourvitality.domain.profile.Sex
 import com.katarem.yourvitality.domain.profile.WeightGoal
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.profile_activity_label
+import com.katarem.yourvitality.resources.profile_activity_measured_notice
+import com.katarem.yourvitality.resources.profile_base_target_label
 import com.katarem.yourvitality.resources.profile_floor_notice
 import com.katarem.yourvitality.resources.profile_goal_label
 import com.katarem.yourvitality.resources.profile_height_label
@@ -138,28 +140,42 @@ private fun ProfileForm(
         )
         ActivityAndGoalSelectors(
             activityLevel = state.activityLevel,
+            activityMeasured = state.activityMeasured,
             goal = state.goal,
             errors = state.errors,
             onEvent = onEvent,
         )
-        Button(
-            onClick = { onEvent(ProfileEvent.Save) },
-            enabled = !state.isSaving,
-            modifier = Modifier.fillMaxWidth().testTag(ProfileTags.SAVE),
-        ) {
-            Text(stringResource(Res.string.profile_save))
-        }
-        if (state.storageError) {
-            Text(
-                text = stringResource(Res.string.profile_storage_error),
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag(ProfileTags.STORAGE_ERROR),
-            )
-        }
-        state.targetKcal?.let { targetKcal ->
-            TargetCard(targetKcal = targetKcal, floorApplied = state.floorApplied)
-        }
+        SaveAndTarget(state = state, onEvent = onEvent)
         footer()
+    }
+}
+
+/** The Save button, its storage error and the saved profile's target; emitted into the parent column. */
+@Composable
+private fun SaveAndTarget(
+    state: ProfileUiState,
+    onEvent: (ProfileEvent) -> Unit,
+) {
+    Button(
+        onClick = { onEvent(ProfileEvent.Save) },
+        enabled = !state.isSaving,
+        modifier = Modifier.fillMaxWidth().testTag(ProfileTags.SAVE),
+    ) {
+        Text(stringResource(Res.string.profile_save))
+    }
+    if (state.storageError) {
+        Text(
+            text = stringResource(Res.string.profile_storage_error),
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag(ProfileTags.STORAGE_ERROR),
+        )
+    }
+    state.targetKcal?.let { targetKcal ->
+        TargetCard(
+            targetKcal = targetKcal,
+            floorApplied = state.floorApplied,
+            activityMeasured = state.activityMeasured,
+        )
     }
 }
 
@@ -167,10 +183,18 @@ private fun ProfileForm(
 @Composable
 private fun ActivityAndGoalSelectors(
     activityLevel: ActivityLevel?,
+    activityMeasured: Boolean,
     goal: WeightGoal?,
     errors: ProfileFormErrors,
     onEvent: (ProfileEvent) -> Unit,
 ) {
+    if (activityMeasured) {
+        Text(
+            text = stringResource(Res.string.profile_activity_measured_notice),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag(ProfileTags.ACTIVITY_MEASURED_NOTICE),
+        )
+    }
     RadioGroup(
         title = Res.string.profile_activity_label,
         options = ActivityLevel.entries,
@@ -286,10 +310,17 @@ private fun FieldError(error: ProfileFieldError?) {
 private fun TargetCard(
     targetKcal: Int,
     floorApplied: Boolean,
+    activityMeasured: Boolean,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = stringResource(Res.string.profile_target_label), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text =
+                    stringResource(
+                        if (activityMeasured) Res.string.profile_base_target_label else Res.string.profile_target_label,
+                    ),
+                style = MaterialTheme.typography.titleSmall,
+            )
             Text(
                 text = stringResource(Res.string.profile_target_value, targetKcal),
                 style = MaterialTheme.typography.headlineMedium,

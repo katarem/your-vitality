@@ -15,6 +15,7 @@ object MealTags {
     const val BALANCE = "meal_summary_balance"
     const val PROFILE_PROMPT = "meal_summary_profile_prompt"
     const val SET_UP_PROFILE = "meal_summary_set_up_profile"
+    const val ACTIVITY_BREAKDOWN = "meal_summary_activity_breakdown"
 
     const val NAME = "meal_editor_name"
     const val KCAL = "meal_editor_kcal"

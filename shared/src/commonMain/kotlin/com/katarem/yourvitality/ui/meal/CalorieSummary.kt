@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.meal_kcal
+import com.katarem.yourvitality.resources.meal_summary_activity_breakdown
 import com.katarem.yourvitality.resources.meal_summary_consumed
 import com.katarem.yourvitality.resources.meal_summary_left
 import com.katarem.yourvitality.resources.meal_summary_over
@@ -21,11 +22,13 @@ import com.katarem.yourvitality.resources.meal_summary_profile_prompt
 import com.katarem.yourvitality.resources.meal_summary_set_up_profile
 import com.katarem.yourvitality.resources.meal_summary_target
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Consumed, target and remaining (or exceeded) kcal of a day; without a profile only the consumed kcal and an
- * invitation to set up the profile ([onSetUpProfile]). Shared by the day view and the Home card.
+ * invitation to set up the profile ([onSetUpProfile]). While activity is measured, how the target was built (base +
+ * activity). Shared by the day view and the Home card.
  */
 @Composable
 internal fun CalorieSummary(
@@ -39,6 +42,21 @@ internal fun CalorieSummary(
         val remaining = summary.remainingKcal
         if (target != null && remaining != null) {
             SummaryRow(label = Res.string.meal_summary_target, kcal = target, tag = MealTags.TARGET)
+            summary.activityBreakdown?.let { breakdown ->
+                Text(
+                    text =
+                        pluralStringResource(
+                            Res.plurals.meal_summary_activity_breakdown,
+                            breakdown.steps,
+                            breakdown.baseKcal,
+                            breakdown.activityKcal,
+                            breakdown.steps,
+                        ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag(MealTags.ACTIVITY_BREAKDOWN),
+                )
+            }
             val isOver = remaining < 0
             Text(
                 text =

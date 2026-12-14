@@ -220,4 +220,31 @@
         <item quantity="one">%1$d ejercicio hoy</item>
         <item quantity="other">%1$d ejercicios hoy</item>
     </plurals>
+
+    <string name="profile_base_target_label">Objetivo diario base (antes de la actividad)</string>
+    <string name="profile_activity_measured_notice">No se usa mientras cuentes los pasos: tu objetivo parte del nivel sedentario y suma los pasos y entrenamientos que haces cada día.</string>
+
+    <string name="steps_title">Seguimiento de actividad</string>
+    <string name="steps_enabled_label">Contar mis pasos</string>
+    <string name="steps_explanation">Se cuentan con el podómetro del móvil y no salen de él. Mientras esté activo, tu objetivo diario de calorías suma las que queman tus pasos y los entrenamientos completados.</string>
+    <string name="steps_no_sensor">Este móvil no tiene podómetro, así que no se pueden contar los pasos.</string>
+    <string name="steps_permission_denied">Your Vitality no tiene permiso para leer tu actividad física, así que no se pueden contar los pasos. Permítelo en los ajustes del sistema.</string>
+    <string name="steps_open_settings">Abrir ajustes</string>
+    <string name="steps_goal_label">Objetivo diario de pasos</string>
+    <string name="steps_goal_save">Guardar</string>
+    <string name="steps_goal_saved">Objetivo de pasos guardado.</string>
+    <string name="steps_error_invalid_whole_number">Introduce un número entero</string>
+    <string name="steps_error_out_of_range">El objetivo debe estar entre 1000 y 50000 pasos</string>
+    <string name="steps_storage_error">No se han podido leer o guardar los ajustes de actividad. Inténtalo de nuevo.</string>
+
+    <string name="home_todays_steps">Pasos de hoy</string>
+    <string name="home_steps_progress">%1$d / %2$d pasos</string>
+    <string name="home_steps_blocked">No se pueden contar los pasos: Your Vitality no tiene permiso para leer tu actividad física en este móvil.</string>
+    <string name="home_steps_open_profile">Revisar en Perfil</string>
+    <string name="home_steps_storage_error">No se han podido leer tus pasos. Inténtalo de nuevo.</string>
+
+    <plurals name="meal_summary_activity_breakdown">
+        <item quantity="one">Base %1$d + actividad %2$d kcal · %3$d paso</item>
+        <item quantity="other">Base %1$d + actividad %2$d kcal · %3$d pasos</item>
+    </plurals>
 </resources>

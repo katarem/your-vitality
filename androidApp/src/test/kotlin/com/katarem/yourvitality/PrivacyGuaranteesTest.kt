@@ -15,8 +15,8 @@ import org.robolectric.RuntimeEnvironment
 import org.xmlpull.v1.XmlPullParser
 
 /**
- * The app asks only for the permissions the updater and the workout reminders need, and keeps personal data out of
- * cloud backups.
+ * The app asks only for the permissions the updater, the workout reminders and step counting need, and keeps
+ * personal data out of cloud backups.
  */
 @RunWith(RobolectricTestRunner::class)
 class PrivacyGuaranteesTest {
@@ -28,7 +28,7 @@ class PrivacyGuaranteesTest {
     }
 
     @Test
-    fun manifestRequestsOnlyTheUpdaterAndReminderPermissions() {
+    fun manifestRequestsOnlyTheUpdaterReminderAndStepCountingPermissions() {
         val requestedPermissions =
             application.packageManager
                 .getPackageInfo(application.packageName, PackageManager.GET_PERMISSIONS)
@@ -43,6 +43,8 @@ class PrivacyGuaranteesTest {
                 // Workout reminders; no exact alarm permission (see ADR 0002).
                 "android.permission.POST_NOTIFICATIONS",
                 "android.permission.RECEIVE_BOOT_COMPLETED",
+                // Step counting: reading the step counter.
+                "android.permission.ACTIVITY_RECOGNITION",
                 // Added by androidx.core to protect its non-exported dynamic receivers.
                 "${application.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             ),
@@ -58,6 +60,11 @@ class PrivacyGuaranteesTest {
     @Test
     fun reminderReceiverIsNotExported() {
         assertFalse(receiverNamed(".ReminderReceiver").exported)
+    }
+
+    @Test
+    fun stepReadingReceiverIsNotExported() {
+        assertFalse(receiverNamed(".StepReadingReceiver").exported)
     }
 
     private fun receiverNamed(suffix: String): ActivityInfo =

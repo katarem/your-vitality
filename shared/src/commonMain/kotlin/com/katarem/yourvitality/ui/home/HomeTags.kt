@@ -14,4 +14,9 @@ object HomeTags {
     const val WORKOUT_DONE = "home_workout_done"
     const val COMPLETION_SAVE_ERROR = "home_completion_save_error"
     const val THIS_WEEK = "home_this_week"
+    const val TODAYS_STEPS = "home_todays_steps"
+    const val STEPS_PROGRESS = "home_steps_progress"
+    const val STEPS_BLOCKED = "home_steps_blocked"
+    const val STEPS_OPEN_PROFILE = "home_steps_open_profile"
+    const val STEPS_STORAGE_ERROR = "home_steps_storage_error"
 }

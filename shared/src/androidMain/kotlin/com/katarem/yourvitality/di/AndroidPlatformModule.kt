@@ -5,6 +5,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.katarem.yourvitality.data.activity.AndroidActivityRecognitionPermission
+import com.katarem.yourvitality.data.activity.AndroidStepReadingAlarmScheduler
+import com.katarem.yourvitality.data.activity.AndroidStepSensor
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.data.reminder.AndroidNotificationPermission
 import com.katarem.yourvitality.data.reminder.AndroidReminderAlarmScheduler
@@ -12,9 +15,12 @@ import com.katarem.yourvitality.data.reminder.AndroidReminderNotifier
 import com.katarem.yourvitality.data.update.AndroidUpdateInstaller
 import com.katarem.yourvitality.data.update.HttpReleasesSource
 import com.katarem.yourvitality.data.update.ReleasesSource
+import com.katarem.yourvitality.domain.activity.StepReadingAlarmScheduler
+import com.katarem.yourvitality.domain.activity.StepSensor
 import com.katarem.yourvitality.domain.reminder.ReminderAlarmScheduler
 import com.katarem.yourvitality.domain.reminder.ReminderNotifier
 import com.katarem.yourvitality.domain.update.UpdateInstaller
+import com.katarem.yourvitality.platform.ActivityRecognitionPermission
 import com.katarem.yourvitality.platform.NotificationPermission
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,6 +38,9 @@ const val USER_PROFILE_DATASTORE_FILE = "user_profile.preferences_pb"
 
 /** File name of the reminder settings DataStore inside the app private `filesDir` (excluded from cloud backup). */
 const val REMINDER_SETTINGS_DATASTORE_FILE = "reminder_settings.preferences_pb"
+
+/** File name of the step tracking settings DataStore inside the app private `filesDir` (excluded from cloud backup). */
+const val STEP_TRACKING_DATASTORE_FILE = "step_tracking.preferences_pb"
 
 /** File name of the Room database inside the app private `databases/` dir (excluded from cloud backup). */
 const val YOUR_VITALITY_DATABASE_FILE = "your_vitality.db"
@@ -54,6 +63,12 @@ val androidPlatformModule =
                 androidContext().filesDir.resolve(REMINDER_SETTINGS_DATASTORE_FILE).toOkioPath()
             }
         }
+        single<DataStore<Preferences>>(StepTrackingDataStore) {
+            val ioDispatcher = get<CoroutineDispatcher>(IoDispatcher)
+            PreferenceDataStoreFactory.createWithPath(scope = CoroutineScope(ioDispatcher + SupervisorJob())) {
+                androidContext().filesDir.resolve(STEP_TRACKING_DATASTORE_FILE).toOkioPath()
+            }
+        }
         single<CoroutineScope>(ApplicationScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         single<YourVitalityDatabase> {
             Room
@@ -68,6 +83,9 @@ val androidPlatformModule =
         single<ReminderAlarmScheduler> { AndroidReminderAlarmScheduler(context = androidContext()) }
         single<NotificationPermission> { AndroidNotificationPermission(context = androidContext()) }
         single<ReminderNotifier> { AndroidReminderNotifier(context = androidContext(), permission = get()) }
+        single<ActivityRecognitionPermission> { AndroidActivityRecognitionPermission(context = androidContext()) }
+        single<StepSensor> { AndroidStepSensor(context = androidContext(), permission = get()) }
+        single<StepReadingAlarmScheduler> { AndroidStepReadingAlarmScheduler(context = androidContext()) }
         single<UpdateInstaller> {
             AndroidUpdateInstaller(context = androidContext(), ioDispatcher = get(IoDispatcher))
         }

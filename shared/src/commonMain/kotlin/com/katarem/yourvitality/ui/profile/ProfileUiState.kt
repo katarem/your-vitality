@@ -7,6 +7,8 @@ import com.katarem.yourvitality.domain.profile.WeightGoal
 /**
  * Profile form as typed by the user plus the target of the last saved profile.
  * [birthDate] is an ISO `yyyy-MM-dd` text; numeric fields keep the raw input so the user can edit freely.
+ * [activityMeasured] says the target is the base target, to which each day adds its measured activity, and the
+ * activity level is not used.
  */
 data class ProfileUiState(
     val birthDate: String = "",
@@ -18,6 +20,7 @@ data class ProfileUiState(
     val errors: ProfileFormErrors = ProfileFormErrors(),
     val targetKcal: Int? = null,
     val floorApplied: Boolean = false,
+    val activityMeasured: Boolean = false,
     val isSaving: Boolean = false,
     val storageError: Boolean = false,
     val birthDatePicker: BirthDatePickerUiState? = null,

@@ -17,8 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -32,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.katarem.yourvitality.domain.activity.StepTracking
 import com.katarem.yourvitality.navigation.HomeRoute
 import com.katarem.yourvitality.navigation.MealEntryEditorRoute
 import com.katarem.yourvitality.navigation.MealLogRoute
@@ -43,6 +46,7 @@ import com.katarem.yourvitality.navigation.WorkoutPlanEditorRoute
 import com.katarem.yourvitality.navigation.WorkoutPlansRoute
 import com.katarem.yourvitality.navigation.newMealEntryRoute
 import com.katarem.yourvitality.navigation.toTarget
+import com.katarem.yourvitality.ui.activity.StepTrackingSection
 import com.katarem.yourvitality.ui.home.HomeScreen
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorScreen
 import com.katarem.yourvitality.ui.meal.log.MealLogScreen
@@ -57,6 +61,7 @@ import com.katarem.yourvitality.ui.workout.editor.WorkoutPlanEditorScreen
 import com.katarem.yourvitality.ui.workout.list.WorkoutPlansScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /** [openHomeRequests] switches to the Home tab every time it grows, e.g. when a reminder notification is tapped. */
@@ -67,6 +72,7 @@ fun App(openHomeRequests: Int = 0) {
         LaunchedEffect(openHomeRequests) {
             if (openHomeRequests > 0) navController.navigateToTopLevel(TopLevelDestination.HOME)
         }
+        RecordStepsWhileStarted()
         val backStackEntry by navController.currentBackStackEntryAsState()
         // Scoped to the activity: checks for updates once per launch and survives tab switches.
         val updatesViewModel: UpdatesViewModel = koinViewModel()
@@ -85,6 +91,7 @@ fun App(openHomeRequests: Int = 0) {
             AppNavHost(
                 navController = navController,
                 profileFooter = {
+                    StepTrackingSection()
                     WorkoutRemindersSection()
                     UpdatesSection(state = updatesState, onEvent = updatesViewModel::onEvent)
                 },
@@ -101,6 +108,23 @@ fun App(openHomeRequests: Int = 0) {
                 },
                 onDismiss = { updatesViewModel.onEvent(UpdatesEvent.LaunchPromptDismissed) },
             )
+        }
+    }
+}
+
+/**
+ * Records the step counter while the app is visible, so Home shows the steps as they are taken. The permission is
+ * read again each time, as the user may have changed it in the system settings meanwhile.
+ */
+@Composable
+private fun RecordStepsWhileStarted(stepTracking: StepTracking = koinInject()) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, stepTracking) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            stepTracking.refreshPermission()
+            // A reading that cannot be stored is not retried: the next one carries its steps, and Home shows the
+            // storage error when it reads them. The app has no logger to report it to.
+            stepTracking.recordWhileActive(onStorageError = {})
         }
     }
 }

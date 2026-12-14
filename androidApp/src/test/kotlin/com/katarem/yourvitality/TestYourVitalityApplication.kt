@@ -10,6 +10,8 @@ import com.katarem.yourvitality.data.update.ReleasesSource
 import com.katarem.yourvitality.di.ApplicationScope
 import com.katarem.yourvitality.di.REMINDER_SETTINGS_DATASTORE_FILE
 import com.katarem.yourvitality.di.ReminderSettingsDataStore
+import com.katarem.yourvitality.di.STEP_TRACKING_DATASTORE_FILE
+import com.katarem.yourvitality.di.StepTrackingDataStore
 import com.katarem.yourvitality.di.USER_PROFILE_DATASTORE_FILE
 import com.katarem.yourvitality.di.UserProfileDataStore
 import com.katarem.yourvitality.domain.update.UpdateInstaller
@@ -60,6 +62,9 @@ open class TestYourVitalityApplication : YourVitalityApplication() {
     /** Reminder settings DataStore file of this test. */
     val reminderSettingsFile: File = dataStoreDirectory.resolve(REMINDER_SETTINGS_DATASTORE_FILE)
 
+    /** Step tracking settings DataStore file of this test. */
+    val stepTrackingFile: File = dataStoreDirectory.resolve(STEP_TRACKING_DATASTORE_FILE)
+
     /** What the app's clock reads; tests may move it forward, e.g. to the time of a reminder. */
     @Volatile
     var now: Instant = FIXED_NOW
@@ -102,6 +107,9 @@ open class TestYourVitalityApplication : YourVitalityApplication() {
             }
             single<DataStore<Preferences>>(ReminderSettingsDataStore) {
                 PreferenceDataStoreFactory.createWithPath(scope = dataStoreScope) { reminderSettingsFile.toOkioPath() }
+            }
+            single<DataStore<Preferences>>(StepTrackingDataStore) {
+                PreferenceDataStoreFactory.createWithPath(scope = dataStoreScope) { stepTrackingFile.toOkioPath() }
             }
             single<CoroutineScope>(ApplicationScope) { applicationScope }
             single<YourVitalityDatabase> { inMemoryDatabase.value }

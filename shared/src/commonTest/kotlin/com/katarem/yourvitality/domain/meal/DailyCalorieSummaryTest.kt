@@ -1,5 +1,6 @@
 package com.katarem.yourvitality.domain.meal
 
+import com.katarem.yourvitality.domain.activity.DailyActivity
 import com.katarem.yourvitality.domain.profile.ActivityLevel
 import com.katarem.yourvitality.domain.profile.Sex
 import com.katarem.yourvitality.domain.profile.UserProfile
@@ -62,6 +63,61 @@ class DailyCalorieSummaryTest {
         val summary = DailyCalorieSummary.of(emptyList(), profile, LocalDate(2027, 1, 3))
 
         assertEquals(1548, summary.targetKcal)
+    }
+
+    @Test
+    fun measuredActivityReplacesTheActivityLevelWithTheSedentaryTargetPlusTheBurnedKcal() {
+        // Moderate alone would give 1285.25 × 1.55 = 1992 kcal. Measured: sedentary 1542 + 10000 steps (204.435 kcal)
+        // + 16 sets (2.5 × 60 kg × 32/60 h = 80 kcal) = 1542 + 284.
+        val moderate = profile.copy(activityLevel = ActivityLevel.MODERATE)
+
+        val summary =
+            DailyCalorieSummary.of(
+                entries = listOf(entry(650)),
+                profile = moderate,
+                date = monday,
+                activity = DailyActivity(steps = 10_000, workoutSets = 16),
+            )
+
+        assertEquals(
+            DailyCalorieSummary(
+                consumedKcal = 650,
+                targetKcal = 1826,
+                remainingKcal = 1176,
+                activityBreakdown =
+                    DailyCalorieSummary.ActivityBreakdown(baseKcal = 1542, activityKcal = 284, steps = 10_000),
+            ),
+            summary,
+        )
+        assertEquals(1992, DailyCalorieSummary.of(emptyList(), moderate, monday).targetKcal)
+    }
+
+    @Test
+    fun theSafetyFloorAppliesToTheBaseAndTheActivityIsAddedOnTop() {
+        // 1542 − 500 = 1042 is below max(BMR 1285.25, 1200): the base is 1285, plus 204 kcal of walking.
+        val losing = profile.copy(goal = WeightGoal.LOSE)
+
+        val summary =
+            DailyCalorieSummary.of(emptyList(), losing, monday, DailyActivity(steps = 10_000, workoutSets = 0))
+
+        assertEquals(DailyCalorieSummary.ActivityBreakdown(1285, 204, 10_000), summary.activityBreakdown)
+        assertEquals(1489, summary.targetKcal)
+    }
+
+    @Test
+    fun aDayWithoutActivityKeepsTheSedentaryTarget() {
+        val summary = DailyCalorieSummary.of(emptyList(), profile, monday, DailyActivity(steps = 0, workoutSets = 0))
+
+        assertEquals(1542, summary.targetKcal)
+        assertEquals(DailyCalorieSummary.ActivityBreakdown(1542, 0, 0), summary.activityBreakdown)
+    }
+
+    @Test
+    fun withoutProfileMeasuredActivityGivesNoTarget() {
+        val summary =
+            DailyCalorieSummary.of(emptyList(), profile = null, date = monday, activity = DailyActivity(5_000, 10))
+
+        assertEquals(DailyCalorieSummary(consumedKcal = 0, targetKcal = null, remainingKcal = null), summary)
     }
 
     private fun entry(kcal: Int) =
