@@ -1,7 +1,10 @@
 <resources>
     <string name="home_title">Your Vitality</string>
     <string name="home_greeting">¿Listo para entrenar hoy?</string>
-    <string name="home_streak">Racha actual: %1$d días</string>
+    <plurals name="home_streak">
+        <item quantity="one">Racha actual: %1$d día</item>
+        <item quantity="other">Racha actual: %1$d días</item>
+    </plurals>
 
     <string name="home_todays_workout">Entrenamiento de hoy</string>
     <string name="home_exercise_weighted">%1$d x %2$d · %3$s kg</string>
@@ -10,7 +13,16 @@
     <string name="home_next_workout">Próximo entrenamiento: %1$s</string>
     <string name="home_no_plan">Aún no tienes un plan de entrenamiento</string>
     <string name="home_create_plan">Crear un plan</string>
-    <string name="home_storage_error">No se ha podido leer tu plan de entrenamiento. Inténtalo de nuevo.</string>
+    <string name="home_storage_error">No se han podido leer tus entrenamientos. Inténtalo de nuevo.</string>
+    <string name="home_mark_done">Marcar como hecho</string>
+    <string name="home_workout_done">Entrenamiento hecho. ¡Buen trabajo!</string>
+    <string name="home_undo_done">Deshacer</string>
+    <string name="home_completion_save_error">No se ha podido guardar tu entrenamiento. Inténtalo de nuevo.</string>
+    <string name="home_this_week">Esta semana</string>
+    <string name="home_week_summary">%1$d de %2$d días de entreno hechos</string>
+    <string name="home_week_day_done">%1$s: hecho</string>
+    <string name="home_week_day_missed">%1$s: no hecho</string>
+    <string name="home_week_day_pending">%1$s: pendiente</string>
 
     <string name="nav_home">Inicio</string>
     <string name="nav_plans">Planes</string>

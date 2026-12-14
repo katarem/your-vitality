@@ -9,6 +9,7 @@ val homeModule =
         viewModel {
             HomeViewModel(
                 repository = get(),
+                completionRepository = get(),
                 mealLogRepository = get(),
                 profileRepository = get(),
                 clock = get(),

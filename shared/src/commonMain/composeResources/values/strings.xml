@@ -1,7 +1,10 @@
 <resources>
     <string name="home_title">Your Vitality</string>
     <string name="home_greeting">Ready to train today?</string>
-    <string name="home_streak">Current streak: %1$d days</string>
+    <plurals name="home_streak">
+        <item quantity="one">Current streak: %1$d day</item>
+        <item quantity="other">Current streak: %1$d days</item>
+    </plurals>
 
     <string name="home_todays_workout">Today's workout</string>
     <string name="home_exercise_weighted">%1$d x %2$d · %3$s kg</string>
@@ -10,7 +13,16 @@
     <string name="home_next_workout">Next workout: %1$s</string>
     <string name="home_no_plan">No workout plan yet</string>
     <string name="home_create_plan">Create a plan</string>
-    <string name="home_storage_error">Your workout plan could not be read. Please try again.</string>
+    <string name="home_storage_error">Your workouts could not be read. Please try again.</string>
+    <string name="home_mark_done">Mark as done</string>
+    <string name="home_workout_done">Workout done. Well done!</string>
+    <string name="home_undo_done">Undo</string>
+    <string name="home_completion_save_error">Your workout could not be saved. Please try again.</string>
+    <string name="home_this_week">This week</string>
+    <string name="home_week_summary">%1$d of %2$d training days done</string>
+    <string name="home_week_day_done">%1$s: done</string>
+    <string name="home_week_day_missed">%1$s: missed</string>
+    <string name="home_week_day_pending">%1$s: pending</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_plans">Plans</string>

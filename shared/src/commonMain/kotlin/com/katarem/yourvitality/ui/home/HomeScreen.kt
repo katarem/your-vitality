@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.home_calories_storage_error
+import com.katarem.yourvitality.resources.home_completion_save_error
 import com.katarem.yourvitality.resources.home_create_plan
 import com.katarem.yourvitality.resources.home_exercise_bodyweight
 import com.katarem.yourvitality.resources.home_exercise_weighted
@@ -41,6 +42,7 @@ import com.katarem.yourvitality.resources.home_todays_workout
 import com.katarem.yourvitality.ui.meal.CalorieSummary
 import com.katarem.yourvitality.ui.workout.dayOfWeekLabel
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -68,6 +70,8 @@ fun HomeScreen(
         onCreatePlan = onCreatePlan,
         onLogMeal = onLogMeal,
         onSetUpProfile = onSetUpProfile,
+        onMarkWorkoutDone = viewModel::onMarkWorkoutDone,
+        onUndoWorkoutDone = viewModel::onUndoWorkoutDone,
     )
 }
 
@@ -79,6 +83,8 @@ fun HomeContent(
     onCreatePlan: () -> Unit,
     onLogMeal: (LocalDate) -> Unit,
     onSetUpProfile: () -> Unit,
+    onMarkWorkoutDone: () -> Unit,
+    onUndoWorkoutDone: () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
@@ -99,20 +105,19 @@ fun HomeContent(
                 text = stringResource(Res.string.home_greeting),
                 style = MaterialTheme.typography.headlineSmall,
             )
-            Text(
-                text = stringResource(Res.string.home_streak, state.streakDays),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            if (state.storageError) {
+            state.progress?.let { progress ->
                 Text(
-                    text = stringResource(Res.string.home_storage_error),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag(HomeTags.STORAGE_ERROR),
+                    text = pluralStringResource(Res.plurals.home_streak, progress.streakDays, progress.streakDays),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag(HomeTags.STREAK),
                 )
             }
-            state.todaysWorkout?.let { todaysWorkout ->
-                TodaysWorkoutCard(todaysWorkout = todaysWorkout, onCreatePlan = onCreatePlan)
-            }
+            WorkoutSection(
+                state = state,
+                onCreatePlan = onCreatePlan,
+                onMarkWorkoutDone = onMarkWorkoutDone,
+                onUndoWorkoutDone = onUndoWorkoutDone,
+            )
             if (state.caloriesStorageError) {
                 Text(
                     text = stringResource(Res.string.home_calories_storage_error),
@@ -129,6 +134,39 @@ fun HomeContent(
             }
         }
     }
+}
+
+/** The workout errors, today's workout card and this week's progress. */
+@Composable
+private fun WorkoutSection(
+    state: HomeUiState,
+    onCreatePlan: () -> Unit,
+    onMarkWorkoutDone: () -> Unit,
+    onUndoWorkoutDone: () -> Unit,
+) {
+    if (state.storageError) {
+        Text(
+            text = stringResource(Res.string.home_storage_error),
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag(HomeTags.STORAGE_ERROR),
+        )
+    }
+    if (state.completionSaveError) {
+        Text(
+            text = stringResource(Res.string.home_completion_save_error),
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag(HomeTags.COMPLETION_SAVE_ERROR),
+        )
+    }
+    state.todaysWorkout?.let { todaysWorkout ->
+        TodaysWorkoutCard(
+            todaysWorkout = todaysWorkout,
+            onCreatePlan = onCreatePlan,
+            onMarkWorkoutDone = onMarkWorkoutDone,
+            onUndoWorkoutDone = onUndoWorkoutDone,
+        )
+    }
+    state.progress?.let { progress -> ThisWeekCard(thisWeek = progress.thisWeek) }
 }
 
 @Composable
@@ -152,13 +190,28 @@ private fun TodaysCaloriesCard(
 private fun TodaysWorkoutCard(
     todaysWorkout: TodaysWorkoutUi,
     onCreatePlan: () -> Unit,
+    onMarkWorkoutDone: () -> Unit,
+    onUndoWorkoutDone: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(HomeTags.TODAYS_WORKOUT)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (todaysWorkout) {
-                TodaysWorkoutUi.NoActivePlan -> NoPlan(onCreatePlan = onCreatePlan)
-                is TodaysWorkoutUi.Rest -> RestDay(rest = todaysWorkout)
-                is TodaysWorkoutUi.Training -> Training(training = todaysWorkout)
+                TodaysWorkoutUi.NoActivePlan -> {
+                    NoPlan(onCreatePlan = onCreatePlan)
+                }
+
+                is TodaysWorkoutUi.Rest -> {
+                    RestDay(rest = todaysWorkout)
+                }
+
+                is TodaysWorkoutUi.Training -> {
+                    Training(training = todaysWorkout)
+                    Completion(
+                        isCompleted = todaysWorkout.isCompleted,
+                        onMarkWorkoutDone = onMarkWorkoutDone,
+                        onUndoWorkoutDone = onUndoWorkoutDone,
+                    )
+                }
             }
         }
     }

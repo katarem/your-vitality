@@ -24,6 +24,6 @@ class MainActivityLaunchTest {
     @Test
     fun launchShowsHomeScreen() {
         composeRule.onNodeWithText("Ready to train today?").assertIsDisplayed()
-        composeRule.onNodeWithText("Current streak: 0 days").assertIsDisplayed()
+        composeRule.onNodeWithText("No workout plan yet").assertIsDisplayed()
     }
 }
