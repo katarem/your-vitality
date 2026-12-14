@@ -110,7 +110,10 @@ class WorkoutRemindersViewModel(
         save(currentSettings().copy(time = event.time))
     }
 
-    /** After a denial the hint stays until notifications are allowed; while reminders are on it follows the permission. */
+    /**
+     * After a denial the hint stays until notifications are allowed; while reminders are on it follows the
+     * permission.
+     */
     private fun refreshNotificationsBlocked() {
         val granted = permission.isGranted()
         mutableState.update {
