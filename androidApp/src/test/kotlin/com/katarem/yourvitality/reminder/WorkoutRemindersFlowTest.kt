@@ -72,7 +72,7 @@ class WorkoutRemindersFlowTest {
         awaitCondition { alarms(application).isNotEmpty() }
         composeRule.onNodeWithTag(WorkoutRemindersTags.SWITCH).assertIsOn()
         val alarm = alarms(application).single()
-        assertEquals(AlarmManager.RTC_WAKEUP, alarm.type)
+        assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         assertTrue(alarm.isAllowWhileIdle)
         assertEquals(Instant.parse("2027-01-04T17:00:00Z"), alarm.triggerInstant())
     }

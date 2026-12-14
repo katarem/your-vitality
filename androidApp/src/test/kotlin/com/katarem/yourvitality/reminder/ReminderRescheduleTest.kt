@@ -86,12 +86,13 @@ class ReminderRescheduleTest {
     }
 
     @Test
-    fun withRemindersOffABootSchedulesNothing() {
-        application.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED).setPackage(application.packageName))
-        // Delivers the broadcast while pumping the main looper; the receiver and this sync share one lock.
-        onBackgroundThread { reminders().syncSchedule() }
+    fun withRemindersOffABootLeavesNoAlarm() {
+        // An alarm left over from before reminders were turned off; the receiver must remove it.
+        scheduler().scheduleAt(Instant.parse("2027-01-04T17:00:00Z"))
 
-        assertTrue(alarms(application).isEmpty())
+        application.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED).setPackage(application.packageName))
+
+        awaitCondition { alarms(application).isEmpty() }
     }
 
     @Test
@@ -122,6 +123,7 @@ class ReminderRescheduleTest {
         application.now = Instant.parse("2027-01-04T18:00:00Z")
         scheduler().cancel()
         sendAndAwaitAlarm(Intent.ACTION_BOOT_COMPLETED)
+        assertEquals(1, notifications(application).size)
         application.getSystemService(NotificationManager::class.java).cancelAll()
         scheduler().cancel()
 

@@ -37,7 +37,7 @@ import kotlin.time.Instant
  * stops the work still running in the application scope, closes the database, stops the DataStores and deletes
  * their directory.
  */
-class TestYourVitalityApplication : YourVitalityApplication() {
+open class TestYourVitalityApplication : YourVitalityApplication() {
     private val dataStoreDirectory: File = Files.createTempDirectory("your-vitality-test").toFile()
 
     // Owned by the application rather than by Koin so onTerminate can cancel them.
