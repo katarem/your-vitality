@@ -6,6 +6,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
 import com.katarem.yourvitality.data.meal.RoomMealLogRepository
+import com.katarem.yourvitality.data.workout.RoomWorkoutCompletionRepository
 import com.katarem.yourvitality.data.workout.RoomWorkoutPlanRepository
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
@@ -38,9 +39,10 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * An install that still has the v1 database (workout plans only) is upgraded to the current version without losing
- * data. The v1 file is built from the committed `1.json`, the single source of truth of that schema; opening it with
- * the current database runs the migration and Room's schema validation, so a wrong migration fails here.
+ * An install that still has an older database (v1: workout plans only; v2: plans and the meal log) is upgraded to the
+ * current version without losing data. Each old file is built from its committed `<version>.json`, the single source
+ * of truth of that schema; opening it with the current database runs the migrations and Room's schema validation, so
+ * a wrong migration fails here.
  */
 @RunWith(RobolectricTestRunner::class)
 class YourVitalityDatabaseMigrationTest {
@@ -60,11 +62,11 @@ class YourVitalityDatabaseMigrationTest {
     @Test
     fun upgradingFromVersion1KeepsEveryWorkoutPlanAndAddsTheMealLog() =
         runTest {
-            createVersion1DatabaseWithOnePlan()
+            createOldDatabase(version = 1) { insertFullBodyPlan() }
 
             val migrated = openCurrentDatabase()
 
-            assertEquals(2L, querySingleLong(migrated, "PRAGMA user_version"))
+            assertEquals(CURRENT_VERSION, querySingleLong(migrated, "PRAGMA user_version"))
             assertEquals(
                 WorkoutPlans(plans = listOf(fullBody), activePlanId = fullBody.id),
                 RoomWorkoutPlanRepository(migrated.workoutPlanDao(), clock).plans.first(),
@@ -84,19 +86,61 @@ class YourVitalityDatabaseMigrationTest {
             assertEquals(listOf(paella.copy(id = id)), meals.entriesOn(monday).first())
         }
 
-    private fun createVersion1DatabaseWithOnePlan() {
-        val schema = readSchema(version = 1)
+    @Test
+    fun upgradingFromVersion2KeepsPlansAndMealsAndAddsTheWorkoutCompletions() =
+        runTest {
+            createOldDatabase(version = 2) {
+                insertFullBodyPlan()
+                execSQL(
+                    "INSERT INTO meal_entries (id, local_date, meal_type, name, kcal, logged_at_epoch_ms) " +
+                        "VALUES (1, '2027-01-04', 'LUNCH', 'Paella', 650, 1798966800000)",
+                )
+            }
+
+            val migrated = openCurrentDatabase()
+
+            assertEquals(CURRENT_VERSION, querySingleLong(migrated, "PRAGMA user_version"))
+            assertEquals(
+                WorkoutPlans(plans = listOf(fullBody), activePlanId = fullBody.id),
+                RoomWorkoutPlanRepository(migrated.workoutPlanDao(), clock).plans.first(),
+            )
+            val monday = LocalDate(2027, 1, 4)
+            assertEquals(
+                listOf(
+                    MealEntry(
+                        id = 1,
+                        date = monday,
+                        mealType = MealType.LUNCH,
+                        name = "Paella",
+                        kcal = 650,
+                        loggedAt = Instant.fromEpochMilliseconds(1798966800000),
+                    ),
+                ),
+                RoomMealLogRepository(migrated.mealEntryDao(), clock).entriesOn(monday).first(),
+            )
+            val completions = RoomWorkoutCompletionRepository(migrated.workoutCompletionDao(), clock)
+            assertEquals(emptySet<LocalDate>(), completions.completedDates.first())
+            completions.markCompleted(monday)
+            assertEquals(setOf(monday), completions.completedDates.first())
+        }
+
+    /** Creates the database file exactly as the app at [version] did, then lets [insertData] fill it. */
+    private fun createOldDatabase(
+        version: Int,
+        insertData: SQLiteConnection.() -> Unit,
+    ) {
+        val schema = readSchema(version)
         val connection = AndroidSQLiteDriver().open(databaseFile.absolutePath)
         try {
             schema.creationStatements().forEach(connection::execSQL)
-            connection.execSQL("PRAGMA user_version = 1")
-            connection.insertFullBodyPlan()
+            connection.execSQL("PRAGMA user_version = $version")
+            connection.insertData()
         } finally {
             connection.close()
         }
     }
 
-    /** The plan as the v1 app stored it: active, one Monday with a weighted and a bodyweight exercise. */
+    /** The plan as the v1 and v2 apps stored it: active, one Monday with a weighted and a bodyweight exercise. */
     private fun SQLiteConnection.insertFullBodyPlan() {
         execSQL(
             "INSERT INTO workout_plans (id, name, is_active, created_at_epoch_ms, updated_at_epoch_ms) " +
@@ -162,6 +206,8 @@ class YourVitalityDatabaseMigrationTest {
     }
 
     private companion object {
+        const val CURRENT_VERSION = 3L
+
         val fullBody =
             WorkoutPlan(
                 id = 1,

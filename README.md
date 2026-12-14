@@ -15,6 +15,13 @@ is only used to check for and download app updates.
 - **Today's workout** (Home): the active plan's exercises for today in your current time zone
   (e.g. "Squat 4 x 8 · 60 kg", "Push-up 3 x 15"); on other days "Rest day" and the next training weekday; before
   the first plan exists, a button that opens the new-plan form in the Plans tab.
+- **Workout progress** (Home): on a training day "Mark as done" records today's workout as completed (in your current
+  time zone) and "Undo" takes it back; past days cannot be marked. "Current streak: N days" counts the consecutive
+  completed training days of the active plan going back from today: rest days neither count nor break it, today does
+  not break it while it is still pending, and a missed training day resets it to 0. "This week" shows the active
+  plan's training days from Monday to Sunday, each done, missed or pending, and how many are done. A completion is a
+  date only, so switching the active plan judges the streak and the week against the new plan's training days. Both
+  are hidden until the first plan exists.
 - **Meal log** (Meals tab): log what you eat each day with a name (up to 80 characters), its calories (a whole
   number from 0 to 5000 kcal) and the meal (Breakfast, Lunch, Dinner or Snack). The day view always shows the four
   meals in that order, each with its entries in logging order and its kcal subtotal; tap an entry to edit it or
@@ -45,9 +52,9 @@ is only used to check for and download app updates.
   sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets, and
   `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`, used by the workout reminders alone (no exact-alarm permission).
   The profile and the reminder settings are stored in Preferences DataStores in the app private storage
-  (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`) and workout plans and the meal log in an
-  on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is
-  allowed).
+  (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`) and workout plans, their completions and the
+  meal log in an on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup
+  (device-to-device transfer is allowed).
 
 ## Tech stack
 
@@ -92,9 +99,9 @@ Robolectric host JVM.
 
 The Room schema of every database version is exported to `shared/schemas/` and committed; a schema change needs a
 new version with a migration (destructive migrations are not allowed, user data must never be wiped). Version 1
-holds the workout plans; version 2 adds the meal log through an automatic migration.
-`YourVitalityDatabaseMigrationTest` builds a version 1 database file from the committed `1.json` and checks that
-opening it with the current database keeps every plan.
+holds the workout plans; version 2 adds the meal log and version 3 the workout completions, both through automatic
+migrations. `YourVitalityDatabaseMigrationTest` builds version 1 and version 2 database files from the committed
+`1.json` and `2.json` and checks that opening them with the current database keeps every plan and meal.
 
 ## CI/CD
 

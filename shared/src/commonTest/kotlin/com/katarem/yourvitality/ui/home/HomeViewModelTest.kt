@@ -6,11 +6,14 @@ import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.domain.workout.Exercise
 import com.katarem.yourvitality.domain.workout.ExerciseLoad
 import com.katarem.yourvitality.domain.workout.TrainingDay
+import com.katarem.yourvitality.domain.workout.TrainingDayProgress
+import com.katarem.yourvitality.domain.workout.TrainingDayStatus
 import com.katarem.yourvitality.domain.workout.WorkoutPlan
 import com.katarem.yourvitality.domain.workout.WorkoutPlans
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import com.katarem.yourvitality.ui.meal.FakeMealLogRepository
 import com.katarem.yourvitality.ui.meal.FakeUserProfileRepository
+import com.katarem.yourvitality.ui.workout.FakeWorkoutCompletionRepository
 import com.katarem.yourvitality.ui.workout.FakeWorkoutPlanRepository
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +30,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -64,7 +68,7 @@ class HomeViewModelTest {
         runTest {
             val viewModel = createViewModel(FakeWorkoutPlanRepository())
 
-            assertEquals(HomeUiState(streakDays = 0, isLoading = true), viewModel.state.value)
+            assertEquals(HomeUiState(isLoading = true), viewModel.state.value)
         }
 
     @Test
@@ -75,7 +79,6 @@ class HomeViewModelTest {
 
             assertEquals(
                 HomeUiState(
-                    streakDays = 0,
                     isLoading = false,
                     todaysWorkout =
                         TodaysWorkoutUi.Training(
@@ -84,6 +87,16 @@ class HomeViewModelTest {
                                 persistentListOf(
                                     TodaysExerciseUi(name = "Squat", sets = 4, reps = 8, weightKg = "60"),
                                     TodaysExerciseUi(name = "Push-up", sets = 3, reps = 15, weightKg = null),
+                                ),
+                        ),
+                    progress =
+                        WorkoutProgressUi(
+                            streakDays = 0,
+                            thisWeek =
+                                persistentListOf(
+                                    TrainingDayProgress(LocalDate(2027, 1, 4), TrainingDayStatus.PENDING),
+                                    TrainingDayProgress(LocalDate(2027, 1, 5), TrainingDayStatus.PENDING),
+                                    TrainingDayProgress(LocalDate(2027, 1, 7), TrainingDayStatus.PENDING),
                                 ),
                         ),
                     todaysCalories =
@@ -110,12 +123,13 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun noPlanAsksToCreateOne() =
+    fun noPlanAsksToCreateOneAndHidesTheProgress() =
         runTest {
             val viewModel = createViewModel(FakeWorkoutPlanRepository())
             advanceUntilIdle()
 
             assertEquals(TodaysWorkoutUi.NoActivePlan, viewModel.state.value.todaysWorkout)
+            assertNull(viewModel.state.value.progress)
         }
 
     @Test
@@ -179,7 +193,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun readFailureShowsStorageErrorAndKeepsTheStreak() =
+    fun readFailureShowsStorageErrorAndHidesTheProgress() =
         runTest {
             val repository = FakeWorkoutPlanRepository()
             repository.failOnRead = true
@@ -189,7 +203,162 @@ class HomeViewModelTest {
             val state = viewModel.state.value
             assertTrue(state.storageError)
             assertNull(state.todaysWorkout)
-            assertEquals(0, state.streakDays)
+            assertNull(state.progress)
+        }
+
+    @Test
+    fun completionsReadFailureShowsStorageError() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository().apply { failOnRead = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertTrue(state.storageError)
+            assertNull(state.todaysWorkout)
+            assertNull(state.progress)
+        }
+
+    @Test
+    fun theWorkoutCardRecoversOnTheNextResumeAfterAReadFailure() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository().apply { failOnRead = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.storageError)
+
+            completions.failOnRead = false
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertFalse(state.storageError)
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+            assertEquals(0, state.progress?.streakDays)
+        }
+
+    @Test
+    fun resumingHomeClearsAFailedSaveError() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository().apply { failOnWrite = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+            viewModel.onMarkWorkoutDone()
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.completionSaveError)
+
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.completionSaveError)
+        }
+
+    @Test
+    fun markingTheWorkoutDoneRecordsTodayAndUpdatesTheCardTheStreakAndTheWeek() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository()
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+            assertFalse(viewModel.training().isCompleted)
+
+            viewModel.onMarkWorkoutDone()
+            advanceUntilIdle()
+
+            assertEquals(setOf(LocalDate(2027, 1, 4)), completions.stored.value)
+            assertTrue(viewModel.training().isCompleted)
+            val progress = viewModel.state.value.progress
+            assertEquals(1, progress?.streakDays)
+            assertEquals(TrainingDayStatus.DONE, progress?.thisWeek?.first()?.status)
+        }
+
+    @Test
+    fun undoForgetsTodaysCompletion() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository(setOf(LocalDate(2027, 1, 4)))
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+            assertTrue(viewModel.training().isCompleted)
+
+            viewModel.onUndoWorkoutDone()
+            advanceUntilIdle()
+
+            assertEquals(emptySet(), completions.stored.value)
+            assertFalse(viewModel.training().isCompleted)
+            assertEquals(
+                0,
+                viewModel.state.value.progress
+                    ?.streakDays,
+            )
+        }
+
+    @Test
+    fun aFailedSaveShowsAnErrorUntilTheNextSaveSucceeds() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository().apply { failOnWrite = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+
+            viewModel.onMarkWorkoutDone()
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.completionSaveError)
+            assertFalse(viewModel.training().isCompleted)
+
+            completions.failOnWrite = false
+            viewModel.onMarkWorkoutDone()
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.completionSaveError)
+            assertTrue(viewModel.training().isCompleted)
+        }
+
+    @Test
+    fun theStreakCountsCompletedTrainingDaysBackFromToday() =
+        runTest {
+            // Today is Monday 2027-01-11 (pending); last week's Monday, Tuesday and Thursday were completed.
+            val completions =
+                FakeWorkoutCompletionRepository(
+                    setOf(LocalDate(2027, 1, 4), LocalDate(2027, 1, 5), LocalDate(2027, 1, 7)),
+                )
+            val viewModel =
+                createViewModel(
+                    repositoryWith(fullBody),
+                    now = Instant.parse("2027-01-11T09:00:00Z"),
+                    completionRepository = completions,
+                )
+            advanceUntilIdle()
+
+            assertEquals(
+                3,
+                viewModel.state.value.progress
+                    ?.streakDays,
+            )
+        }
+
+    @Test
+    fun aRestDayShowsTheStreakAndTheWeekButNoCompletion() =
+        runTest {
+            // Wednesday 2027-01-06: Monday done, Tuesday missed, Thursday to come.
+            val completions = FakeWorkoutCompletionRepository(setOf(LocalDate(2027, 1, 4)))
+            val viewModel =
+                createViewModel(
+                    repositoryWith(fullBody),
+                    now = Instant.parse("2027-01-06T09:00:00Z"),
+                    completionRepository = completions,
+                )
+            advanceUntilIdle()
+
+            assertEquals(
+                WorkoutProgressUi(
+                    streakDays = 0,
+                    thisWeek =
+                        persistentListOf(
+                            TrainingDayProgress(LocalDate(2027, 1, 4), TrainingDayStatus.DONE),
+                            TrainingDayProgress(LocalDate(2027, 1, 5), TrainingDayStatus.MISSED),
+                            TrainingDayProgress(LocalDate(2027, 1, 7), TrainingDayStatus.PENDING),
+                        ),
+                ),
+                viewModel.state.value.progress,
+            )
+            assertTrue(viewModel.state.value.todaysWorkout is TodaysWorkoutUi.Rest)
         }
 
     @Test
@@ -200,6 +369,7 @@ class HomeViewModelTest {
             val viewModel =
                 HomeViewModel(
                     repository = repositoryWith(fullBody),
+                    completionRepository = FakeWorkoutCompletionRepository(),
                     mealLogRepository = FakeMealLogRepository(),
                     profileRepository = FakeUserProfileRepository(),
                     clock = clock,
@@ -226,6 +396,7 @@ class HomeViewModelTest {
             val viewModel =
                 HomeViewModel(
                     repository = repositoryWith(fullBody),
+                    completionRepository = FakeWorkoutCompletionRepository(),
                     mealLogRepository = FakeMealLogRepository(),
                     profileRepository = FakeUserProfileRepository(),
                     clock = clock,
@@ -351,8 +522,10 @@ class HomeViewModelTest {
         loggedAt = Instant.parse("${date}T12:00:00Z"),
     )
 
-    private fun HomeViewModel.exerciseNames(): List<String> =
-        (state.value.todaysWorkout as TodaysWorkoutUi.Training).exercises.map { it.name }
+    private fun HomeViewModel.exerciseNames(): List<String> = training().exercises.map { it.name }
+
+    private fun HomeViewModel.training(): TodaysWorkoutUi.Training =
+        state.value.todaysWorkout as TodaysWorkoutUi.Training
 
     private fun repositoryWith(plan: WorkoutPlan) =
         FakeWorkoutPlanRepository(WorkoutPlans(listOf(plan), activePlanId = plan.id))
@@ -364,8 +537,10 @@ class HomeViewModelTest {
         timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
         mealLogRepository: FakeMealLogRepository = FakeMealLogRepository(),
         profileRepository: FakeUserProfileRepository = FakeUserProfileRepository(),
+        completionRepository: FakeWorkoutCompletionRepository = FakeWorkoutCompletionRepository(),
     ) = HomeViewModel(
         repository = repository,
+        completionRepository = completionRepository,
         mealLogRepository = mealLogRepository,
         profileRepository = profileRepository,
         clock = MutableClock(now),

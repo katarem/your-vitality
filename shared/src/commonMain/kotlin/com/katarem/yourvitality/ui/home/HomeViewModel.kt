@@ -8,7 +8,11 @@ import com.katarem.yourvitality.domain.profile.UserProfileRepository
 import com.katarem.yourvitality.domain.workout.ExerciseLoad
 import com.katarem.yourvitality.domain.workout.TodaysWorkout
 import com.katarem.yourvitality.domain.workout.TodaysWorkoutResolver
+import com.katarem.yourvitality.domain.workout.WeekProgress
+import com.katarem.yourvitality.domain.workout.WorkoutCompletionRepository
 import com.katarem.yourvitality.domain.workout.WorkoutPlanRepository
+import com.katarem.yourvitality.domain.workout.WorkoutPlans
+import com.katarem.yourvitality.domain.workout.WorkoutStreak
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import com.katarem.yourvitality.ui.workout.formatWeightKg
 import kotlinx.collections.immutable.toImmutableList
@@ -28,13 +32,15 @@ import okio.IOException
 import kotlin.time.Clock
 
 /**
- * Shows today's workout of the active plan and today's calorie balance, where "today" is the date in the user's
- * current time zone. Both are recomputed whenever their data change and whenever the screen is resumed
- * ([onScreenResumed]), so reopening the app on another day or in another time zone shows that day. A midnight
- * passing while Home stays visible is not picked up. The streak is still a placeholder.
+ * Shows today's workout of the active plan with the workout streak and this week's training days, and today's
+ * calorie balance, where "today" is the date in the user's current time zone. Everything is recomputed whenever its
+ * data change and whenever the screen is resumed ([onScreenResumed]), so reopening the app on another day or in
+ * another time zone shows that day. A midnight passing while Home stays visible is not picked up; marking the workout
+ * as done then still records the day Home shows.
  */
 class HomeViewModel(
     private val repository: WorkoutPlanRepository,
+    private val completionRepository: WorkoutCompletionRepository,
     private val mealLogRepository: MealLogRepository,
     private val profileRepository: UserProfileRepository,
     private val clock: Clock,
@@ -46,7 +52,8 @@ class HomeViewModel(
     // Only emits when the date actually changes, so resuming on the same day does not recompute anything.
     private val today = MutableStateFlow(currentDate())
 
-    // Bumped on resume after a calories read failure, so the card reads again instead of staying in error.
+    // Bumped on resume after a read failure, so the card reads again instead of staying in error.
+    private val workoutRetries = MutableStateFlow(0)
     private val caloriesRetries = MutableStateFlow(0)
 
     init {
@@ -57,25 +64,88 @@ class HomeViewModel(
     /** Called each time Home becomes visible again (tab re-entry, app back from background). */
     fun onScreenResumed() {
         today.value = currentDate()
+        if (state.value.storageError) workoutRetries.update { it + 1 }
         if (state.value.caloriesStorageError) caloriesRetries.update { it + 1 }
+        // The error belongs to a tap made before leaving Home; it is not shown again on return.
+        mutableState.update { it.copy(completionSaveError = false) }
     }
 
+    /** Records today's workout as completed. */
+    fun onMarkWorkoutDone() = saveCompletion { date -> completionRepository.markCompleted(date) }
+
+    /** Takes back today's completion. */
+    fun onUndoWorkoutDone() = saveCompletion { date -> completionRepository.unmarkCompleted(date) }
+
+    // The completions flow updates the card, so only the save outcome is handled here. A write failure is surfaced
+    // through completionSaveError; the app has no logger to report it to.
+    @Suppress("SwallowedException")
+    private fun saveCompletion(save: suspend (LocalDate) -> Unit) {
+        val date = today.value
+        viewModelScope.launch {
+            val saved =
+                try {
+                    save(date)
+                    true
+                } catch (error: IOException) {
+                    false
+                }
+            mutableState.update { it.copy(completionSaveError = !saved) }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeTodaysWorkout() {
         viewModelScope.launch {
-            combine(repository.plans, today) { plans, date -> TodaysWorkoutResolver.resolve(plans, date).toUi() }
-                .catch { error ->
-                    if (error !is IOException) throw error
-                    mutableState.update { it.copy(isLoading = false, todaysWorkout = null, storageError = true) }
-                }.collect { todaysWorkout ->
+            workoutRetries
+                .flatMapLatest {
+                    // Caught per read, so a retry reads again after a failure.
+                    combine(repository.plans, completionRepository.completedDates, today) { plans, completed, date ->
+                        WorkoutOverview(
+                            todaysWorkout =
+                                TodaysWorkoutResolver
+                                    .resolve(plans, date)
+                                    .toUi(isCompleted = date in completed),
+                            progress = plans.progressOn(date, completed),
+                        )
+                    }.map<WorkoutOverview, WorkoutOverview?> { it }
+                        .catch { error ->
+                            if (error !is IOException) throw error
+                            emit(null)
+                        }
+                }.collect { overview ->
                     mutableState.update {
                         it.copy(
                             isLoading = false,
-                            todaysWorkout = todaysWorkout,
-                            storageError = false,
+                            todaysWorkout = overview?.todaysWorkout,
+                            progress = overview?.progress,
+                            storageError = overview == null,
                         )
                     }
                 }
         }
+    }
+
+    private class WorkoutOverview(
+        val todaysWorkout: TodaysWorkoutUi,
+        val progress: WorkoutProgressUi?,
+    )
+
+    // A plan without training days cannot be saved through the editor, so it counts as no active plan, as on the card.
+    private fun WorkoutPlans.progressOn(
+        date: LocalDate,
+        completedDates: Set<LocalDate>,
+    ): WorkoutProgressUi? {
+        val trainingWeekdays =
+            activePlan
+                ?.days
+                ?.map { it.dayOfWeek }
+                ?.toSet()
+                .orEmpty()
+        if (trainingWeekdays.isEmpty()) return null
+        return WorkoutProgressUi(
+            streakDays = WorkoutStreak.of(trainingWeekdays, completedDates, date),
+            thisWeek = WeekProgress.of(trainingWeekdays, completedDates, date).toImmutableList(),
+        )
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -101,7 +171,7 @@ class HomeViewModel(
 
     private fun currentDate(): LocalDate = clock.now().toLocalDateTime(timeZoneProvider.current()).date
 
-    private fun TodaysWorkout.toUi(): TodaysWorkoutUi =
+    private fun TodaysWorkout.toUi(isCompleted: Boolean): TodaysWorkoutUi =
         when (this) {
             TodaysWorkout.NoActivePlan -> {
                 TodaysWorkoutUi.NoActivePlan
@@ -125,6 +195,7 @@ class HomeViewModel(
                                     weightKg = if (load is ExerciseLoad.Weighted) formatWeightKg(load.kg) else null,
                                 )
                             }.toImmutableList(),
+                    isCompleted = isCompleted,
                 )
             }
         }
