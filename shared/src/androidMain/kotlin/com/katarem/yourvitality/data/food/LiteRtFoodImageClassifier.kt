@@ -13,11 +13,12 @@ import java.nio.channels.FileChannel
 
 /**
  * Runs the bundled food model with LiteRT. The model is memory-mapped from the APK assets (stored uncompressed, see
- * `noCompress` in the app build) on the first image and kept open for the life of the app.
+ * `noCompress` in the app build) on the first image and kept open for the life of the app; nothing about it is
+ * resolved before then, so the meal form never depends on it.
  */
 class LiteRtFoodImageClassifier(
     private val context: Context,
-    private val modelAssetPath: String,
+    private val modelAssetPath: () -> String = FoodModelAsset::path,
 ) : FoodImageClassifier {
     private val interpreter: Interpreter by lazy {
         Interpreter(mapModel(), Interpreter.Options().setNumThreads(THREADS)).also(::checkModelShape)
@@ -37,7 +38,7 @@ class LiteRtFoodImageClassifier(
     }
 
     private fun mapModel(): MappedByteBuffer =
-        context.assets.openFd(modelAssetPath).use { descriptor ->
+        context.assets.openFd(modelAssetPath()).use { descriptor ->
             FileInputStream(descriptor.fileDescriptor).channel.use { channel ->
                 channel.map(FileChannel.MapMode.READ_ONLY, descriptor.startOffset, descriptor.declaredLength)
             }

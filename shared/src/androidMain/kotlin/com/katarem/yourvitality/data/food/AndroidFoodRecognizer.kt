@@ -12,7 +12,9 @@ import com.katarem.yourvitality.domain.food.FoodRecognition
 import com.katarem.yourvitality.domain.food.FoodRecognizer
 import com.katarem.yourvitality.domain.food.FoodSuggestions
 import com.katarem.yourvitality.domain.food.ModelImage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -32,32 +34,40 @@ class AndroidFoodRecognizer(
     // The classifier runs one image at a time.
     private val classifierMutex = Mutex()
 
+    override suspend fun recognize(photo: FoodPhoto): FoodRecognition {
+        val uri = Uri.parse(photo.uri)
+        try {
+            return withContext(dispatcher) { recognizeOnDevice(uri) }
+        } finally {
+            // Also when recognising was cancelled before it started, so a camera photo never outlives its use.
+            if (photo.isTemporary) withContext(NonCancellable + dispatcher) { deleteTemporaryPhoto(uri) }
+        }
+    }
+
     // A photo that cannot be read or a model that cannot run is reported as Failed; there is no logger to report to.
     @Suppress("SwallowedException")
-    override suspend fun recognize(photo: FoodPhoto): FoodRecognition =
-        withContext(dispatcher) {
-            val uri = Uri.parse(photo.uri)
-            try {
-                val rgb = readModelInput(uri)
-                if (rgb == null) {
-                    FoodRecognition.Failed
-                } else {
-                    val probabilities = classifierMutex.withLock { classifier.classify(rgb) }
-                    FoodSuggestions.from(probabilities, catalog.load())
-                }
-            } catch (error: IOException) {
+    private suspend fun recognizeOnDevice(uri: Uri): FoodRecognition =
+        try {
+            val rgb = readModelInput(uri)
+            if (rgb == null) {
                 FoodRecognition.Failed
-            } catch (error: SecurityException) {
-                // The permission to read the picked photo was revoked.
-                FoodRecognition.Failed
-            } catch (error: IllegalArgumentException) {
-                // LiteRT rejects the input or the model.
-                FoodRecognition.Failed
-            } catch (error: IllegalStateException) {
-                FoodRecognition.Failed
-            } finally {
-                if (photo.isTemporary) deleteTemporaryPhoto(uri)
+            } else {
+                val probabilities = classifierMutex.withLock { classifier.classify(rgb) }
+                FoodSuggestions.from(probabilities, catalog.load())
             }
+        } catch (cancellation: CancellationException) {
+            // A CancellationException is an IllegalStateException: it must stop the work, not report Failed.
+            throw cancellation
+        } catch (error: IOException) {
+            FoodRecognition.Failed
+        } catch (error: SecurityException) {
+            // The permission to read the picked photo was revoked.
+            FoodRecognition.Failed
+        } catch (error: IllegalArgumentException) {
+            // LiteRT rejects the input or the model.
+            FoodRecognition.Failed
+        } catch (error: IllegalStateException) {
+            FoodRecognition.Failed
         }
 
     /** The photo as model input, or `null` if it is not a readable image. */
