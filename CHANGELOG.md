@@ -1,3 +1,16 @@
+## [1.4.0](https://github.com/katarem/your-vitality/compare/v1.3.0...v1.4.0) (2026-12-14)
+
+### Features
+
+* **reminder:** add reminder settings and the daily reminder rules ([00ba76c](https://github.com/katarem/your-vitality/commit/00ba76c07ac4526b1cb332aaf6e31863d28bd829))
+* **reminder:** schedule workout reminders and set them from the Profile tab ([961de0b](https://github.com/katarem/your-vitality/commit/961de0b53698e1d2d7a3585c6c110b330813f7f8))
+
+### Bug Fixes
+
+* **reminder:** build each settings change on the latest one and keep the blocked hint ([b30b9b3](https://github.com/katarem/your-vitality/commit/b30b9b342a6acc792beca12c11cf0fcc8ed29384))
+* **reminder:** keep the next alarm scheduled when delivering a reminder fails ([a892d49](https://github.com/katarem/your-vitality/commit/a892d49d464b73d8d75149569f68cdea78e9b082))
+* **reminder:** resolve dependencies before starting background reminder work ([fa3f7b3](https://github.com/katarem/your-vitality/commit/fa3f7b31bb48a7ab5c72d2b898f2f15dc70d3f78))
+
 ## [1.3.0](https://github.com/katarem/your-vitality/compare/v1.2.0...v1.3.0) (2026-12-13)
 
 ### Features
