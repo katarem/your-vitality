@@ -43,16 +43,21 @@ object CalorieTargetCalculator {
         }
     }
 
+    /**
+     * [activityLevel] replaces the profile's own level, e.g. [ActivityLevel.SEDENTARY] while measured activity is
+     * added on top instead.
+     */
     fun dailyTarget(
         profile: UserProfile,
         ageYears: Int,
+        activityLevel: ActivityLevel = profile.activityLevel,
     ): CalorieTarget =
         dailyTarget(
             ageYears = ageYears,
             sex = profile.sex,
             weightKg = profile.weightKg,
             heightCm = profile.heightCm,
-            activityLevel = profile.activityLevel,
+            activityLevel = activityLevel,
             goal = profile.goal,
         )
 

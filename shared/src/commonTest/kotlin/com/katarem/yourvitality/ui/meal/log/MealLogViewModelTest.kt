@@ -1,5 +1,8 @@
 package com.katarem.yourvitality.ui.meal.log
 
+import com.katarem.yourvitality.domain.activity.FakeDailyStepsRepository
+import com.katarem.yourvitality.domain.activity.StepTrackingFixture
+import com.katarem.yourvitality.domain.activity.StepTrackingSettings
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
@@ -9,6 +12,8 @@ import com.katarem.yourvitality.ui.meal.FakeUserProfileRepository
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorTarget
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorViewModel
+import com.katarem.yourvitality.ui.workout.FakeWorkoutCompletionRepository
+import com.katarem.yourvitality.ui.workout.FakeWorkoutPlanRepository
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -114,6 +119,43 @@ class MealLogViewModelTest {
             advanceUntilIdle()
 
             assertEquals(DailyCalorieSummary(650, 1542, 892), viewModel.state.value.summary)
+        }
+
+    @Test
+    fun whileStepsAreCountedEachDaysTargetAddsThatDaysSteps() =
+        runTest {
+            val steps =
+                StepTrackingFixture(
+                    settings = StepTrackingSettings(enabled = true, dailyGoal = 8_000),
+                    stepsRepository =
+                        FakeDailyStepsRepository(
+                            mapOf(LocalDate(2027, 1, 4) to 10_000, LocalDate(2027, 1, 3) to 5_000),
+                        ),
+                )
+            val viewModel =
+                createViewModel(
+                    FakeMealLogRepository(),
+                    FakeUserProfileRepository(FakeUserProfileRepository.referenceProfile),
+                    steps = steps,
+                )
+            advanceUntilIdle()
+
+            // Sedentary 1542 + 10000 steps (204 kcal).
+            assertEquals(
+                1746,
+                viewModel.state.value.summary
+                    ?.targetKcal,
+            )
+
+            viewModel.onPreviousDay()
+            advanceUntilIdle()
+
+            // Sunday, 36 years old: sedentary 1548 + 5000 steps (102 kcal).
+            assertEquals(
+                DailyCalorieSummary.ActivityBreakdown(baseKcal = 1548, activityKcal = 102, steps = 5_000),
+                viewModel.state.value.summary
+                    ?.activityBreakdown,
+            )
         }
 
     @Test
@@ -324,9 +366,13 @@ class MealLogViewModelTest {
         now: Instant = Instant.parse("2027-01-04T09:00:00Z"),
         timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
         clock: Clock = MutableClock(now),
+        steps: StepTrackingFixture = StepTrackingFixture(),
+        planRepository: FakeWorkoutPlanRepository = FakeWorkoutPlanRepository(),
+        completionRepository: FakeWorkoutCompletionRepository = FakeWorkoutCompletionRepository(),
     ) = MealLogViewModel(
         repository = repository,
         profileRepository = profileRepository,
+        activityReader = steps.activityReader(planRepository, completionRepository),
         clock = clock,
         timeZoneProvider = TimeZoneProvider { timeZone },
     )

@@ -1,5 +1,8 @@
 package com.katarem.yourvitality.ui.home
 
+import com.katarem.yourvitality.domain.activity.FakeDailyStepsRepository
+import com.katarem.yourvitality.domain.activity.StepTrackingFixture
+import com.katarem.yourvitality.domain.activity.StepTrackingSettings
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
@@ -372,6 +375,13 @@ class HomeViewModelTest {
                     completionRepository = FakeWorkoutCompletionRepository(),
                     mealLogRepository = FakeMealLogRepository(),
                     profileRepository = FakeUserProfileRepository(),
+                    stepTracking = StepTrackingFixture().stepTracking,
+                    stepsRepository = FakeDailyStepsRepository(),
+                    activityReader =
+                        StepTrackingFixture().activityReader(
+                            FakeWorkoutPlanRepository(),
+                            FakeWorkoutCompletionRepository(),
+                        ),
                     clock = clock,
                     timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
                 )
@@ -399,6 +409,13 @@ class HomeViewModelTest {
                     completionRepository = FakeWorkoutCompletionRepository(),
                     mealLogRepository = FakeMealLogRepository(),
                     profileRepository = FakeUserProfileRepository(),
+                    stepTracking = StepTrackingFixture().stepTracking,
+                    stepsRepository = FakeDailyStepsRepository(),
+                    activityReader =
+                        StepTrackingFixture().activityReader(
+                            FakeWorkoutPlanRepository(),
+                            FakeWorkoutCompletionRepository(),
+                        ),
                     clock = clock,
                     timeZoneProvider = TimeZoneProvider { TimeZone.of("Europe/Madrid") },
                 )
@@ -436,6 +453,99 @@ class HomeViewModelTest {
                 viewModel.state.value.todaysCalories
                     ?.summary,
             )
+        }
+
+    @Test
+    fun whileStepsAreCountedTodaysTargetAddsTodaysStepsAndCompletedWorkout() =
+        runTest {
+            val monday = LocalDate(2027, 1, 4)
+            val steps =
+                StepTrackingFixture(
+                    settings = StepTrackingSettings(enabled = true, dailyGoal = 8_000),
+                    stepsRepository = FakeDailyStepsRepository(mapOf(monday to 10_000)),
+                )
+            val viewModel =
+                createViewModel(
+                    repositoryWith(fullBody),
+                    profileRepository = FakeUserProfileRepository(FakeUserProfileRepository.referenceProfile),
+                    completionRepository = FakeWorkoutCompletionRepository(setOf(monday)),
+                    steps = steps,
+                )
+            advanceUntilIdle()
+
+            // Sedentary 1542 + 10000 steps (204.435 kcal) + Monday's 7 sets (2.5 × 60 kg × 14/60 h = 35 kcal).
+            val summary =
+                viewModel.state.value.todaysCalories
+                    ?.summary
+            assertEquals(1781, summary?.targetKcal)
+            assertEquals(DailyCalorieSummary.ActivityBreakdown(1542, 239, 10_000), summary?.activityBreakdown)
+            assertEquals(TodaysStepsUi.Counting(steps = 10_000, goal = 8_000), viewModel.state.value.todaysSteps)
+
+            steps.stepsRepository.steps.value = mapOf(monday to 12_000)
+            advanceUntilIdle()
+
+            assertEquals(TodaysStepsUi.Counting(steps = 12_000, goal = 8_000), viewModel.state.value.todaysSteps)
+            assertEquals(
+                1822,
+                viewModel.state.value.todaysCalories
+                    ?.summary
+                    ?.targetKcal,
+            )
+        }
+
+    @Test
+    fun whileStepCountingIsOffThereIsNoStepsCardAndTheTargetUsesTheActivityLevel() =
+        runTest {
+            val viewModel =
+                createViewModel(
+                    repositoryWith(fullBody),
+                    profileRepository = FakeUserProfileRepository(FakeUserProfileRepository.referenceProfile),
+                    completionRepository = FakeWorkoutCompletionRepository(setOf(LocalDate(2027, 1, 4))),
+                )
+            advanceUntilIdle()
+
+            assertNull(viewModel.state.value.todaysSteps)
+            assertEquals(
+                DailyCalorieSummary(0, 1542, 1542),
+                viewModel.state.value.todaysCalories
+                    ?.summary,
+            )
+        }
+
+    @Test
+    fun aRevokedPermissionShowsTheBlockedStepsCardAndResumingReadsItAgain() =
+        runTest {
+            val steps = StepTrackingFixture(settings = StepTrackingSettings(enabled = true, dailyGoal = 8_000))
+            steps.permission.granted = false
+            val viewModel = createViewModel(repositoryWith(fullBody), steps = steps)
+            advanceUntilIdle()
+
+            assertEquals(TodaysStepsUi.Blocked, viewModel.state.value.todaysSteps)
+
+            steps.permission.granted = true
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertEquals(TodaysStepsUi.Counting(steps = 0, goal = 8_000), viewModel.state.value.todaysSteps)
+        }
+
+    @Test
+    fun stepsThatCannotBeReadShowAnErrorAndRecoverOnTheNextResume() =
+        runTest {
+            val steps = StepTrackingFixture(settings = StepTrackingSettings(enabled = true, dailyGoal = 8_000))
+            steps.stepsRepository.failOnRead = true
+            val viewModel = createViewModel(repositoryWith(fullBody), steps = steps)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.stepsStorageError)
+            assertNull(viewModel.state.value.todaysSteps)
+
+            steps.stepsRepository.failOnRead = false
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.stepsStorageError)
+            assertEquals(TodaysStepsUi.Counting(steps = 0, goal = 8_000), viewModel.state.value.todaysSteps)
         }
 
     @Test
@@ -538,11 +648,15 @@ class HomeViewModelTest {
         mealLogRepository: FakeMealLogRepository = FakeMealLogRepository(),
         profileRepository: FakeUserProfileRepository = FakeUserProfileRepository(),
         completionRepository: FakeWorkoutCompletionRepository = FakeWorkoutCompletionRepository(),
+        steps: StepTrackingFixture = StepTrackingFixture(),
     ) = HomeViewModel(
         repository = repository,
         completionRepository = completionRepository,
         mealLogRepository = mealLogRepository,
         profileRepository = profileRepository,
+        stepTracking = steps.stepTracking,
+        stepsRepository = steps.stepsRepository,
+        activityReader = steps.activityReader(repository, completionRepository),
         clock = MutableClock(now),
         timeZoneProvider = TimeZoneProvider { timeZone },
     )

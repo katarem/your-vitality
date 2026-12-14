@@ -2,6 +2,8 @@ package com.katarem.yourvitality.ui.meal.log
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.katarem.yourvitality.domain.activity.DailyActivity
+import com.katarem.yourvitality.domain.activity.DailyActivityReader
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealLogRepository
@@ -31,10 +33,12 @@ import kotlin.time.Clock
 /**
  * The meal log of one day, starting at today in the user's current time zone. The user can move to previous days
  * and back, never past today. On resume ([onScreenResumed]) a view that was showing today follows the new today.
+ * While step counting is active, each day's target includes that day's measured activity.
  */
 class MealLogViewModel(
     private val repository: MealLogRepository,
     private val profileRepository: UserProfileRepository,
+    private val activityReader: DailyActivityReader,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
 ) : ViewModel() {
@@ -71,8 +75,12 @@ class MealLogViewModel(
             selection
                 .flatMapLatest { day ->
                     // Caught per day, so moving to another day reads again after a failure.
-                    combine(repository.entriesOn(day.date), profileRepository.profile) { entries, profile ->
-                        DayLoad.Loaded(day, entries, profile)
+                    combine(
+                        repository.entriesOn(day.date),
+                        profileRepository.profile,
+                        activityReader.activityOn(day.date),
+                    ) { entries, profile, activity ->
+                        DayLoad.Loaded(day, entries, profile, activity)
                     }.catch<DayLoad> { error ->
                         if (error !is IOException) throw error
                         emit(DayLoad.Failed(day))
@@ -95,6 +103,7 @@ class MealLogViewModel(
             override val day: DaySelection,
             val entries: List<MealEntry>,
             val profile: UserProfile?,
+            val activity: DailyActivity?,
         ) : DayLoad
 
         data class Failed(
@@ -108,7 +117,7 @@ class MealLogViewModel(
             is DayLoad.Loaded -> {
                 base.copy(
                     groups = groupByMealType(entries),
-                    summary = DailyCalorieSummary.of(entries, profile, day.date),
+                    summary = DailyCalorieSummary.of(entries, profile, day.date, activity),
                 )
             }
 

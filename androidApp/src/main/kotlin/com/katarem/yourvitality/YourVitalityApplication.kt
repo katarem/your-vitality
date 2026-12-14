@@ -4,6 +4,7 @@ import android.app.Application
 import com.katarem.yourvitality.di.ApplicationScope
 import com.katarem.yourvitality.di.androidPlatformModule
 import com.katarem.yourvitality.di.appModules
+import com.katarem.yourvitality.domain.activity.StepTracking
 import com.katarem.yourvitality.domain.reminder.WorkoutReminders
 import com.katarem.yourvitality.domain.update.InstalledBuild
 import com.katarem.yourvitality.domain.update.UpdateChannel
@@ -28,6 +29,7 @@ open class YourVitalityApplication : Application() {
             modules(koinModules())
         }
         syncReminderSchedule()
+        syncStepReadingSchedule()
     }
 
     /**
@@ -42,6 +44,20 @@ open class YourVitalityApplication : Application() {
         koin.get<CoroutineScope>(ApplicationScope).launch {
             try {
                 reminders.syncSchedule()
+            } catch (error: IOException) {
+                // Storage could not be read; the next system event or app start tries again.
+            }
+        }
+    }
+
+    /** A safety net for a lost daily step reading alarm, like [syncReminderSchedule]. */
+    @Suppress("SwallowedException")
+    private fun syncStepReadingSchedule() {
+        val koin = GlobalContext.get()
+        val stepTracking = koin.get<StepTracking>()
+        koin.get<CoroutineScope>(ApplicationScope).launch {
+            try {
+                stepTracking.syncSchedule()
             } catch (error: IOException) {
                 // Storage could not be read; the next system event or app start tries again.
             }

@@ -35,6 +35,30 @@ is only used to check for and download app updates.
   computes the daily target as Mifflin-St Jeor BMR × activity factor (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
   + goal adjustment (−500 lose / 0 maintain / +300 gain kcal). The target never goes below
   max(BMR, 1200 kcal for women / 1500 kcal for men); the screen says so when that floor applies.
+- **Step counting and measured activity** (Profile tab, "Activity tracking"): turn on "Count my steps" (off by
+  default) and set a daily step goal (a whole number from 1000 to 50000, 8000 by default). Steps come from the phone's
+  hardware step counter, which keeps counting with the app closed; turning it on asks for the physical activity
+  permission on Android 10 and later, and if it is denied counting stays off and the card links to the system
+  settings. Phones without a step counter show a message and the switch is disabled. Home shows "Today's steps" as
+  "N / goal steps" with a progress bar, or a link to Profile when the permission was revoked.
+  The counter only reports the steps since the phone booted, so the app stores the difference between readings and
+  credits it to the day of the later reading. Readings are taken live while the app is open, by an inexact daily
+  alarm at 23:50 and after a reboot, a clock or time zone change and an app update. The alarm may arrive after
+  midnight (up to an hour late from Android 12, more on older versions), so its reading is credited to the day it was
+  due. The first reading after turning counting on, or after it was blocked (permission revoked), is only a baseline,
+  so steps taken while it was off or blocked are not counted; steps between the last reading and a reboot are lost.
+  Android may hold back step counter values from an app in the background, so a reading after a system event may
+  find none; the next reading then carries those steps.
+  While counting is active (on, permission given, step counter present) the daily calorie target uses measured
+  activity instead of the activity level: **Mifflin-St Jeor BMR × 1.2 (sedentary) + goal adjustment**, with the
+  same safety floor, **+ the net kcal burned that day**:
+  - walking: steps × stride × weight × 0.5 kcal per kg and km, stride = height × 0.415 (men) / 0.413 (women);
+  - strength training, on days the workout is marked as done: (MET 3.5 − 1) × weight × hours, at 2 minutes per set
+    of the active plan's training day for that weekday (completions are dates only, as for the streak).
+
+  Home's calorie card and the Meals day summary show the breakdown ("Base 1542 + activity 204 kcal · 10000 steps")
+  for every day, with that day's stored steps; the Profile shows the base target and says the activity level is not
+  used. With counting off, the target is computed exactly as before.
 - **Workout reminders** (Profile tab): turn on "Remind me on training days" and pick the time (one time for every
   training day). Reminders are off until you turn them on, and the time starts at 18:00. On each training weekday of
   the active plan a notification says "Time to train: <plan>" and how many exercises today has; tapping it opens
@@ -49,12 +73,14 @@ is only used to check for and download app updates.
   (one per open PR plus `master`) and list every newer one. Install downloads the APK into a system install session
   and Android asks to confirm; the first time it also asks to allow installing apps from Your Vitality.
 - **Private**: the only permissions are `INTERNET` and `REQUEST_INSTALL_PACKAGES`, used by the updater alone, which
-  sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets, and
-  `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`, used by the workout reminders alone (no exact-alarm permission).
-  The profile and the reminder settings are stored in Preferences DataStores in the app private storage
-  (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`) and workout plans, their completions and the
-  meal log in an on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup
-  (device-to-device transfer is allowed).
+  sends nothing but anonymous requests to `api.github.com` and downloads only this repository's release assets,
+  `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`, used by the workout reminders (no exact-alarm permission) and,
+  for the boot event, by step counting, and `ACTIVITY_RECOGNITION`, used by step counting alone to read the step
+  counter. The profile, the reminder settings and the step tracking settings are stored in Preferences DataStores in
+  the app private storage (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`,
+  `step_tracking.preferences_pb`) and workout plans, their completions, the meal log and the daily steps in an
+  on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is
+  allowed).
 
 ## Tech stack
 
@@ -93,15 +119,16 @@ debug APK from any machine or CI run updates a previous one in place and keeps i
 Robolectric tests run against the real app with `TestYourVitalityApplication` (`androidApp/src/test`, registered in
 `robolectric.properties`): it overrides the platform module with a fixed clock (2027-01-04T09:00Z), the
 `Europe/Madrid` time zone (tests may move both, e.g. to fire a reminder), fresh DataStore files and a fresh in-memory
-Room database per test. Tests build the
-database with the Android framework SQLite driver, because the bundled driver's native library cannot load on the
-Robolectric host JVM.
+Room database per test. Step counting tests add a step counter to Robolectric's sensor manager and send its values.
+Tests build the database with the Android framework SQLite driver, because the bundled driver's native library cannot
+load on the Robolectric host JVM.
 
 The Room schema of every database version is exported to `shared/schemas/` and committed; a schema change needs a
 new version with a migration (destructive migrations are not allowed, user data must never be wiped). Version 1
-holds the workout plans; version 2 adds the meal log and version 3 the workout completions, both through automatic
-migrations. `YourVitalityDatabaseMigrationTest` builds version 1 and version 2 database files from the committed
-`1.json` and `2.json` and checks that opening them with the current database keeps every plan and meal.
+holds the workout plans; version 2 adds the meal log, version 3 the workout completions and version 4 the daily steps
+(`daily_steps` and the last step counter reading, `step_counter_readings`), all through automatic migrations.
+`YourVitalityDatabaseMigrationTest` builds version 1, 2 and 3 database files from the committed `1.json`, `2.json`
+and `3.json` and checks that opening them with the current database keeps every plan, meal and completion.
 
 ## CI/CD
 

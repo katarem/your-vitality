@@ -12,6 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -58,6 +59,27 @@ class ProfileViewModelTest {
             assertEquals(2759, viewModel.state.value.targetKcal)
             assertFalse(viewModel.state.value.floorApplied)
             assertFalse(viewModel.state.value.errors.hasErrors)
+        }
+
+    @Test
+    fun whileActivityIsMeasuredTheTargetIsTheSedentaryBaseAndFollowsTheTrackingState() =
+        runTest {
+            val measured = MutableStateFlow(true)
+            val viewModel = createViewModel(activityMeasuredChanges = measured)
+
+            viewModel.fillForm(validMaleForm)
+            viewModel.onEvent(ProfileEvent.Save)
+            advanceUntilIdle()
+
+            // BMR 1780 × 1.2 instead of × 1.55 (moderate).
+            assertTrue(viewModel.state.value.activityMeasured)
+            assertEquals(2136, viewModel.state.value.targetKcal)
+
+            measured.value = false
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.activityMeasured)
+            assertEquals(2759, viewModel.state.value.targetKcal)
         }
 
     @Test
@@ -406,10 +428,12 @@ class ProfileViewModelTest {
         now: Instant = Instant.parse("2027-01-04T09:00:00Z"),
         timeZone: TimeZone = TimeZone.of("Europe/Madrid"),
         repository: UserProfileRepository = this.repository,
+        activityMeasuredChanges: Flow<Boolean> = flowOf(false),
     ) = ProfileViewModel(
         repository = repository,
         clock = FixedClock(now),
         timeZoneProvider = TimeZoneProvider { timeZone },
+        activityMeasuredChanges = activityMeasuredChanges,
     )
 
     private fun ProfileViewModel.fillForm(form: ProfileForm) {

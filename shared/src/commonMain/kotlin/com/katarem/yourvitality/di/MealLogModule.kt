@@ -15,7 +15,13 @@ val mealLogModule =
         single<MealEntryDao> { get<YourVitalityDatabase>().mealEntryDao() }
         single<MealLogRepository> { RoomMealLogRepository(dao = get(), clock = get()) }
         viewModel {
-            MealLogViewModel(repository = get(), profileRepository = get(), clock = get(), timeZoneProvider = get())
+            MealLogViewModel(
+                repository = get(),
+                profileRepository = get(),
+                activityReader = get(),
+                clock = get(),
+                timeZoneProvider = get(),
+            )
         }
         // The form's target (new entry for a day, or an existing entry) is passed with `parametersOf(target)`.
         viewModel { params -> MealEntryEditorViewModel(target = params.get(), repository = get()) }

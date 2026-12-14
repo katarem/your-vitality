@@ -118,6 +118,7 @@ fun HomeContent(
                 onMarkWorkoutDone = onMarkWorkoutDone,
                 onUndoWorkoutDone = onUndoWorkoutDone,
             )
+            TodaysStepsSection(state = state, onOpenProfile = onSetUpProfile)
             if (state.caloriesStorageError) {
                 Text(
                     text = stringResource(Res.string.home_calories_storage_error),

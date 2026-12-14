@@ -17,6 +17,7 @@ object ProfileTags {
     const val SAVE = "profile_save"
     const val TARGET = "profile_target"
     const val FLOOR_NOTICE = "profile_floor_notice"
+    const val ACTIVITY_MEASURED_NOTICE = "profile_activity_measured_notice"
     const val STORAGE_ERROR = "profile_storage_error"
 
     /** `profile_sex_male`, `profile_sex_female`. */

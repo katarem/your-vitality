@@ -2,11 +2,13 @@ package com.katarem.yourvitality.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.katarem.yourvitality.domain.profile.ActivityLevel
 import com.katarem.yourvitality.domain.profile.AgeCalculator
 import com.katarem.yourvitality.domain.profile.CalorieTargetCalculator
 import com.katarem.yourvitality.domain.profile.UserProfile
 import com.katarem.yourvitality.domain.profile.UserProfileRepository
 import com.katarem.yourvitality.platform.TimeZoneProvider
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,16 +21,36 @@ import kotlinx.datetime.toLocalDateTime
 import okio.IOException
 import kotlin.time.Clock
 
+/**
+ * The profile form and the target of the saved profile. While activity is measured ([activityMeasuredChanges], step
+ * tracking active) the target shown is the base target, with the sedentary factor instead of the activity level,
+ * to which each day adds its measured activity.
+ */
 class ProfileViewModel(
     private val repository: UserProfileRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    private val activityMeasuredChanges: Flow<Boolean>,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = mutableState.asStateFlow()
 
+    // The last saved profile, whose target is recomputed when activity starts or stops being measured.
+    private var savedProfile: UserProfile? = null
+
     init {
         loadSavedProfile()
+        viewModelScope.launch {
+            // Without a logger, a failure to read the tracking settings keeps the target of the profile alone.
+            activityMeasuredChanges
+                .catch { error -> if (error !is IOException) throw error }
+                .collect { measured ->
+                    mutableState.update { current ->
+                        val withMode = current.copy(activityMeasured = measured)
+                        savedProfile?.let { withMode.withTargetOf(it) } ?: withMode
+                    }
+                }
+        }
     }
 
     fun onEvent(event: ProfileEvent) {
@@ -87,7 +109,10 @@ class ProfileViewModel(
                     mutableState.update { it.copy(storageError = true) }
                     emit(null)
                 }.firstOrNull()
-                ?.let { profile -> mutableState.update { it.withProfile(profile) } }
+                ?.let { profile ->
+                    savedProfile = profile
+                    mutableState.update { it.withProfile(profile) }
+                }
         }
     }
 
@@ -107,6 +132,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             try {
                 repository.save(profile)
+                savedProfile = profile
                 mutableState.update { it.withTargetOf(profile).copy(isSaving = false) }
             } catch (error: IOException) {
                 mutableState.update { it.copy(isSaving = false, storageError = true) }
@@ -152,6 +178,7 @@ class ProfileViewModel(
             CalorieTargetCalculator.dailyTarget(
                 profile = profile,
                 ageYears = AgeCalculator.ageInYears(profile.birthDate, today()),
+                activityLevel = if (activityMeasured) ActivityLevel.SEDENTARY else profile.activityLevel,
             )
         return copy(targetKcal = target.kcal, floorApplied = target.floorApplied)
     }

@@ -220,4 +220,31 @@
         <item quantity="one">%1$d exercise today</item>
         <item quantity="other">%1$d exercises today</item>
     </plurals>
+
+    <string name="profile_base_target_label">Base daily target (before activity)</string>
+    <string name="profile_activity_measured_notice">Not used while step counting is on: your target uses the sedentary level and adds the steps and workouts you actually do each day.</string>
+
+    <string name="steps_title">Activity tracking</string>
+    <string name="steps_enabled_label">Count my steps</string>
+    <string name="steps_explanation">Counted with your phone's step counter, on the phone only. While it is on, your daily calorie target adds the calories burned by your steps and completed workouts.</string>
+    <string name="steps_no_sensor">This phone has no step counter, so steps cannot be counted.</string>
+    <string name="steps_permission_denied">Your Vitality may not read your physical activity, so steps cannot be counted. Allow it in the system settings.</string>
+    <string name="steps_open_settings">Open settings</string>
+    <string name="steps_goal_label">Daily step goal</string>
+    <string name="steps_goal_save">Save</string>
+    <string name="steps_goal_saved">Step goal saved.</string>
+    <string name="steps_error_invalid_whole_number">Enter a whole number</string>
+    <string name="steps_error_out_of_range">The goal must be between 1000 and 50000 steps</string>
+    <string name="steps_storage_error">Your activity settings could not be read or saved. Please try again.</string>
+
+    <string name="home_todays_steps">Today's steps</string>
+    <string name="home_steps_progress">%1$d / %2$d steps</string>
+    <string name="home_steps_blocked">Steps cannot be counted: Your Vitality may not read your physical activity on this phone.</string>
+    <string name="home_steps_open_profile">Check in Profile</string>
+    <string name="home_steps_storage_error">Your steps could not be read. Please try again.</string>
+
+    <plurals name="meal_summary_activity_breakdown">
+        <item quantity="one">Base %1$d + activity %2$d kcal · %3$d step</item>
+        <item quantity="other">Base %1$d + activity %2$d kcal · %3$d steps</item>
+    </plurals>
 </resources>

@@ -2,6 +2,9 @@ package com.katarem.yourvitality.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.katarem.yourvitality.domain.activity.DailyActivityReader
+import com.katarem.yourvitality.domain.activity.DailyStepsRepository
+import com.katarem.yourvitality.domain.activity.StepTracking
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.domain.meal.MealLogRepository
 import com.katarem.yourvitality.domain.profile.UserProfileRepository
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,17 +36,23 @@ import okio.IOException
 import kotlin.time.Clock
 
 /**
- * Shows today's workout of the active plan with the workout streak and this week's training days, and today's
- * calorie balance, where "today" is the date in the user's current time zone. Everything is recomputed whenever its
- * data change and whenever the screen is resumed ([onScreenResumed]), so reopening the app on another day or in
- * another time zone shows that day. A midnight passing while Home stays visible is not picked up; marking the workout
- * as done then still records the day Home shows.
+ * Shows today's workout of the active plan with the workout streak and this week's training days, today's steps
+ * against the daily goal while step counting is on, and today's calorie balance (with the measured activity while
+ * step counting is active), where "today" is the date in the user's current time zone. Everything is recomputed
+ * whenever its data change and whenever the screen is resumed ([onScreenResumed]), so reopening the app on another
+ * day or in another time zone shows that day. A midnight passing while Home stays visible is not picked up; marking
+ * the workout as done then still records the day Home shows. Each card reads its own sources, hence the many
+ * collaborators.
  */
+@Suppress("LongParameterList")
 class HomeViewModel(
     private val repository: WorkoutPlanRepository,
     private val completionRepository: WorkoutCompletionRepository,
     private val mealLogRepository: MealLogRepository,
     private val profileRepository: UserProfileRepository,
+    private val stepTracking: StepTracking,
+    private val stepsRepository: DailyStepsRepository,
+    private val activityReader: DailyActivityReader,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
 ) : ViewModel() {
@@ -55,9 +65,11 @@ class HomeViewModel(
     // Bumped on resume after a read failure, so the card reads again instead of staying in error.
     private val workoutRetries = MutableStateFlow(0)
     private val caloriesRetries = MutableStateFlow(0)
+    private val stepsRetries = MutableStateFlow(0)
 
     init {
         observeTodaysWorkout()
+        observeTodaysSteps()
         observeTodaysCalories()
     }
 
@@ -66,6 +78,9 @@ class HomeViewModel(
         today.value = currentDate()
         if (state.value.storageError) workoutRetries.update { it + 1 }
         if (state.value.caloriesStorageError) caloriesRetries.update { it + 1 }
+        if (state.value.stepsStorageError) stepsRetries.update { it + 1 }
+        // The permission may have been allowed or revoked in the system settings meanwhile.
+        stepTracking.refreshPermission()
         // The error belongs to a tap made before leaving Home; it is not shown again on return.
         mutableState.update { it.copy(completionSaveError = false) }
     }
@@ -154,8 +169,15 @@ class HomeViewModel(
             combine(today, caloriesRetries) { date, _ -> date }
                 .flatMapLatest { date ->
                     // Caught per read, so a later date change or retry reads again after a failure.
-                    combine(mealLogRepository.entriesOn(date), profileRepository.profile) { entries, profile ->
-                        TodaysCaloriesUi(date = date, summary = DailyCalorieSummary.of(entries, profile, date))
+                    combine(
+                        mealLogRepository.entriesOn(date),
+                        profileRepository.profile,
+                        activityReader.activityOn(date),
+                    ) { entries, profile, activity ->
+                        TodaysCaloriesUi(
+                            date = date,
+                            summary = DailyCalorieSummary.of(entries, profile, date, activity),
+                        )
                     }.map<TodaysCaloriesUi, TodaysCaloriesUi?> { it }
                         .catch { error ->
                             if (error !is IOException) throw error
@@ -167,6 +189,54 @@ class HomeViewModel(
                     }
                 }
         }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeTodaysSteps() {
+        viewModelScope.launch {
+            combine(today, stepsRetries) { date, _ -> date }
+                .flatMapLatest { date ->
+                    // Caught per read, so a later date change or retry reads again after a failure.
+                    stepTracking.status
+                        .flatMapLatest { status ->
+                            when {
+                                !status.settings.enabled -> {
+                                    flowOf(StepsLoad.Loaded(null))
+                                }
+
+                                !status.isActive -> {
+                                    flowOf(StepsLoad.Loaded(TodaysStepsUi.Blocked))
+                                }
+
+                                else -> {
+                                    stepsRepository.stepsOn(date).map { steps ->
+                                        StepsLoad.Loaded(
+                                            TodaysStepsUi.Counting(steps = steps, goal = status.settings.dailyGoal),
+                                        )
+                                    }
+                                }
+                            }
+                        }.catch<StepsLoad> { error ->
+                            if (error !is IOException) throw error
+                            emit(StepsLoad.Failed)
+                        }
+                }.collect { load ->
+                    mutableState.update {
+                        when (load) {
+                            is StepsLoad.Loaded -> it.copy(todaysSteps = load.steps, stepsStorageError = false)
+                            StepsLoad.Failed -> it.copy(todaysSteps = null, stepsStorageError = true)
+                        }
+                    }
+                }
+        }
+    }
+
+    private sealed interface StepsLoad {
+        data class Loaded(
+            val steps: TodaysStepsUi?,
+        ) : StepsLoad
+
+        data object Failed : StepsLoad
     }
 
     private fun currentDate(): LocalDate = clock.now().toLocalDateTime(timeZoneProvider.current()).date

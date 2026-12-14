@@ -7,6 +7,8 @@
     <!-- Workout reminders: show the reminder, and schedule it again after a reboot. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Step counting: read the phone's step counter (runtime permission from Android 10). -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
     <application
         android:name=".YourVitalityApplication"
@@ -30,6 +32,17 @@
         <!-- Not exported: system broadcasts still reach it, other apps cannot. -->
         <receiver
             android:name=".data.reminder.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Not exported: system broadcasts still reach it, other apps cannot. -->
+        <receiver
+            android:name=".data.activity.StepReadingReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

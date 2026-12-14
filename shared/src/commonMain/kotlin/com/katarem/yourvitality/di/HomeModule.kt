@@ -12,6 +12,9 @@ val homeModule =
                 completionRepository = get(),
                 mealLogRepository = get(),
                 profileRepository = get(),
+                stepTracking = get(),
+                stepsRepository = get(),
+                activityReader = get(),
                 clock = get(),
                 timeZoneProvider = get(),
             )
