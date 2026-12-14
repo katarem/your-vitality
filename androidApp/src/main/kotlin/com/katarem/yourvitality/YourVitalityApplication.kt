@@ -36,10 +36,12 @@ open class YourVitalityApplication : Application() {
      */
     @Suppress("SwallowedException")
     private fun syncReminderSchedule() {
+        // Resolved now rather than in the coroutine, which may outlive Koin (tests stop it after each test).
         val koin = GlobalContext.get()
+        val reminders = koin.get<WorkoutReminders>()
         koin.get<CoroutineScope>(ApplicationScope).launch {
             try {
-                koin.get<WorkoutReminders>().syncSchedule()
+                reminders.syncSchedule()
             } catch (error: IOException) {
                 // Storage could not be read; the next system event or app start tries again.
             }

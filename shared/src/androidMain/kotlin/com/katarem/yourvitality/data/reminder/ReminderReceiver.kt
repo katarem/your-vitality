@@ -9,7 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import okio.IOException
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import org.koin.core.component.get
 
 /**
  * Handles the reminder alarm and the system events after which a pending alarm is lost or wrong: a reboot, a clock
@@ -20,15 +20,15 @@ import org.koin.core.component.inject
 class ReminderReceiver :
     BroadcastReceiver(),
     KoinComponent {
-    private val reminders: WorkoutReminders by inject()
-    private val applicationScope: CoroutineScope by inject(ApplicationScope)
-
     @Suppress("SwallowedException")
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
         if (intent.action !in HANDLED_ACTIONS) return
+        // Resolved before the coroutine starts, so the work never reaches for Koin after it was stopped.
+        val reminders: WorkoutReminders = get()
+        val applicationScope: CoroutineScope = get(ApplicationScope)
         val pendingResult = goAsync()
         applicationScope.launch {
             try {
