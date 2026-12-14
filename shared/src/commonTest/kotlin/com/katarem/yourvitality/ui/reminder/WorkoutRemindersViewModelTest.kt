@@ -215,6 +215,38 @@ class WorkoutRemindersViewModelTest {
         }
 
     @Test
+    fun aTimePickedRightAfterTurningRemindersOnKeepsThemOn() =
+        runTest {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onEvent(WorkoutRemindersEvent.EnabledChanged(true))
+            viewModel.onEvent(WorkoutRemindersEvent.TimePicked(LocalTime(7, 15)))
+            advanceUntilIdle()
+
+            assertEquals(
+                WorkoutReminderSettings(enabled = true, time = LocalTime(7, 15)),
+                settingsRepository.stored.value,
+            )
+        }
+
+    @Test
+    fun theBlockedHintStaysWhenTheTimeIsChangedAfterADenial() =
+        runTest {
+            permission.granted = false
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+            viewModel.onEvent(WorkoutRemindersEvent.EnabledChanged(true))
+            viewModel.onEvent(WorkoutRemindersEvent.PermissionRequestFinished)
+
+            viewModel.onEvent(WorkoutRemindersEvent.TimePicked(LocalTime(7, 15)))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.showNotificationsBlocked)
+            assertFalse(viewModel.state.value.enabled)
+        }
+
+    @Test
     fun aSaveFailureIsShown() =
         runTest {
             settingsRepository.failOnSave = true
@@ -225,6 +257,7 @@ class WorkoutRemindersViewModelTest {
             advanceUntilIdle()
 
             assertTrue(viewModel.state.value.showStorageError)
+            // Back to what is stored.
             assertFalse(viewModel.state.value.enabled)
         }
 

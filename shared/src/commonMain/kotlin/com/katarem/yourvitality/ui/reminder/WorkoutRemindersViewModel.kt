@@ -123,18 +123,29 @@ class WorkoutRemindersViewModel(
         }
     }
 
+    /**
+     * Shows [settings] at once, so a second change made before storage answers builds on this one, and goes back to
+     * the previous settings if they cannot be saved.
+     */
     private fun save(settings: WorkoutReminderSettings) {
+        val previous = currentSettings()
+        val granted = permission.isGranted()
         mutableState.update {
+            val turnedOff = it.enabled && !settings.enabled
             it.copy(
+                enabled = settings.enabled,
+                time = settings.time,
                 showStorageError = false,
-                showNotificationsBlocked = settings.enabled && !permission.isGranted(),
+                showNotificationsBlocked = !granted && !turnedOff && (settings.enabled || it.showNotificationsBlocked),
             )
         }
         viewModelScope.launch {
             try {
                 reminders.update(settings)
             } catch (error: IOException) {
-                mutableState.update { it.copy(showStorageError = true) }
+                mutableState.update {
+                    it.copy(enabled = previous.enabled, time = previous.time, showStorageError = true)
+                }
             }
         }
     }
