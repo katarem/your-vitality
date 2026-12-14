@@ -16,6 +16,7 @@ class FakeWorkoutReminderSettingsRepository(
     var lastHandled: LocalDate? = null
     var failOnRead = false
     var failOnSave = false
+    var failOnLastHandled = false
 
     override val settings: Flow<WorkoutReminderSettings> =
         flow {
@@ -28,9 +29,13 @@ class FakeWorkoutReminderSettingsRepository(
         stored.value = settings
     }
 
-    override suspend fun lastHandledDay(): LocalDate? = lastHandled
+    override suspend fun lastHandledDay(): LocalDate? {
+        if (failOnLastHandled) throw IOException("read failed")
+        return lastHandled
+    }
 
     override suspend fun saveLastHandledDay(day: LocalDate) {
+        if (failOnLastHandled) throw IOException("save failed")
         lastHandled = day
     }
 }
@@ -50,8 +55,10 @@ class FakeReminderAlarmScheduler : ReminderAlarmScheduler {
 
 class FakeReminderNotifier : ReminderNotifier {
     val shown = mutableListOf<WorkoutReminder>()
+    var failure: Exception? = null
 
     override suspend fun show(reminder: WorkoutReminder) {
+        failure?.let { throw it }
         shown += reminder
     }
 }

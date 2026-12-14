@@ -183,6 +183,30 @@ class WorkoutRemindersTest {
         }
 
     @Test
+    fun aFailureRecordingTheDayStillSchedulesTheNextReminder() =
+        runTest {
+            reminders.update(enabledAt18)
+            settingsRepository.failOnLastHandled = true
+            clock.now = Instant.parse("2027-01-04T17:00:00Z")
+
+            assertFailsWith<okio.IOException> { reminders.deliverDueReminder() }
+
+            assertEquals(Instant.parse("2027-01-05T17:00:00Z"), scheduler.scheduledAt)
+        }
+
+    @Test
+    fun aFailureShowingTheReminderStillSchedulesTheNextOne() =
+        runTest {
+            reminders.update(enabledAt18)
+            notifier.failure = IllegalStateException("notification failed")
+            clock.now = Instant.parse("2027-01-04T17:00:00Z")
+
+            assertFailsWith<IllegalStateException> { reminders.deliverDueReminder() }
+
+            assertEquals(Instant.parse("2027-01-05T17:00:00Z"), scheduler.scheduledAt)
+        }
+
+    @Test
     fun aSettingsReadFailurePropagates() =
         runTest {
             settingsRepository.failOnRead = true

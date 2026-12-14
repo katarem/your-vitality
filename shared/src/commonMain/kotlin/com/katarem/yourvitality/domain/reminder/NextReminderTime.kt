@@ -23,13 +23,8 @@ object NextReminderTime {
     ): Instant {
         val today = now.toLocalDateTime(timeZone).date
         val todaysReminder = reminderOn(today, timeZone, time)
-        return if (todaysReminder >
-            now
-        ) {
-            todaysReminder
-        } else {
-            reminderOn(today.plus(DatePeriod(days = 1)), timeZone, time)
-        }
+        if (todaysReminder > now) return todaysReminder
+        return reminderOn(today.plus(DatePeriod(days = 1)), timeZone, time)
     }
 
     /** The instant at which the reminder of [day] is due. */

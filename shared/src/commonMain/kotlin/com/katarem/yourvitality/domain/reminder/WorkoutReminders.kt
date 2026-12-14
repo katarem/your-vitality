@@ -58,8 +58,12 @@ class WorkoutReminders(
     suspend fun deliverDueReminder() =
         lock.withLock {
             val settings = settingsRepository.settings.first()
-            if (settings.enabled && isDueToday(settings)) remindForToday()
-            schedule(settings)
+            try {
+                if (settings.enabled && isDueToday(settings)) remindForToday()
+            } finally {
+                // The alarm is one-shot: whatever happened today, the next reminder must stay scheduled.
+                schedule(settings)
+            }
         }
 
     @Suppress("SwallowedException")
