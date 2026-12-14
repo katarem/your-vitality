@@ -109,7 +109,10 @@ class ProfileViewModel(
                     mutableState.update { it.copy(storageError = true) }
                     emit(null)
                 }.firstOrNull()
-                ?.let { profile -> mutableState.update { it.withProfile(profile) } }
+                ?.let { profile ->
+                    savedProfile = profile
+                    mutableState.update { it.withProfile(profile) }
+                }
         }
     }
 
@@ -129,6 +132,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             try {
                 repository.save(profile)
+                savedProfile = profile
                 mutableState.update { it.withTargetOf(profile).copy(isSaving = false) }
             } catch (error: IOException) {
                 mutableState.update { it.copy(isSaving = false, storageError = true) }
@@ -170,7 +174,6 @@ class ProfileViewModel(
         ).withTargetOf(profile)
 
     private fun ProfileUiState.withTargetOf(profile: UserProfile): ProfileUiState {
-        savedProfile = profile
         val target =
             CalorieTargetCalculator.dailyTarget(
                 profile = profile,

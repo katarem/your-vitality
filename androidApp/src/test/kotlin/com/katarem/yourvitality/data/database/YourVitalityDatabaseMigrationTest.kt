@@ -42,9 +42,9 @@ import kotlin.time.Instant
 
 /**
  * An install that still has an older database (v1: workout plans only; v2: plans and the meal log; v3: plus the
- * workout completions) is upgraded to the current version without losing data. Each old file is built from its committed `<version>.json`, the single source
- * of truth of that schema; opening it with the current database runs the migrations and Room's schema validation, so
- * a wrong migration fails here.
+ * workout completions) is upgraded to the current version without losing data. Each old file is built from its
+ * committed `<version>.json`, the single source of truth of that schema; opening it with the current database runs
+ * the migrations and Room's schema validation, so a wrong migration fails here.
  */
 @RunWith(RobolectricTestRunner::class)
 class YourVitalityDatabaseMigrationTest {

@@ -154,6 +154,23 @@ class StepTrackingViewModelTest {
         }
 
     @Test
+    fun theGoalLimitsAreAccepted() =
+        runTest {
+            val fixture = StepTrackingFixture()
+            val viewModel = createViewModel(fixture)
+            advanceUntilIdle()
+
+            listOf(1_000, 50_000).forEach { goal ->
+                viewModel.onEvent(StepTrackingEvent.GoalChanged(goal.toString()))
+                viewModel.onEvent(StepTrackingEvent.SaveGoal)
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.goalError)
+                assertEquals(goal, fixture.settingsRepository.stored.value.dailyGoal)
+            }
+        }
+
+    @Test
     fun anInvalidGoalShowsAnErrorAndIsNotSaved() =
         runTest {
             val fixture = StepTrackingFixture()

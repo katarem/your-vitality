@@ -159,8 +159,11 @@ class StepTrackingTest {
                     sensor = FakeStepSensor(current = reading(9_000)),
                 )
 
+            fixture.stepsRepository.lastReading = reading(1_000)
+
             fixture.stepTracking.recordScheduledReading()
 
+            // The steps taken while blocked must not be credited when counting resumes, so the baseline is dropped.
             assertEquals(emptyMap(), fixture.stepsRepository.steps.value)
             assertNull(fixture.stepsRepository.lastReading)
             assertEquals(Instant.parse("2027-01-04T22:50:00Z"), fixture.scheduler.scheduledAt)
@@ -183,6 +186,68 @@ class StepTrackingTest {
 
             assertEquals(1, errors)
             assertEquals(mapOf(monday to 200), fixture.stepsRepository.steps.value)
+        }
+
+    @Test
+    fun stepsTakenWhileThePermissionWasRevokedAreNotCreditedWhenItIsGrantedAgain() =
+        runTest {
+            val fixture = StepTrackingFixture(settings = on, sensor = FakeStepSensor(current = reading(1_000)))
+            backgroundScope.launch { fixture.stepTracking.recordWhileActive(onStorageError = {}) }
+            runCurrent()
+            fixture.sensor.emit(reading(1_500))
+            runCurrent()
+
+            fixture.permission.granted = false
+            fixture.stepTracking.refreshPermission()
+            runCurrent()
+            fixture.sensor.current = reading(9_000)
+            fixture.permission.granted = true
+            fixture.stepTracking.refreshPermission()
+            runCurrent()
+            fixture.sensor.emit(reading(9_100))
+            runCurrent()
+
+            assertEquals(mapOf(monday to 600), fixture.stepsRepository.steps.value)
+        }
+
+    @Test
+    fun aDailyAlarmArrivingAfterMidnightCreditsTheDayItWasDueOn() =
+        runTest {
+            val fixture = StepTrackingFixture(settings = on)
+            fixture.stepsRepository.lastReading = reading(2_000)
+            fixture.sensor.current = reading(9_000)
+            // Due Monday 23:50 in Madrid, delivered Tuesday 00:40.
+            fixture.clock.now = Instant.parse("2027-01-04T23:40:00Z")
+
+            fixture.stepTracking.recordScheduledReading(dueAt = Instant.parse("2027-01-04T22:50:00Z"))
+
+            assertEquals(mapOf(monday to 7_000), fixture.stepsRepository.steps.value)
+            assertEquals(Instant.parse("2027-01-05T22:50:00Z"), fixture.scheduler.scheduledAt)
+        }
+
+    @Test
+    fun aDueTimeAheadOfTheClockCreditsToday() =
+        runTest {
+            val fixture = StepTrackingFixture(settings = on)
+            fixture.stepsRepository.lastReading = reading(2_000)
+            fixture.sensor.current = reading(2_500)
+
+            // The clock was moved back after the alarm was set: the due day has not started yet.
+            fixture.stepTracking.recordScheduledReading(dueAt = Instant.parse("2027-01-05T22:50:00Z"))
+
+            assertEquals(mapOf(monday to 500), fixture.stepsRepository.steps.value)
+        }
+
+    @Test
+    fun settingsThatCannotBeReadAreReportedInsteadOfFailingTheRecording() =
+        runTest {
+            val fixture = StepTrackingFixture(settings = on)
+            fixture.settingsRepository.failOnRead = true
+            var errors = 0
+
+            fixture.stepTracking.recordWhileActive(onStorageError = { errors++ })
+
+            assertEquals(1, errors)
         }
 
     @Test

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import com.katarem.yourvitality.MainActivity
 import com.katarem.yourvitality.TestYourVitalityApplication
+import com.katarem.yourvitality.data.activity.StepIntents
 import com.katarem.yourvitality.data.activity.StepReadingReceiver
 import com.katarem.yourvitality.domain.activity.DailyStepsRepository
 import com.katarem.yourvitality.domain.activity.StepTracking
@@ -141,6 +142,9 @@ class StepTrackingFlowTest {
         composeRule.waitUntilExactlyOneExists(hasText("Base 1542 + activity 204 kcal · 10000 steps"))
         composeRule.onNodeWithTag(MealTags.TARGET).assertTextEquals("1746 kcal")
 
+        composeRule.onNodeWithTag("nav_meals").performClick()
+        composeRule.waitUntilExactlyOneExists(hasText("Base 1542 + activity 204 kcal · 10000 steps"))
+
         composeRule.onNodeWithTag("nav_profile").performClick()
         composeRule.waitUntilExactlyOneExists(hasTestTag(ProfileTags.ACTIVITY_MEASURED_NOTICE))
         composeRule.onNodeWithTag(ProfileTags.TARGET).performScrollTo().assertTextEquals("1542 kcal/day")
@@ -157,6 +161,10 @@ class StepTrackingFlowTest {
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         assertTrue(alarm.isAllowWhileIdle)
         assertEquals(Instant.parse("2027-01-04T22:50:00Z"), alarm.triggerInstant())
+        // The alarm carries the instant it is due, so a late delivery still credits that day.
+        val alarmIntent = shadowOf(alarm.operation).savedIntent
+        assertEquals(StepIntents.ACTION_STEP_READING_DUE, alarmIntent.action)
+        assertEquals(alarm.triggerAtMs, alarmIntent.getLongExtra(StepIntents.EXTRA_DUE_AT_EPOCH_MS, 0))
 
         onBackgroundThread { stepTracking().update(StepTrackingSettings(enabled = false, dailyGoal = 8_000)) }
 
@@ -180,6 +188,32 @@ class StepTrackingFlowTest {
         awaitCondition { onBackgroundThread { stepsOn(monday) } == 300 }
         awaitCondition { shadowOf(sensorManager).listeners.isEmpty() }
         assertEquals(Instant.parse("2027-01-04T22:50:00Z"), alarms(application).single().triggerInstant())
+    }
+
+    @Test
+    fun aDailyReadingDeliveredAfterMidnightCreditsTheDayItWasDueOn() {
+        addStepCounter()
+        grantActivityRecognition()
+        onBackgroundThread { stepTracking().update(StepTrackingSettings(enabled = true, dailyGoal = 8_000)) }
+        sendBootCompleted()
+        sendStepCounter(4_000f)
+        awaitCondition { shadowOf(sensorManager).listeners.isEmpty() }
+        // Tuesday 00:40 in Madrid; the alarm was due on Monday at 23:50.
+        application.now = Instant.parse("2027-01-04T23:40:00Z")
+
+        application.sendBroadcast(
+            Intent(application, StepReadingReceiver::class.java)
+                .setAction(StepIntents.ACTION_STEP_READING_DUE)
+                .putExtra(
+                    StepIntents.EXTRA_DUE_AT_EPOCH_MS,
+                    Instant.parse("2027-01-04T22:50:00Z").toEpochMilliseconds(),
+                ),
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+        sendStepCounter(6_500f)
+
+        awaitCondition { onBackgroundThread { stepsOn(monday) } == 2_500 }
+        assertEquals(0, onBackgroundThread { stepsOn(LocalDate(2027, 1, 5)) })
     }
 
     @Test
