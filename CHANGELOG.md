@@ -1,3 +1,14 @@
+## [1.5.0](https://github.com/katarem/your-vitality/compare/v1.4.0...v1.5.0) (2026-12-14)
+
+### Features
+
+* **home:** mark today's workout as done and show the real streak ([e61401d](https://github.com/katarem/your-vitality/commit/e61401d225dd9f3387a0445d25f507d8cdc02b39))
+* **workout:** store workout completions in database version 3 ([a88a384](https://github.com/katarem/your-vitality/commit/a88a384db4dfe264cdaef3b1d4ed3006eb7bd864))
+
+### Bug Fixes
+
+* **home:** fit seven training days in the week row and retry failed reads ([3b2eafc](https://github.com/katarem/your-vitality/commit/3b2eafc6de7819a0af2f61f6b739c142dd78d077))
+
 ## [1.4.0](https://github.com/katarem/your-vitality/compare/v1.3.0...v1.4.0) (2026-12-14)
 
 ### Features
