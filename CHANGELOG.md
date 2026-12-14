@@ -1,3 +1,14 @@
+## [1.6.0](https://github.com/katarem/your-vitality/compare/v1.5.0...v1.6.0) (2026-12-14)
+
+### Features
+
+* **activity:** count steps and add measured activity to the calorie target ([22fbdc5](https://github.com/katarem/your-vitality/commit/22fbdc553a4e1674eb4b734f91b7d1be9f39e3cf))
+* **activity:** store daily steps in database version 4 ([b2869bb](https://github.com/katarem/your-vitality/commit/b2869bbf9894bcb4a8f5164bfa3b268aadc0f9bc))
+
+### Bug Fixes
+
+* **activity:** credit late readings to their day and skip steps taken while blocked ([4111f82](https://github.com/katarem/your-vitality/commit/4111f82f5a4f531e8abe21aefe34f25f222c8147))
+
 ## [1.5.0](https://github.com/katarem/your-vitality/compare/v1.4.0...v1.5.0) (2026-12-14)
 
 ### Features
