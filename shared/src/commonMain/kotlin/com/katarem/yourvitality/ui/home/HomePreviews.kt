@@ -7,6 +7,7 @@ import com.katarem.yourvitality.domain.workout.TrainingDayProgress
 import com.katarem.yourvitality.domain.workout.TrainingDayStatus
 import com.katarem.yourvitality.ui.theme.YourVitalityTheme
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -45,8 +46,14 @@ private val previewTraining =
 @Composable
 private fun HomeContentTrainingPreview() {
     YourVitalityTheme(darkTheme = false) {
-        HomeContent(state = previewTraining, onCreatePlan = {
-        }, onLogMeal = {}, onSetUpProfile = {}, onMarkWorkoutDone = {}, onUndoWorkoutDone = {})
+        HomeContent(
+            state = previewTraining,
+            onCreatePlan = {},
+            onLogMeal = {},
+            onSetUpProfile = {},
+            onMarkWorkoutDone = {},
+            onUndoWorkoutDone = {},
+        )
     }
 }
 
@@ -54,8 +61,14 @@ private fun HomeContentTrainingPreview() {
 @Composable
 private fun HomeContentTrainingDarkPreview() {
     YourVitalityTheme(darkTheme = true) {
-        HomeContent(state = previewTraining, onCreatePlan = {
-        }, onLogMeal = {}, onSetUpProfile = {}, onMarkWorkoutDone = {}, onUndoWorkoutDone = {})
+        HomeContent(
+            state = previewTraining,
+            onCreatePlan = {},
+            onLogMeal = {},
+            onSetUpProfile = {},
+            onMarkWorkoutDone = {},
+            onUndoWorkoutDone = {},
+        )
     }
 }
 
@@ -70,6 +83,31 @@ private fun HomeContentWorkoutDonePreview() {
                     todaysWorkout = training.copy(isCompleted = true),
                     progress = previewProgress.copy(streakDays = 5),
                 ),
+            onCreatePlan = {},
+            onLogMeal = {},
+            onSetUpProfile = {},
+            onMarkWorkoutDone = {},
+            onUndoWorkoutDone = {},
+        )
+    }
+}
+
+@Preview(widthDp = 320)
+@Composable
+private fun HomeContentSevenTrainingDaysPreview() {
+    val week =
+        (4..10).map { day ->
+            val status =
+                when {
+                    day < 6 -> TrainingDayStatus.DONE
+                    day == 6 -> TrainingDayStatus.MISSED
+                    else -> TrainingDayStatus.PENDING
+                }
+            TrainingDayProgress(LocalDate(2027, 1, day), status)
+        }
+    YourVitalityTheme(darkTheme = false) {
+        HomeContent(
+            state = previewTraining.copy(progress = previewProgress.copy(thisWeek = week.toPersistentList())),
             onCreatePlan = {},
             onLogMeal = {},
             onSetUpProfile = {},

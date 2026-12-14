@@ -3,7 +3,9 @@ package com.katarem.yourvitality
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.katarem.yourvitality.domain.workout.Exercise
 import com.katarem.yourvitality.domain.workout.ExerciseLoad
 import com.katarem.yourvitality.domain.workout.TrainingDay
@@ -66,7 +69,7 @@ class WorkoutProgressFlowTest {
         savePlan(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)
         await(hasTestTag(HomeTags.MARK_DONE))
         composeRule.onNodeWithTag(HomeTags.STREAK).assert(hasText("Current streak: 0 days"))
-        await(hasContentDescription("Mon: pending"))
+        await(hasContentDescription("Monday: pending"))
         composeRule.onNodeWithText("0 of 2 training days done").performScrollTo().assertIsDisplayed()
 
         clickTag(HomeTags.MARK_DONE)
@@ -74,8 +77,8 @@ class WorkoutProgressFlowTest {
         await(hasTestTag(HomeTags.WORKOUT_DONE) and hasText("Workout done. Well done!"))
         composeRule.onNodeWithTag(HomeTags.MARK_DONE).assertDoesNotExist()
         await(hasTestTag(HomeTags.STREAK) and hasText("Current streak: 1 day"))
-        await(hasContentDescription("Mon: done"))
-        await(hasContentDescription("Wed: pending"))
+        await(hasContentDescription("Monday: done"))
+        await(hasContentDescription("Wednesday: pending"))
         composeRule.onNodeWithText("1 of 2 training days done").performScrollTo().assertIsDisplayed()
         assertEquals(setOf(MONDAY), onBackgroundThread { completionRepository().completedDates.first() })
 
@@ -97,7 +100,7 @@ class WorkoutProgressFlowTest {
         await(hasTestTag(HomeTags.MARK_DONE))
         composeRule.onNodeWithTag(HomeTags.WORKOUT_DONE).assertDoesNotExist()
         await(hasTestTag(HomeTags.STREAK) and hasText("Current streak: 0 days"))
-        await(hasContentDescription("Mon: pending"))
+        await(hasContentDescription("Monday: pending"))
         assertEquals(emptySet<LocalDate>(), onBackgroundThread { completionRepository().completedDates.first() })
     }
 
@@ -108,9 +111,26 @@ class WorkoutProgressFlowTest {
         await(hasText("Rest day"))
 
         await(hasTestTag(HomeTags.STREAK) and hasText("Current streak: 0 days"))
-        await(hasContentDescription("Tue: pending"))
-        await(hasContentDescription("Thu: pending"))
+        await(hasContentDescription("Tuesday: pending"))
+        await(hasContentDescription("Thursday: pending"))
         composeRule.onNodeWithTag(HomeTags.MARK_DONE).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp")
+    fun aSevenDayPlanFitsEveryDayOfTheWeekOnANarrowPhone() {
+        savePlan(*DayOfWeek.entries.toTypedArray())
+        await(hasContentDescription("Sunday: pending"))
+
+        DayOfWeek.entries.forEach { dayOfWeek ->
+            val name = dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
+            composeRule
+                .onNode(hasContentDescription("$name: pending"))
+                .performScrollTo()
+                .assertIsDisplayed()
+                .assertWidthIsAtLeast(MIN_BADGE_SIZE)
+                .assertHeightIsAtLeast(MIN_BADGE_SIZE)
+        }
     }
 
     @Test
@@ -125,7 +145,7 @@ class WorkoutProgressFlowTest {
         await(hasText("Entrenamiento hecho. ¡Buen trabajo!"))
         await(hasTestTag(HomeTags.STREAK) and hasText("Racha actual: 1 día"))
         await(hasText("Esta semana"))
-        await(hasContentDescription("Lun: hecho"))
+        await(hasContentDescription("Lunes: hecho"))
     }
 
     private fun savePlan(vararg weekdays: DayOfWeek) {
@@ -163,6 +183,7 @@ class WorkoutProgressFlowTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 5_000L
+        val MIN_BADGE_SIZE = 32.dp
         val MONDAY = LocalDate(2027, 1, 4)
     }
 }

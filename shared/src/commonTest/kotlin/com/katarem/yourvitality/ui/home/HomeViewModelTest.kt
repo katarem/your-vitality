@@ -220,6 +220,40 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun theWorkoutCardRecoversOnTheNextResumeAfterAReadFailure() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository().apply { failOnRead = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.storageError)
+
+            completions.failOnRead = false
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertFalse(state.storageError)
+            assertEquals(listOf("Squat", "Push-up"), viewModel.exerciseNames())
+            assertEquals(0, state.progress?.streakDays)
+        }
+
+    @Test
+    fun resumingHomeClearsAFailedSaveError() =
+        runTest {
+            val completions = FakeWorkoutCompletionRepository().apply { failOnWrite = true }
+            val viewModel = createViewModel(repositoryWith(fullBody), completionRepository = completions)
+            advanceUntilIdle()
+            viewModel.onMarkWorkoutDone()
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.completionSaveError)
+
+            viewModel.onScreenResumed()
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.completionSaveError)
+        }
+
+    @Test
     fun markingTheWorkoutDoneRecordsTodayAndUpdatesTheCardTheStreakAndTheWeek() =
         runTest {
             val completions = FakeWorkoutCompletionRepository()

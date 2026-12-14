@@ -52,7 +52,8 @@ class HomeViewModel(
     // Only emits when the date actually changes, so resuming on the same day does not recompute anything.
     private val today = MutableStateFlow(currentDate())
 
-    // Bumped on resume after a calories read failure, so the card reads again instead of staying in error.
+    // Bumped on resume after a read failure, so the card reads again instead of staying in error.
+    private val workoutRetries = MutableStateFlow(0)
     private val caloriesRetries = MutableStateFlow(0)
 
     init {
@@ -63,7 +64,10 @@ class HomeViewModel(
     /** Called each time Home becomes visible again (tab re-entry, app back from background). */
     fun onScreenResumed() {
         today.value = currentDate()
+        if (state.value.storageError) workoutRetries.update { it + 1 }
         if (state.value.caloriesStorageError) caloriesRetries.update { it + 1 }
+        // The error belongs to a tap made before leaving Home; it is not shown again on return.
+        mutableState.update { it.copy(completionSaveError = false) }
     }
 
     /** Records today's workout as completed. */
@@ -89,33 +93,35 @@ class HomeViewModel(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeTodaysWorkout() {
         viewModelScope.launch {
-            combine(repository.plans, completionRepository.completedDates, today) { plans, completedDates, date ->
-                WorkoutOverview(
-                    todaysWorkout =
-                        TodaysWorkoutResolver
-                            .resolve(
-                                plans,
-                                date,
-                            ).toUi(isCompleted = date in completedDates),
-                    progress = plans.progressOn(date, completedDates),
-                )
-            }.catch { error ->
-                if (error !is IOException) throw error
-                mutableState.update {
-                    it.copy(isLoading = false, todaysWorkout = null, progress = null, storageError = true)
+            workoutRetries
+                .flatMapLatest {
+                    // Caught per read, so a retry reads again after a failure.
+                    combine(repository.plans, completionRepository.completedDates, today) { plans, completed, date ->
+                        WorkoutOverview(
+                            todaysWorkout =
+                                TodaysWorkoutResolver
+                                    .resolve(plans, date)
+                                    .toUi(isCompleted = date in completed),
+                            progress = plans.progressOn(date, completed),
+                        )
+                    }.map<WorkoutOverview, WorkoutOverview?> { it }
+                        .catch { error ->
+                            if (error !is IOException) throw error
+                            emit(null)
+                        }
+                }.collect { overview ->
+                    mutableState.update {
+                        it.copy(
+                            isLoading = false,
+                            todaysWorkout = overview?.todaysWorkout,
+                            progress = overview?.progress,
+                            storageError = overview == null,
+                        )
+                    }
                 }
-            }.collect { overview ->
-                mutableState.update {
-                    it.copy(
-                        isLoading = false,
-                        todaysWorkout = overview.todaysWorkout,
-                        progress = overview.progress,
-                        storageError = false,
-                    )
-                }
-            }
         }
     }
 

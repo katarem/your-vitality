@@ -53,8 +53,8 @@ is only used to check for and download app updates.
   `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`, used by the workout reminders alone (no exact-alarm permission).
   The profile and the reminder settings are stored in Preferences DataStores in the app private storage
   (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`) and workout plans, their completions and the
-  meal log in an on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is
-  allowed).
+  meal log in an on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup
+  (device-to-device transfer is allowed).
 
 ## Tech stack
 
