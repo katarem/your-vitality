@@ -3,6 +3,7 @@ package com.katarem.yourvitality.ui.meal.log
 import com.katarem.yourvitality.domain.activity.FakeDailyStepsRepository
 import com.katarem.yourvitality.domain.activity.StepTrackingFixture
 import com.katarem.yourvitality.domain.activity.StepTrackingSettings
+import com.katarem.yourvitality.domain.food.FakeFoodRecognizer
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
@@ -232,6 +233,7 @@ class MealLogViewModelTest {
                 MealEntryEditorViewModel(
                     target = MealEntryEditorTarget.New(date = dayView.state.value.date),
                     repository = repository,
+                    foodRecognizer = FakeFoodRecognizer(),
                 )
 
             editor.onEvent(MealEntryEditorEvent.NameChanged("Late snack"))

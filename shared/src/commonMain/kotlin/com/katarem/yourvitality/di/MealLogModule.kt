@@ -29,5 +29,7 @@ val mealLogModule =
             )
         }
         // The form's target (new entry for a day, or an existing entry) is passed with `parametersOf(target)`.
-        viewModel { params -> MealEntryEditorViewModel(target = params.get(), repository = get()) }
+        viewModel { params ->
+            MealEntryEditorViewModel(target = params.get(), repository = get(), foodRecognizer = get())
+        }
     }

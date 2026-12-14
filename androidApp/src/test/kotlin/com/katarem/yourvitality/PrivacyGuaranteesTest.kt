@@ -7,6 +7,7 @@ import android.content.res.XmlResourceParser
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.stopKoin
@@ -15,8 +16,8 @@ import org.robolectric.RuntimeEnvironment
 import org.xmlpull.v1.XmlPullParser
 
 /**
- * The app asks only for the permissions the updater, the workout reminders and step counting need, and keeps
- * personal data out of cloud backups.
+ * The app asks only for the permissions the updater, the workout reminders and step counting need (food photos need
+ * none: the system photo picker and camera app do the work), and keeps personal data out of cloud backups.
  */
 @RunWith(RobolectricTestRunner::class)
 class PrivacyGuaranteesTest {
@@ -65,6 +66,19 @@ class PrivacyGuaranteesTest {
     @Test
     fun stepReadingReceiverIsNotExported() {
         assertFalse(receiverNamed(".StepReadingReceiver").exported)
+    }
+
+    @Test
+    fun foodPhotoProviderIsNotExportedAndOnlyGrantsPerPhotoAccess() {
+        val provider =
+            application.packageManager
+                .getPackageInfo(application.packageName, PackageManager.GET_PROVIDERS)
+                .providers
+                .orEmpty()
+                .single { it.authority == "${application.packageName}.foodphotos" }
+
+        assertFalse(provider.exported)
+        assertTrue(provider.grantUriPermissions)
     }
 
     private fun receiverNamed(suffix: String): ActivityInfo =

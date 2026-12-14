@@ -80,19 +80,29 @@ fun MealEntryEditorScreen(
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) onFinished()
     }
+    val photoLauncher =
+        rememberFoodPhotoLauncher(
+            onPhoto = { viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(it)) },
+            onCameraUnavailable = { viewModel.onEvent(MealEntryEditorEvent.CameraUnavailable) },
+        )
     MealEntryEditorContent(
         state = state,
         modifier = modifier,
         onNavigateUp = onNavigateUp,
+        onTakePhoto = photoLauncher::takePhoto,
+        onChoosePhoto = photoLauncher::choosePhoto,
         onEvent = viewModel::onEvent,
     )
 }
 
+/** [onTakePhoto] and [onChoosePhoto] open the camera app and the photo picker to fill a new entry from a photo. */
 @Composable
 fun MealEntryEditorContent(
     state: MealEntryEditorUiState,
     modifier: Modifier = Modifier,
     onNavigateUp: () -> Unit,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
     Scaffold(
@@ -117,6 +127,8 @@ fun MealEntryEditorContent(
             EditorForm(
                 state = state,
                 dateLabel = dayLabel(date, today = false),
+                onTakePhoto = onTakePhoto,
+                onChoosePhoto = onChoosePhoto,
                 onEvent = onEvent,
                 modifier = bodyModifier,
             )
@@ -173,6 +185,8 @@ private fun EditorForm(
     state: MealEntryEditorUiState,
     dateLabel: String,
     modifier: Modifier = Modifier,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
     Column(
@@ -185,6 +199,14 @@ private fun EditorForm(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.testTag(MealTags.DATE),
         )
+        if (state.isNew) {
+            PhotoRecognitionSection(
+                recognition = state.photoRecognition,
+                onTakePhoto = onTakePhoto,
+                onChoosePhoto = onChoosePhoto,
+                onEvent = onEvent,
+            )
+        }
         OutlinedTextField(
             value = state.name,
             onValueChange = { onEvent(MealEntryEditorEvent.NameChanged(it)) },

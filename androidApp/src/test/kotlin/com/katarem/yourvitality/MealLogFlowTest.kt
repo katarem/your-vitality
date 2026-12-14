@@ -68,8 +68,8 @@ class MealLogFlowTest {
         openMealsTab()
 
         tapAdd(MealType.LUNCH)
-        composeRule.onNodeWithTag(MealTags.type(MealType.LUNCH)).performScrollTo().assertIsSelected()
         composeRule.onNodeWithText("Monday, 4 January").assertIsDisplayed()
+        composeRule.onNodeWithTag(MealTags.type(MealType.LUNCH)).performScrollTo().assertIsSelected()
         fillAndSave(name = "Paella", kcal = "650")
 
         await(hasText("Paella") and isInGroup(MealType.LUNCH))

@@ -28,6 +28,13 @@ object MealTags {
     const val DELETE_CANCEL = "meal_editor_delete_cancel"
     const val EDITOR_STORAGE_ERROR = "meal_editor_storage_error"
 
+    const val PHOTO_TAKE = "meal_photo_take"
+    const val PHOTO_CHOOSE = "meal_photo_choose"
+    const val PHOTO_RECOGNIZING = "meal_photo_recognizing"
+    const val PHOTO_SUGGESTIONS = "meal_photo_suggestions"
+    const val PHOTO_MESSAGE = "meal_photo_message"
+    const val PHOTO_DISMISS = "meal_photo_dismiss"
+
     /** `meal_group_lunch`: the card of a meal type in the day view, with its entries, subtotal and Add button. */
     fun group(mealType: MealType): String = "meal_group_${mealType.tagName()}"
 
@@ -42,6 +49,9 @@ object MealTags {
 
     /** `meal_type_lunch`: the meal type option in the entry form. */
     fun type(mealType: MealType): String = "meal_type_${mealType.tagName()}"
+
+    /** `meal_photo_suggestion_0`: a dish recognised in the photo, most likely first, which fills the form. */
+    fun photoSuggestion(position: Int): String = "meal_photo_suggestion_$position"
 
     private fun MealType.tagName(): String = name.lowercase()
 }
