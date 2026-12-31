@@ -5,6 +5,7 @@ import com.katarem.yourvitality.domain.activity.StepTrackingFixture
 import com.katarem.yourvitality.domain.activity.StepTrackingSettings
 import com.katarem.yourvitality.domain.food.FakeFoodRecognizer
 import com.katarem.yourvitality.domain.food.FakeFoodSearchProvider
+import com.katarem.yourvitality.domain.food.pro.FakeProFoodModel
 import com.katarem.yourvitality.domain.meal.DailyCalorieSummary
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
@@ -235,6 +236,8 @@ class MealLogViewModelTest {
                     target = MealEntryEditorTarget.New(date = dayView.state.value.date),
                     repository = repository,
                     foodRecognizer = FakeFoodRecognizer(),
+                    proFoodRecognizer = FakeFoodRecognizer(),
+                    proFoodModel = FakeProFoodModel(),
                     foodSearchProvider = FakeFoodSearchProvider(),
                 )
 

@@ -34,6 +34,13 @@ object MealTags {
     const val PHOTO_SUGGESTIONS = "meal_photo_suggestions"
     const val PHOTO_MESSAGE = "meal_photo_message"
     const val PHOTO_DISMISS = "meal_photo_dismiss"
+    const val PHOTO_MODE_BASIC = "meal_photo_mode_basic"
+    const val PHOTO_MODE_PRO = "meal_photo_mode_pro"
+    const val PHOTO_PRO_REMOVE = "meal_photo_pro_remove"
+    const val PRO_CONSENT_DIALOG = "meal_pro_consent_dialog"
+    const val PRO_CONSENT_ACCEPT = "meal_pro_consent_accept"
+    const val PRO_CONSENT_LATER = "meal_pro_consent_later"
+    const val PRO_DOWNLOADING = "meal_pro_downloading"
 
     const val SEARCH_OPEN = "meal_search_open"
     const val SEARCH_CLOSE = "meal_search_close"

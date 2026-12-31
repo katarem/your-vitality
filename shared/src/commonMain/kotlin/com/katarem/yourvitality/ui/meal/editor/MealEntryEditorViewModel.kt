@@ -2,16 +2,17 @@ package com.katarem.yourvitality.ui.meal.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.katarem.yourvitality.domain.food.FoodNameLanguage
 import com.katarem.yourvitality.domain.food.FoodPhoto
 import com.katarem.yourvitality.domain.food.FoodRecognition
 import com.katarem.yourvitality.domain.food.FoodRecognizer
 import com.katarem.yourvitality.domain.food.FoodSearch
 import com.katarem.yourvitality.domain.food.FoodSearchProvider
+import com.katarem.yourvitality.domain.food.pro.ProFoodModel
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealLogRepository
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.DeleteConfirmed
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.DeleteDismissed
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.DeleteEvent
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.DeleteRequested
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.FoodChosen
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.FoodPickEvent
@@ -23,6 +24,11 @@ import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.MealTypeSele
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.NameChanged
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.PhotoChosen
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.PhotoRecognitionDismissed
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.ProModelDownloadAccepted
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.ProModelDownloadDismissed
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.ProModelEvent
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.ProModelRemoved
+import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.RecognitionModeSelected
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.Save
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.SearchedFoodNamedByHand
 import kotlinx.collections.immutable.toImmutableList
@@ -46,6 +52,8 @@ class MealEntryEditorViewModel(
     target: MealEntryEditorTarget,
     private val repository: MealLogRepository,
     private val foodRecognizer: FoodRecognizer,
+    private val proFoodRecognizer: FoodRecognizer,
+    private val proFoodModel: ProFoodModel,
     private val foodSearchProvider: FoodSearchProvider,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(initialState(target))
@@ -61,6 +69,7 @@ class MealEntryEditorViewModel(
 
     init {
         if (target is MealEntryEditorTarget.Existing) load(target.entryId)
+        mutableState.update { it.copy(isProModelInstalled = proFoodModel.isInstalled()) }
     }
 
     fun onEvent(event: MealEntryEditorEvent) {
@@ -89,18 +98,8 @@ class MealEntryEditorViewModel(
                 save()
             }
 
-            DeleteRequested -> {
-                mutableState.update {
-                    it.copy(isDeleteConfirmationVisible = !it.isNew && it.canWrite && storedEntry != null)
-                }
-            }
-
-            DeleteConfirmed -> {
-                confirmDelete()
-            }
-
-            DeleteDismissed -> {
-                mutableState.update { it.copy(isDeleteConfirmationVisible = false) }
+            is DeleteEvent -> {
+                onDeleteEvent(event)
             }
 
             is PhotoChosen -> {
@@ -118,18 +117,108 @@ class MealEntryEditorViewModel(
             PhotoRecognitionDismissed -> {
                 showRecognition(PhotoRecognitionUiState.Idle)
             }
+
+            is ProModelEvent -> {
+                onProModelEvent(event)
+            }
+        }
+    }
+
+    /**
+     * Recognition mode and the Pro model; basic mode always applies, Pro asks for the model first if it is missing.
+     * A failed download is surfaced to the user by the consent dialog; the app has no logger to report it to.
+     */
+    @Suppress("SwallowedException")
+    private fun onProModelEvent(event: ProModelEvent) {
+        when (event) {
+            is RecognitionModeSelected -> {
+                when {
+                    event.mode == FoodRecognitionMode.BASIC -> {
+                        mutableState.update { it.copy(recognitionMode = FoodRecognitionMode.BASIC) }
+                    }
+
+                    state.value.isProModelInstalled -> {
+                        mutableState.update { it.copy(recognitionMode = FoodRecognitionMode.PRO) }
+                    }
+
+                    else -> {
+                        mutableState.update { it.copy(proModelConsent = ProModelConsentUiState.Asking) }
+                    }
+                }
+            }
+
+            ProModelDownloadAccepted -> {
+                mutableState.update {
+                    it.copy(proModelConsent = ProModelConsentUiState.Downloading(downloadedBytes = 0L))
+                }
+                viewModelScope.launch {
+                    try {
+                        proFoodModel.download { downloadedBytes ->
+                            mutableState.update {
+                                it.copy(proModelConsent = ProModelConsentUiState.Downloading(downloadedBytes))
+                            }
+                        }
+                        mutableState.update {
+                            it.copy(
+                                isProModelInstalled = true,
+                                recognitionMode = FoodRecognitionMode.PRO,
+                                proModelConsent = ProModelConsentUiState.Hidden,
+                            )
+                        }
+                    } catch (error: IOException) {
+                        // The form keeps working in basic mode; the dialog offers the download again.
+                        mutableState.update { it.copy(proModelConsent = ProModelConsentUiState.Failed) }
+                    }
+                }
+            }
+
+            ProModelDownloadDismissed -> {
+                mutableState.update { it.copy(proModelConsent = ProModelConsentUiState.Hidden) }
+            }
+
+            ProModelRemoved -> {
+                viewModelScope.launch {
+                    proFoodModel.delete()
+                    mutableState.update {
+                        it.copy(isProModelInstalled = false, recognitionMode = FoodRecognitionMode.BASIC)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onDeleteEvent(event: DeleteEvent) {
+        when (event) {
+            DeleteRequested -> {
+                mutableState.update {
+                    it.copy(isDeleteConfirmationVisible = !it.isNew && it.canWrite && storedEntry != null)
+                }
+            }
+
+            DeleteConfirmed -> {
+                confirmDelete()
+            }
+
+            DeleteDismissed -> {
+                mutableState.update { it.copy(isDeleteConfirmationVisible = false) }
+            }
         }
     }
 
     private fun recognize(photo: FoodPhoto) {
         if (!state.value.isNew) return
+        val mode = state.value.recognitionMode
+        val recognizer = if (mode == FoodRecognitionMode.PRO) proFoodRecognizer else foodRecognizer
         showRecognition(PhotoRecognitionUiState.Recognizing)
         recognition =
             viewModelScope.launch {
                 val recognized =
-                    when (val result = foodRecognizer.recognize(photo)) {
+                    when (val result = recognizer.recognize(photo)) {
                         is FoodRecognition.Recognized -> {
-                            PhotoRecognitionUiState.Suggestions(result.suggestions.toImmutableList())
+                            PhotoRecognitionUiState.Suggestions(
+                                suggestions = result.suggestions.toImmutableList(),
+                                showsMatch = mode == FoodRecognitionMode.BASIC,
+                            )
                         }
 
                         FoodRecognition.NothingRecognized -> {
@@ -152,7 +241,17 @@ class MealEntryEditorViewModel(
             }
 
             is FoodSearchOpened -> {
-                openFoodSearch(event.language)
+                if (state.value.isNew) {
+                    val language = event.language
+                    mutableState.update { it.copy(foodSearch = FoodSearchUiState(language).withResultsOf(foodSearch)) }
+                    if (foodSearch?.language != language) {
+                        viewModelScope.launch {
+                            foodSearch = foodSearchProvider.search(language)
+                            // The user may have typed, or closed the search, while the list was being read.
+                            mutableState.update { it.copy(foodSearch = it.foodSearch?.withResultsOf(foodSearch)) }
+                        }
+                    }
+                }
             }
 
             is FoodSearchQueryChanged -> {
@@ -171,17 +270,6 @@ class MealEntryEditorViewModel(
                 showRecognition(PhotoRecognitionUiState.Idle)
                 mutableState.update { it.namedAsSearched() }
             }
-        }
-    }
-
-    private fun openFoodSearch(language: FoodNameLanguage) {
-        if (!state.value.isNew) return
-        mutableState.update { it.copy(foodSearch = FoodSearchUiState(language).withResultsOf(foodSearch)) }
-        if (foodSearch?.language == language) return
-        viewModelScope.launch {
-            foodSearch = foodSearchProvider.search(language)
-            // The user may have typed, or closed the search, while the list was being read.
-            mutableState.update { it.copy(foodSearch = it.foodSearch?.withResultsOf(foodSearch)) }
         }
     }
 
