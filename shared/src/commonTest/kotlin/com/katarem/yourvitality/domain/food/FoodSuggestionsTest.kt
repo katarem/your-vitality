@@ -14,12 +14,14 @@ class FoodSuggestionsTest {
                 FoodCatalog.Entry(Food(100, "Dish", "Plato"), setOf(3)),
             ),
         )
+    private val cortado = Food(35, "Cortado coffee", "Café cortado")
     private val banana = Food(105, "Banana", "Plátano")
     private val everydayFoods =
         FoodCatalog(
             listOf(
                 FoodCatalog.Entry(milkCoffee, setOf(504, 967, 968)),
                 FoodCatalog.Entry(blackCoffee, setOf(504, 967, 968)),
+                FoodCatalog.Entry(cortado, setOf(504, 967, 968)),
                 FoodCatalog.Entry(banana, setOf(954)),
                 FoodCatalog.Entry(Food(40, "Carrot", "Zanahoria"), emptySet()),
             ),
@@ -37,11 +39,11 @@ class FoodSuggestionsTest {
         // None of the classes is likely enough by itself.
         val recognition = suggest(everydayFoods = classes(504 to 0.125f, 967 to 0.125f, 968 to 0.125f))
 
-        assertRecognized(recognition, milkCoffee to 0.375f, blackCoffee to 0.375f)
+        assertRecognized(recognition, milkCoffee to 0.375f, blackCoffee to 0.375f, cortado to 0.375f)
     }
 
     @Test
-    fun everydayFoodsNeverPushOutDishes() {
+    fun neitherEverydayFoodsNorCoffeeVariantsPushOutOtherFoods() {
         val recognition =
             suggest(
                 dishes = classes(233 to 0.15f, 1176 to 0.2f, 1660 to 0.4f),
@@ -52,6 +54,7 @@ class FoodSuggestionsTest {
             recognition,
             milkCoffee to 0.5f,
             blackCoffee to 0.5f,
+            cortado to 0.5f,
             paellaDish to 0.4f,
             banana to 0.3f,
             blackRiceDish to 0.2f,

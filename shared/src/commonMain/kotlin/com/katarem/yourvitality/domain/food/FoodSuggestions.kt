@@ -2,8 +2,8 @@ package com.katarem.yourvitality.domain.food
 
 /** Turns the probabilities of the two on-device models into what the user is offered. */
 object FoodSuggestions {
-    /** At most this many foods are suggested from each model. */
-    const val MAX_SUGGESTIONS_PER_MODEL = 3
+    /** At most this many recognitions are suggested from each model; foods it cannot tell apart count as one. */
+    const val MAX_RECOGNITIONS_PER_MODEL = 3
 
     /** Dishes below this probability are not suggested. */
     const val MIN_DISH_CONFIDENCE = 0.10f
@@ -30,14 +30,19 @@ object FoodSuggestions {
 
     private fun ModelOutput.mostLikely(minConfidence: Float): List<FoodSuggestion> =
         catalog.entries
-            .map { FoodSuggestion(it.food, confidence = confidenceOf(it)) }
-            .filter { it.confidence >= minConfidence }
-            .sortedByDescending { it.confidence }
-            .take(MAX_SUGGESTIONS_PER_MODEL)
+            .groupBy { it.classIndexes }
+            .mapValues { (classIndexes, _) -> confidenceOf(classIndexes) }
+            .filterValues { it >= minConfidence }
+            .entries
+            .sortedByDescending { (_, confidence) -> confidence }
+            .take(MAX_RECOGNITIONS_PER_MODEL)
+            .flatMap { (classIndexes, confidence) ->
+                catalog.entries.filter { it.classIndexes == classIndexes }.map { FoodSuggestion(it.food, confidence) }
+            }
 
     /** Quantized probabilities may add up to slightly more than 1. */
-    private fun ModelOutput.confidenceOf(entry: FoodCatalog.Entry): Float =
-        entry.classIndexes
+    private fun ModelOutput.confidenceOf(classIndexes: Set<Int>): Float =
+        classIndexes
             .fold(0f) { sum, classIndex -> sum + probabilities[classIndex] }
             .coerceAtMost(1f)
 

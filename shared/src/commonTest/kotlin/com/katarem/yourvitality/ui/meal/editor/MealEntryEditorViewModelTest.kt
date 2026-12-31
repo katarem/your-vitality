@@ -436,7 +436,7 @@ class MealEntryEditorViewModelTest {
                 viewModel.state.value.foodSearch
                     ?.query,
             )
-            assertEquals(listOf(blackCoffee, milkCoffee), viewModel.searchResults())
+            assertEquals(listOf(milkCoffee, blackCoffee), viewModel.searchResults())
         }
 
     @Test
@@ -476,6 +476,7 @@ class MealEntryEditorViewModelTest {
                     name = "Café con leche",
                     kcal = "110",
                     mealType = MealType.DINNER,
+                    isKcalFromFood = true,
                 ),
                 viewModel.state.value,
             )
@@ -496,6 +497,19 @@ class MealEntryEditorViewModelTest {
             val state = viewModel.state.value
             assertNull(state.foodSearch)
             assertEquals("Guiso de Lola" to "320", state.name to state.kcal)
+        }
+
+    @Test
+    fun namingAFoodByHandDropsTheKcalOfTheFoodPickedBefore() =
+        runTest {
+            val viewModel = newEntryViewModel(FakeMealLogRepository())
+            viewModel.onEvent(MealEntryEditorEvent.FoodChosen(paellaDish, name = "Paella"))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchQueryChanged("Guiso de Lola"))
+
+            viewModel.onEvent(MealEntryEditorEvent.SearchedFoodNamedByHand)
+
+            assertEquals("Guiso de Lola" to "", viewModel.state.value.let { it.name to it.kcal })
         }
 
     @Test

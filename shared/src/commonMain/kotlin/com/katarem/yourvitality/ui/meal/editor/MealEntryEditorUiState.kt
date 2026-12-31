@@ -14,7 +14,7 @@ import kotlinx.datetime.LocalDate
  * Entry form state. [name] and [kcal] hold the raw input; [date] is the day the entry belongs to (`null` while an
  * existing entry is loading). [isSaved], [isDeleted] and [notFound] tell the screen to leave. [photoRecognition] is the
  * food recognition from a photo and [foodSearch] the open search over the food list (`null` while closed), both offered
- * for new entries only.
+ * for new entries only. [isKcalFromFood] tells the calories of a picked food from those the user typed.
  */
 data class MealEntryEditorUiState(
     val isNew: Boolean,
@@ -32,6 +32,7 @@ data class MealEntryEditorUiState(
     val storageError: Boolean = false,
     val photoRecognition: PhotoRecognitionUiState = PhotoRecognitionUiState.Idle,
     val foodSearch: FoodSearchUiState? = null,
+    val isKcalFromFood: Boolean = false,
 ) {
     val isFinished: Boolean
         get() = isSaved || isDeleted || notFound
@@ -70,14 +71,17 @@ internal fun MealEntryEditorUiState.filledWith(
     copy(
         name = foodName,
         kcal = food.kcalPerServing.toString(),
+        isKcalFromFood = true,
         errors = errors.copy(name = null, kcal = null),
         foodSearch = null,
     )
 
-/** The form back from the search, with the searched text as the name. */
+/** The form back from the search, with the searched text as the name and without the calories of another food. */
 internal fun MealEntryEditorUiState.namedAsSearched(): MealEntryEditorUiState =
     copy(
         name = foodSearch?.query?.trim() ?: name,
+        kcal = if (isKcalFromFood) "" else kcal,
+        isKcalFromFood = false,
         errors = errors.copy(name = null),
         foodSearch = null,
     )

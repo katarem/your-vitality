@@ -23,7 +23,9 @@ class BundledFoodCatalogs(
 
     override suspend fun search(language: FoodNameLanguage): FoodSearch =
         withContext(ioDispatcher) {
-            FoodSearch((everydayFoods().entries + dishes().entries).map { it.food }, language)
+            // Everyday foods are listed by hand with the most usual first; the dishes have no such order.
+            val dishesByName = dishes().entries.map { it.food }.sortedBy { it.name(language) }
+            FoodSearch(everydayFoods().entries.map { it.food } + dishesByName, language)
         }
 
     private inner class BundledCatalog(

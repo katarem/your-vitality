@@ -70,7 +70,13 @@ class MealEntryEditorViewModel(
             }
 
             is KcalChanged -> {
-                mutableState.update { it.copy(kcal = event.text, errors = it.errors.copy(kcal = null)) }
+                mutableState.update {
+                    it.copy(
+                        kcal = event.text,
+                        isKcalFromFood = false,
+                        errors = it.errors.copy(kcal = null),
+                    )
+                }
             }
 
             is MealTypeSelected -> {

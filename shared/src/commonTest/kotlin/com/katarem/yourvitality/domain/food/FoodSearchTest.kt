@@ -19,9 +19,9 @@ class FoodSearchTest {
 
     @Test
     fun bestMatchesComeFirst() {
-        // Whole word "cafe" (shortest name first), then the name that only contains it.
+        // Whole word "cafe" (in the given order), then the name that only contains it.
         assertEquals(listOf(blackCoffee, milkCoffee, iceCreamCoffee, decaf), spanish.find("cafe"))
-        assertEquals(listOf(milkCoffee, riceMilk), spanish.find("leche"))
+        assertEquals(listOf(riceMilk, milkCoffee), spanish.find("leche"))
     }
 
     @Test
@@ -48,6 +48,22 @@ class FoodSearchTest {
             listOf(blackCoffee, milkCoffee, decaf).toSet(),
             FoodSearch(foods, FoodNameLanguage.ENGLISH).find("coffee").toSet(),
         )
+    }
+
+    @Test
+    fun findsByTheAliasesOfItsLanguageOnly() {
+        val croissant =
+            Food(
+                250,
+                "Croissant",
+                "Cruasán",
+                englishAliases = listOf("Crescent roll"),
+                spanishAliases = listOf("Croissant"),
+            )
+        val search = FoodSearch(foods + croissant, FoodNameLanguage.SPANISH)
+
+        assertEquals(listOf(croissant), search.find("croissant"))
+        assertEquals(emptyList(), search.find("crescent"))
     }
 
     @Test

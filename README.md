@@ -33,7 +33,7 @@ is only used to check for and download app updates.
   choose one with the system photo picker, and the app recognises the food on the phone with two models: Google's AIY
   food classifier (1978 dishes from many cuisines, see [ADR 0003](docs/adr/0003-on-device-food-classifier.md)) and
   EfficientNet-Lite2 for coffee, fruit, pizza and other everyday foods the first one lacks (see
-  [ADR 0004](docs/adr/0004-second-model-for-everyday-foods.md)). It offers up to three foods from each model, most
+  [ADR 0004](docs/adr/0004-second-model-for-everyday-foods.md)). It offers up to three matches from each model, most
   likely first (at least 10% confidence for dishes and 15% for everyday foods), each with its name in the app language
   (English or Spanish), an approximate kcal for a typical serving and the match percentage; tapping one fills the name
   and calories, which stay editable, and keeps the chosen meal. A coffee is offered as coffee with milk, black coffee

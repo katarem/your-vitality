@@ -91,6 +91,20 @@ class FoodCatalogCoverageTest {
     }
 
     @Test
+    fun commonOtherNamesFindTheirFood() {
+        val foods = (everydayCatalog.entries + catalog.entries).map { it.food }
+        val spanish = FoodSearch(foods, FoodNameLanguage.SPANISH)
+        val english = FoodSearch(foods, FoodNameLanguage.ENGLISH)
+
+        assertEquals("Cruasán", spanish.find("croissant").first().spanishName)
+        assertEquals("Beicon", spanish.find("bacon").first().spanishName)
+        assertEquals("Café solo", spanish.find("espresso").first().spanishName)
+        assertTrue(spanish.find("yogurt").any { it.spanishName == "Yogur natural" })
+        assertEquals("Refresco de cola", spanish.find("coca cola").first().spanishName)
+        assertEquals("Courgette", english.find("zucchini").first().englishName)
+    }
+
+    @Test
     fun everyFoodIsFoundByItsNameTypedWithoutAccentsInEachLanguage() {
         val foods = (everydayCatalog.entries + catalog.entries).map { it.food }
         FoodNameLanguage.entries.forEach { language ->

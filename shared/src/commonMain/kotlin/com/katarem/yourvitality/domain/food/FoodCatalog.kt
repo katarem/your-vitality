@@ -18,11 +18,12 @@ class FoodCatalog(
         private const val COLUMNS = 5
         private const val COMMENT_PREFIX = "#"
         private const val NO_CLASSES = "-"
+        private const val ALIAS_SEPARATOR = '|'
 
         /**
          * Parses a tab-separated catalog: comma-separated class indexes (or `-`), the model's own ids or labels for
-         * them, kcal per serving, English name and Spanish name. Blank lines and lines starting with `#` are skipped; a
-         * malformed line fails with its line number.
+         * them, kcal per serving, English name and Spanish name, each name optionally followed by aliases separated by
+         * `|`. Blank lines and lines starting with `#` are skipped; a malformed line fails with its line number.
          */
         fun parse(text: String): FoodCatalog =
             FoodCatalog(
@@ -40,16 +41,20 @@ class FoodCatalog(
             val columns = line.split('\t')
             require(columns.size == COLUMNS) { "Food catalog line $lineNumber has ${columns.size} columns" }
             // Column 1 is only kept in the file to check it against the model.
+            val (englishColumn, spanishColumn) = columns.takeLast(2)
+            val englishNames = englishColumn.split(ALIAS_SEPARATOR)
+            val spanishNames = spanishColumn.split(ALIAS_SEPARATOR)
+            require(englishNames.none { it.isBlank() }) { "No English name on line $lineNumber" }
+            require(spanishNames.none { it.isBlank() }) { "No Spanish name on line $lineNumber" }
             return Entry(
                 classIndexes = parseClassIndexes(columns[0], lineNumber),
                 food =
                     Food(
-                        kcalPerServing =
-                            requireNotNull(columns[2].toIntOrNull()) { "Bad kcal on line $lineNumber" },
-                        englishName =
-                            columns[3].also { require(it.isNotBlank()) { "No English name on line $lineNumber" } },
-                        spanishName =
-                            columns[4].also { require(it.isNotBlank()) { "No Spanish name on line $lineNumber" } },
+                        kcalPerServing = requireNotNull(columns[2].toIntOrNull()) { "Bad kcal on line $lineNumber" },
+                        englishName = englishNames.first(),
+                        spanishName = spanishNames.first(),
+                        englishAliases = englishNames.drop(1),
+                        spanishAliases = spanishNames.drop(1),
                     ),
             )
         }

@@ -192,7 +192,7 @@ class FoodPhotoFlowTest {
         choosePhoto(photoFile(Color.RED))
         await(hasTestTag(MealTags.PHOTO_SUGGESTIONS))
 
-        search("CAFE CON LECHE")
+        search("CAFE")
         composeRule
             .onNodeWithTag(MealTags.searchResult(0))
             .assert(hasText("Café con leche") and hasText("≈ 110 kcal por ración"))

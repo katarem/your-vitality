@@ -14,7 +14,7 @@ class FoodCatalogTest {
                 1660	/m/0dt6q	550	Paella	Paella
 
                 967,968	espresso,cup	110	Coffee with milk	Café con leche
-                -	-	40	Carrot	Zanahoria
+                -	-	250	Croissant	Cruasán|Croissant|Curasán
                 """.trimIndent(),
             )
 
@@ -22,7 +22,10 @@ class FoodCatalogTest {
             listOf(
                 FoodCatalog.Entry(paellaDish, setOf(1660)),
                 FoodCatalog.Entry(milkCoffee, setOf(967, 968)),
-                FoodCatalog.Entry(Food(40, "Carrot", "Zanahoria"), emptySet()),
+                FoodCatalog.Entry(
+                    Food(250, "Croissant", "Cruasán", spanishAliases = listOf("Croissant", "Curasán")),
+                    emptySet(),
+                ),
             ),
             catalog.entries,
         )

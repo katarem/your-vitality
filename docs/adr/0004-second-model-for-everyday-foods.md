@@ -39,8 +39,8 @@ suggestions were wrong there was no way to reach the right food other than typin
 Option 3, next to the AIY model. The model (`efficientnet_lite2_int8.tflite`, from
 `https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite2/int8/1/efficientnet_lite2.tflite`,
 SHA-256 `7fc3a7dbc1cd2833b162a54577afb47ab531d9c4b799ef11d90a4c56fe4ed5ad`) is a Compose resource file like the first
-one. Both models see the same centered square of the photo, and up to three foods of each are offered, sorted by
-confidence, so neither can push out what the other recognised.
+one. Both models see the same centered square of the photo, and up to three recognitions of each are offered, sorted
+by confidence, so neither can push out what the other recognised. Foods the model cannot tell apart count as one.
 
 `files/food/everyday_foods.tsv` lists 224 everyday foods and drinks missing from `dishes.tsv`, with approximate kcal per
 serving and English and Spanish names. Some are linked to model classes; the probabilities of all the classes of a food
@@ -48,7 +48,7 @@ are added up. The classes "espresso", "cup", "coffee mug" and "eggnog" (what a m
 mean a coffee, and offer coffee with milk, black coffee and cortado for the user to pick.
 
 Every food of both files can be searched from the form of a new entry, by name in the app language, ignoring case and
-accents.
+accents. The names of everyday foods may carry aliases that are only used to search ("croissant" for "Cruasán").
 
 The minimum confidence is 15%. Measured with Python LiteRT and the app's preprocessing on 16 photos of coffees from
 Wikimedia Commons and 305 photos of 61 dishes from Food-101: 15 of the 16 coffees reach it, and 5 of the 305 dishes are
