@@ -61,6 +61,8 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             // Runs the on-device food classifier (see ADR 0003).
             implementation(libs.litert)
+            // Runs the Pro food mode's vision-language model (see ADR 0005).
+            implementation(libs.litertlm.android)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
