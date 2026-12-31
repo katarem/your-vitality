@@ -2,7 +2,7 @@
 
 Android app to plan and track workouts, get training reminders and log daily calories —
 including on-device food recognition from a photo. Everything runs offline and data stays on the phone; the network
-is only used to check for and download app updates.
+is only used to check for and download app updates and, if you accept it, the optional Pro food model.
 
 ## Features
 
@@ -46,6 +46,12 @@ is only used to check for and download app updates.
   (`shared/src/commonMain/composeResources/files/food/dishes.tsv`) plus 224 everyday foods and drinks
   (`everyday_foods.tsv`); their calories are estimates written for this app, not from a nutrition database. Recognition
   and search are offered for new entries only.
+- **Pro food mode** (new meal entry, photo section, "Pro"): a larger vision-language model (Gemma 4 E2B, about 2.5 GB,
+  see [ADR 0005](docs/adr/0005-on-device-vision-model-pro-mode.md)) names drinks and foods in the photo and estimates
+  the portion, so the calories are for a small, typical or large serving. It is not included in the app: choosing Pro
+  asks first and says where the model comes from (huggingface.co); it is downloaded only if you accept, checked against
+  its SHA-256, kept in the app's private storage and removed when you uninstall the app or choose "Remove Pro model".
+  Until it is downloaded, or if the download fails, the form uses the basic mode.
 - **Today's calories** (Home): today's consumed, target and remaining kcal (or the profile prompt) and a
   "Log meal" button that opens the entry form for today in the Meals tab.
 - **Calorie target** (Profile tab): from date of birth, sex, weight, height, activity level and goal, the app
@@ -97,7 +103,9 @@ is only used to check for and download app updates.
   the app private storage (`user_profile.preferences_pb`, `reminder_settings.preferences_pb`,
   `step_tracking.preferences_pb`) and workout plans, their completions, the meal log and the daily steps in an
   on-device Room database (`databases/your_vitality.db`), all excluded from cloud backup (device-to-device transfer is
-  allowed). Food recognition needs no permission and no network: the system photo picker and camera app hand the app
+  allowed). The Pro food model is downloaded over HTTPS from `huggingface.co` only after you accept, with no account and
+  no token, and the request carries no data from the app (as any download, it reveals the phone's IP address to the server). Basic food recognition needs no permission and no network:
+  the system photo picker and camera app hand the app
   a single photo, the models run on the phone, and a photo taken for recognition is saved to the app cache
   (`cache/food_photos/`, shared with the camera app through a non-exported FileProvider) and deleted once read;
   photos are never stored.
@@ -122,7 +130,7 @@ is only used to check for and download app updates.
 
 ## Requirements
 
-- JDK 21
+- JDK 25
 - Android SDK with platform `android-37.2` (set `sdk.dir` in `local.properties` or `ANDROID_HOME`)
 
 ## Build and test
