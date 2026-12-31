@@ -101,6 +101,7 @@ class FoodCatalogCoverageTest {
         assertEquals("Café solo", spanish.find("espresso").first().spanishName)
         assertTrue(spanish.find("yogurt").any { it.spanishName == "Yogur natural" })
         assertEquals("Refresco de cola", spanish.find("coca cola").first().spanishName)
+        assertEquals("Refresco de cola", spanish.find("cola").first().spanishName)
         assertEquals("Courgette", english.find("zucchini").first().englishName)
     }
 
