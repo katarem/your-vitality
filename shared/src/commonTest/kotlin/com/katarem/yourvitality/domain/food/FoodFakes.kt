@@ -17,8 +17,21 @@ class FakeFoodRecognizer(
     }
 }
 
-val paellaDish = Dish(classIndex = 1660, kcalPerServing = 550, englishName = "Paella", spanishName = "Paella")
-val blackRiceDish =
-    Dish(classIndex = 1176, kcalPerServing = 500, englishName = "Arròs negre", spanishName = "Arroz negro")
-val applePieDish =
-    Dish(classIndex = 233, kcalPerServing = 400, englishName = "Apple pie", spanishName = "Tarta de manzana")
+/** Searches [foods]; a test may hold the list back with [gate] to see the loading state. */
+class FakeFoodSearchProvider(
+    private val foods: List<Food> = emptyList(),
+) : FoodSearchProvider {
+    /** When set, reading the list waits for it. */
+    var gate: CompletableDeferred<Unit>? = null
+
+    override suspend fun search(language: FoodNameLanguage): FoodSearch {
+        gate?.await()
+        return FoodSearch(foods, language)
+    }
+}
+
+val paellaDish = Food(kcalPerServing = 550, englishName = "Paella", spanishName = "Paella")
+val blackRiceDish = Food(kcalPerServing = 500, englishName = "Arròs negre", spanishName = "Arroz negro")
+val applePieDish = Food(kcalPerServing = 400, englishName = "Apple pie", spanishName = "Tarta de manzana")
+val milkCoffee = Food(kcalPerServing = 110, englishName = "Coffee with milk", spanishName = "Café con leche")
+val blackCoffee = Food(kcalPerServing = 5, englishName = "Black coffee", spanishName = "Café solo")

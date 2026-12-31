@@ -1,0 +1,225 @@
+# Everyday foods and drinks missing from dishes.tsv: EfficientNet-Lite2 output indexes or -, their labels or -, approximate kcal per typical serving, English name, Spanish name
+967,968,504,969	espresso,cup,coffee mug,eggnog	110	Coffee with milk	Café con leche
+967,968,504,969	espresso,cup,coffee mug,eggnog	5	Black coffee	Café solo
+967,968,504,969	espresso,cup,coffee mug,eggnog	35	Cortado coffee	Café cortado
+-	-	90	Cappuccino	Capuchino
+-	-	150	Caffè latte	Café latte
+-	-	150	Latte macchiato	Latte macchiato
+-	-	120	Flat white	Flat white
+-	-	5	Americano coffee	Café americano
+-	-	5	Decaf coffee	Café descafeinado
+-	-	110	Decaf coffee with milk	Café descafeinado con leche
+-	-	60	Coffee with skimmed milk	Café con leche desnatada
+-	-	70	Coffee with oat milk	Café con bebida de avena
+-	-	130	Coffee with condensed milk	Café bombón
+-	-	250	Mocha coffee	Café moca
+-	-	5	Iced coffee	Café con hielo
+-	-	150	Iced coffee with milk	Café con leche frío
+-	-	80	Coffee with brandy	Carajillo
+-	-	2	Tea	Té
+-	-	2	Green tea	Té verde
+-	-	40	Tea with milk	Té con leche
+-	-	190	Chai latte	Té chai con leche
+-	-	160	Matcha latte	Matcha latte
+-	-	2	Herbal tea	Infusión
+-	-	2	Chamomile tea	Manzanilla
+-	-	250	Hot chocolate	Chocolate a la taza
+-	-	180	Chocolate milk	Leche con cacao
+-	-	130	Whole milk	Leche entera
+-	-	95	Semi-skimmed milk	Leche semidesnatada
+-	-	70	Skimmed milk	Leche desnatada
+-	-	90	Oat drink	Bebida de avena
+-	-	80	Soy drink	Bebida de soja
+-	-	40	Almond drink	Bebida de almendras
+-	-	180	Tiger nut milk	Horchata de chufa
+-	-	300	Milkshake	Batido
+-	-	180	Fruit smoothie	Batido de fruta
+-	-	200	Protein shake	Batido de proteínas
+-	-	1	Water	Agua
+-	-	1	Sparkling water	Agua con gas
+-	-	110	Orange juice	Zumo de naranja
+-	-	115	Apple juice	Zumo de manzana
+-	-	130	Pineapple juice	Zumo de piña
+-	-	130	Peach juice	Zumo de melocotón
+-	-	45	Tomato juice	Zumo de tomate
+-	-	100	Lemonade	Limonada
+-	-	140	Cola (soft drink)	Refresco de cola
+-	-	1	Diet cola	Refresco de cola sin azúcar
+-	-	130	Orange soda	Refresco de naranja
+-	-	120	Lemon soda	Refresco de limón
+-	-	90	Tonic water	Tónica
+-	-	110	Energy drink	Bebida energética
+-	-	80	Sports drink	Bebida isotónica
+-	-	100	Iced tea	Té helado
+441,440	beer glass,beer bottle	140	Beer	Cerveza
+-	-	85	Small draught beer	Caña de cerveza
+-	-	60	Alcohol-free beer	Cerveza sin alcohol
+-	-	110	Shandy	Clara con limón
+966	red wine	125	Red wine	Vino tinto
+-	-	120	White wine	Vino blanco
+-	-	120	Rosé wine	Vino rosado
+-	-	120	Sparkling wine	Cava
+-	-	150	Sangria	Sangría
+-	-	150	Red wine with lemon soda	Tinto de verano
+-	-	120	Vermouth	Vermú
+-	-	120	Cider	Sidra
+-	-	170	Gin and tonic	Gin-tonic
+-	-	220	Rum and cola	Ron con cola
+-	-	150	Mojito	Mojito
+-	-	105	Whisky	Whisky
+948	Granny Smith	95	Apple	Manzana
+954	banana	105	Banana	Plátano
+950	orange	65	Orange	Naranja
+-	-	45	Mandarin	Mandarina
+951	lemon	20	Lemon	Limón
+-	-	100	Pear	Pera
+-	-	60	Peach	Melocotón
+-	-	60	Nectarine	Nectarina
+-	-	50	Apricots	Albaricoques
+-	-	60	Plums	Ciruelas
+949	strawberry	50	Strawberries	Fresas
+-	-	80	Blueberries	Arándanos
+-	-	65	Raspberries	Frambuesas
+-	-	90	Cherries	Cerezas
+-	-	100	Grapes	Uvas
+-	-	90	Watermelon	Sandía
+-	-	70	Melon	Melón
+953	pineapple	80	Pineapple	Piña
+-	-	45	Kiwi	Kiwi
+-	-	130	Mango	Mango
+-	-	65	Papaya	Papaya
+952	fig	75	Figs	Higos
+957	pomegranate	130	Pomegranate	Granada
+-	-	160	Avocado	Aguacate
+-	-	120	Persimmon	Caqui
+-	-	50	Grapefruit	Pomelo
+-	-	120	Dates	Dátiles
+-	-	130	Raisins	Pasas
+-	-	100	Fruit salad	Macedonia de frutas
+-	-	25	Tomato	Tomate
+943	cucumber	15	Cucumber	Pepino
+-	-	15	Lettuce	Lechuga
+-	-	35	Carrot	Zanahoria
+-	-	40	Onion	Cebolla
+945	bell pepper	30	Bell pepper	Pimiento
+937	broccoli	55	Broccoli	Brócoli
+938	cauliflower	40	Cauliflower	Coliflor
+939	zucchini	30	Courgette	Calabacín
+-	-	40	Aubergine	Berenjena
+-	-	40	Spinach	Espinacas
+-	-	45	Green beans	Judías verdes
+-	-	80	Peas	Guisantes
+947	mushroom	30	Mushrooms	Champiñones
+944	artichoke	60	Artichokes	Alcachofas
+-	-	30	Asparagus	Espárragos
+987	corn	100	Sweetcorn	Maíz dulce
+-	-	80	Olives	Aceitunas
+-	-	130	Boiled potatoes	Patatas cocidas
+-	-	320	French fries	Patatas fritas
+-	-	160	Potato crisps	Patatas fritas de bolsa
+-	-	110	Baked sweet potato	Boniato asado
+-	-	120	Mixed salad	Ensalada mixta
+-	-	350	Tuna salad	Ensalada de atún
+-	-	400	Pasta salad with tuna	Ensalada de pasta con atún
+-	-	150	Grilled vegetables	Verduras a la plancha
+-	-	150	Vegetable soup	Sopa de verduras
+-	-	180	Cream of vegetables	Crema de verduras
+-	-	150	Noodle soup	Sopa de fideos
+-	-	180	Chicken soup	Sopa de pollo
+930	French loaf	130	Bread	Pan
+-	-	120	Wholemeal bread	Pan integral
+-	-	80	Sliced bread	Pan de molde
+-	-	200	Toast with butter	Tostada con mantequilla
+-	-	250	Toast with butter and jam	Tostada con mantequilla y mermelada
+-	-	220	Toast with tomato and olive oil	Tostada con tomate y aceite
+-	-	280	Avocado toast	Tostada de aguacate
+-	-	250	Croissant	Cruasán
+931	bagel	270	Bagel	Bagel
+932	pretzel	300	Pretzel	Pretzel
+-	-	120	Rice cakes	Tortitas de arroz
+-	-	160	Breakfast cereal	Cereales de desayuno
+-	-	220	Breakfast cereal with milk	Cereales con leche
+-	-	220	Porridge	Gachas de avena
+-	-	250	Granola	Granola
+-	-	120	Cereal bar	Barrita de cereales
+-	-	200	Biscuits	Galletas
+-	-	100	Plain yoghurt	Yogur natural
+-	-	120	Greek yoghurt	Yogur griego
+-	-	60	Low-fat yoghurt	Yogur desnatado
+-	-	130	Fruit yoghurt	Yogur de frutas
+-	-	200	Yoghurt with fruit and granola	Yogur con fruta y granola
+-	-	110	Kefir	Kéfir
+-	-	130	Whipped fresh cheese	Queso fresco batido
+-	-	90	Fresh cheese	Queso fresco
+-	-	120	Cheese	Queso
+-	-	85	Mozzarella	Mozzarella
+-	-	70	Butter	Mantequilla
+-	-	120	Olive oil (tablespoon)	Aceite de oliva (cucharada)
+-	-	90	Mayonnaise (tablespoon)	Mayonesa (cucharada)
+-	-	16	Sugar (teaspoon)	Azúcar (cucharadita)
+-	-	60	Honey (tablespoon)	Miel (cucharada)
+-	-	50	Jam (tablespoon)	Mermelada (cucharada)
+-	-	95	Peanut butter (tablespoon)	Crema de cacahuete (cucharada)
+-	-	75	Boiled egg	Huevo cocido
+-	-	90	Fried egg	Huevo frito
+-	-	180	Scrambled eggs	Huevos revueltos
+-	-	450	Fried eggs with chips	Huevos fritos con patatas
+-	-	300	Spanish potato omelette	Tortilla de patatas
+-	-	130	Tuna omelette	Tortilla de atún
+-	-	250	Grilled chicken breast	Pechuga de pollo a la plancha
+-	-	350	Roast chicken	Pollo asado
+-	-	400	Breaded chicken fillet	Filete de pollo empanado
+-	-	180	Grilled turkey breast	Pechuga de pavo a la plancha
+-	-	350	Grilled beef steak	Filete de ternera a la plancha
+-	-	300	Grilled pork loin	Lomo de cerdo a la plancha
+-	-	450	Pork ribs	Costillas de cerdo
+-	-	350	Meatballs in sauce	Albóndigas en salsa
+-	-	300	Sausages	Salchichas
+-	-	60	Cooked ham	Jamón cocido
+-	-	40	Sliced turkey	Pavo en lonchas
+-	-	150	Bacon	Beicon
+-	-	300	Grilled salmon	Salmón a la plancha
+-	-	180	Grilled hake	Merluza a la plancha
+-	-	200	Grilled tuna	Atún a la plancha
+-	-	150	Tinned tuna	Atún en lata
+-	-	180	Tinned sardines	Sardinas en lata
+-	-	150	Grilled prawns	Gambas a la plancha
+-	-	350	Fried squid rings	Calamares a la romana
+-	-	120	Mussels	Mejillones al vapor
+-	-	400	Pasta with tomato sauce	Pasta con tomate
+-	-	600	Pasta bolognese	Pasta a la boloñesa
+-	-	500	Pasta with pesto	Pasta al pesto
+-	-	450	Pasta with tuna	Pasta con atún
+-	-	230	Brown rice	Arroz integral
+-	-	220	Quinoa	Quinoa
+-	-	350	Lentil stew	Lentejas estofadas
+-	-	380	Chickpea stew	Garbanzos guisados
+-	-	350	Bean stew	Alubias guisadas
+-	-	150	Tofu	Tofu
+963	pizza	700	Pizza	Pizza
+-	-	750	Pepperoni pizza	Pizza de pepperoni
+-	-	700	Ham and cheese pizza	Pizza de jamón y queso
+-	-	285	Slice of pizza	Porción de pizza
+-	-	650	Doner kebab	Kebab
+-	-	550	Chicken wrap	Wrap de pollo
+-	-	400	Ham baguette sandwich	Bocadillo de jamón
+-	-	500	Potato omelette baguette sandwich	Bocadillo de tortilla
+-	-	450	Tuna baguette sandwich	Bocadillo de atún
+-	-	450	Cheese baguette sandwich	Bocadillo de queso
+-	-	350	Vegetable sandwich	Sándwich vegetal
+928	ice cream	250	Ice cream	Helado
+929	ice lolly	80	Ice lolly	Polo de hielo
+-	-	230	Milk chocolate	Chocolate con leche
+-	-	170	Dark chocolate	Chocolate negro
+-	-	300	Chocolate bar	Chocolatina
+-	-	350	Slice of cake	Porción de tarta
+-	-	150	Custard dessert	Natillas
+-	-	180	Almonds	Almendras
+-	-	190	Walnuts	Nueces
+-	-	180	Peanuts	Cacahuetes
+-	-	170	Cashews	Anacardos
+-	-	170	Pistachios	Pistachos
+-	-	180	Hazelnuts	Avellanas
+-	-	180	Mixed nuts	Frutos secos variados
+-	-	180	Sunflower seeds	Pipas de girasol
+-	-	150	Popcorn	Palomitas

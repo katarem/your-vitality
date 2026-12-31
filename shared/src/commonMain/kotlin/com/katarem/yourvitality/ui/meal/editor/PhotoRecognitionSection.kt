@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -19,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.katarem.yourvitality.domain.food.DishNameLanguage
+import com.katarem.yourvitality.domain.food.FoodNameLanguage
 import com.katarem.yourvitality.domain.food.FoodSuggestion
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.food_name_language
@@ -34,6 +35,7 @@ import com.katarem.yourvitality.resources.meal_photo_suggestion_details
 import com.katarem.yourvitality.resources.meal_photo_suggestions_title
 import com.katarem.yourvitality.resources.meal_photo_take
 import com.katarem.yourvitality.resources.meal_photo_title
+import com.katarem.yourvitality.resources.meal_search_open
 import com.katarem.yourvitality.ui.meal.MealTags
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -42,7 +44,8 @@ import kotlin.math.roundToInt
 private const val PERCENT = 100
 
 /**
- * "Fill in from a photo": the take and choose buttons and what recognising the photo found. Dish names follow the
+ * "Fill in from a photo": the take and choose buttons, what recognising the photo found and, always at hand in case it
+ * is wrong, the button that searches the food list. Food names follow the
  * language of the app's strings, so they always match the rest of the screen.
  */
 @Composable
@@ -53,7 +56,7 @@ internal fun PhotoRecognitionSection(
     onChoosePhoto: () -> Unit,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
-    val language = DishNameLanguage.fromTag(stringResource(Res.string.food_name_language))
+    val language = FoodNameLanguage.fromTag(stringResource(Res.string.food_name_language))
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = stringResource(Res.string.meal_photo_title), style = MaterialTheme.typography.titleSmall)
@@ -75,6 +78,12 @@ internal fun PhotoRecognitionSection(
                 }
             }
             RecognitionResult(recognition = recognition, language = language, onEvent = onEvent)
+            FilledTonalButton(
+                onClick = { onEvent(MealEntryEditorEvent.FoodSearchOpened(language)) },
+                modifier = Modifier.fillMaxWidth().testTag(MealTags.SEARCH_OPEN),
+            ) {
+                Text(stringResource(Res.string.meal_search_open))
+            }
         }
     }
 }
@@ -82,7 +91,7 @@ internal fun PhotoRecognitionSection(
 @Composable
 private fun RecognitionResult(
     recognition: PhotoRecognitionUiState,
-    language: DishNameLanguage,
+    language: FoodNameLanguage,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
     when (recognition) {
@@ -121,7 +130,7 @@ private fun RecognitionResult(
 @Composable
 private fun SuggestionList(
     suggestions: PhotoRecognitionUiState.Suggestions,
-    language: DishNameLanguage,
+    language: FoodNameLanguage,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
     Column(modifier = Modifier.testTag(MealTags.PHOTO_SUGGESTIONS)) {
@@ -132,7 +141,7 @@ private fun SuggestionList(
         suggestions.suggestions.forEachIndexed { position, suggestion ->
             SuggestionItem(
                 suggestion = suggestion,
-                name = suggestion.dish.name(language),
+                name = suggestion.food.name(language),
                 modifier = Modifier.testTag(MealTags.photoSuggestion(position)),
                 onEvent = onEvent,
             )
@@ -158,14 +167,14 @@ private fun SuggestionItem(
             Text(
                 stringResource(
                     Res.string.meal_photo_suggestion_details,
-                    suggestion.dish.kcalPerServing,
+                    suggestion.food.kcalPerServing,
                     (suggestion.confidence * PERCENT).roundToInt(),
                 ),
             )
         },
         modifier =
             modifier.fillMaxWidth().clickable {
-                onEvent(MealEntryEditorEvent.SuggestionChosen(suggestion = suggestion, name = name))
+                onEvent(MealEntryEditorEvent.FoodChosen(food = suggestion.food, name = name))
             },
     ) {
         Text(name)

@@ -1,6 +1,6 @@
 package com.katarem.yourvitality.food
 
-import com.katarem.yourvitality.data.food.FoodModelAsset
+import com.katarem.yourvitality.data.food.BundledFoodModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -10,7 +10,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
 
-/** The path LiteRT memory-maps the model from points at the bundled model inside the app's assets. */
+/** The paths LiteRT memory-maps the models from point at the bundled models inside the app's assets. */
 @RunWith(RobolectricTestRunner::class)
 class FoodModelAssetTest {
     @After
@@ -19,15 +19,23 @@ class FoodModelAssetTest {
     }
 
     @Test
-    fun modelAssetPathOpensTheBundledModel() {
+    fun modelAssetPathsOpenTheBundledModels() {
+        assertOpens("aiy_food_v1.tflite", BundledFoodModel.DISHES)
+        assertOpens("efficientnet_lite2_int8.tflite", BundledFoodModel.EVERYDAY_FOODS)
+    }
+
+    private fun assertOpens(
+        fileName: String,
+        model: BundledFoodModel,
+    ) {
         val bundledModel =
-            File(requireNotNull(System.getProperty("composeResources.directory")), "files/food/aiy_food_v1.tflite")
+            File(requireNotNull(System.getProperty("composeResources.directory")), "files/food/$fileName")
 
         val bytes =
             RuntimeEnvironment
                 .getApplication()
                 .assets
-                .open(FoodModelAsset.path())
+                .open(model.assetPath())
                 .use { it.readBytes() }
 
         assertEquals(bundledModel.length(), bytes.size.toLong())

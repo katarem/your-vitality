@@ -52,7 +52,7 @@ import java.io.File
 
 /**
  * Filling a new meal from a photo with the real app wiring: the photo picker and camera app are answered through
- * Robolectric, photos are real images decoded, cropped and scaled by the real recognizer, and only the LiteRT model is
+ * Robolectric, photos are real images decoded, cropped and scaled by the real recognizer, and only the LiteRT models are
  * replaced by [FakeFoodImageClassifier]. Native graphics decode the images as a phone would.
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -65,6 +65,7 @@ class FoodPhotoFlowTest {
 
     private val application = RuntimeEnvironment.getApplication() as TestYourVitalityApplication
     private val classifier = application.foodClassifier
+    private val everydayClassifier = application.everydayFoodClassifier
 
     @Before
     fun forgetFileProviderRoots() {
@@ -115,7 +116,7 @@ class FoodPhotoFlowTest {
     }
 
     @Test
-    fun theModelSeesTheCenteredSquareOfThePhotoAt192Pixels() {
+    fun theModelsSeeTheCenteredSquareOfThePhotoAtTheirInputSize() {
         classifier.answer(PAELLA to 0.5f)
         openNewLunch()
 
@@ -123,8 +124,15 @@ class FoodPhotoFlowTest {
         choosePhoto(photoFile(Color.RED, width = 400, height = 200, sideBand = Color.BLUE))
 
         await(hasTestTag(MealTags.photoSuggestion(0)))
-        val input = requireNotNull(classifier.lastInput)
-        assertEquals(192 * 192 * 3, input.size)
+        assertRedSquare(size = 192, input = requireNotNull(classifier.lastInput))
+        assertRedSquare(size = 260, input = requireNotNull(everydayClassifier.lastInput))
+    }
+
+    private fun assertRedSquare(
+        size: Int,
+        input: ByteArray,
+    ) {
+        assertEquals(size * size * 3, input.size)
         val pixels =
             input.toList().chunked(3).map { (r, g, b) ->
                 Triple(
@@ -156,6 +164,87 @@ class FoodPhotoFlowTest {
             listOf(Triple("Arròs negre", 500, MealType.LUNCH)),
             stored.map { Triple(it.name, it.kcal, it.mealType) },
         )
+    }
+
+    @Test
+    @Config(qualifiers = "es")
+    fun aPhotoOfACoffeeOffersCoffeeVariants() {
+        classifier.answer(PANNA_COTTA to 0.18f)
+        everydayClassifier.answer(ESPRESSO to 0.25f, COFFEE_MUG to 0.23f, CUP to 0.13f)
+        openNewLunch()
+
+        choosePhoto(photoFile(Color.RED))
+
+        await(hasTestTag(MealTags.photoSuggestion(0)))
+        composeRule
+            .onNodeWithTag(MealTags.photoSuggestion(0))
+            .assert(hasText("Café con leche") and hasText("≈ 110 kcal por ración · 61\u00A0% de coincidencia"))
+        composeRule.onNodeWithTag(MealTags.photoSuggestion(1)).assert(hasText("Café solo"))
+        composeRule.onNodeWithTag(MealTags.photoSuggestion(2)).assert(hasText("Café cortado"))
+        composeRule.onNodeWithTag(MealTags.photoSuggestion(3)).assert(hasText("Panna cotta"))
+    }
+
+    @Test
+    @Config(qualifiers = "es")
+    fun aFoodMissingFromTheSuggestionsIsSearchedInSpanishAndSaved() {
+        classifier.answer(PAELLA to 0.62f)
+        openNewLunch()
+        choosePhoto(photoFile(Color.RED))
+        await(hasTestTag(MealTags.PHOTO_SUGGESTIONS))
+
+        search("CAFE CON LECHE")
+        composeRule
+            .onNodeWithTag(MealTags.searchResult(0))
+            .assert(hasText("Café con leche") and hasText("≈ 110 kcal por ración"))
+            .performClick()
+
+        await(hasTestTag(MealTags.NAME))
+        composeRule.onNodeWithTag(MealTags.NAME).assert(hasEditableText("Café con leche"))
+        composeRule.onNodeWithTag(MealTags.KCAL).assert(hasEditableText("110"))
+        composeRule.onNodeWithTag(MealTags.type(MealType.LUNCH)).performScrollTo().assertIsSelected()
+        composeRule.onNodeWithTag(MealTags.PHOTO_SUGGESTIONS).assertDoesNotExist()
+        composeRule.onNodeWithTag(MealTags.KCAL).performScrollTo().performTextReplacement("90")
+        clickTag(MealTags.SAVE)
+        composeRule.waitUntilDoesNotExist(hasTestTag(MealTags.SAVE), TIMEOUT_MILLIS)
+        val stored = onBackgroundThread { mealLogRepository().entriesOn(TODAY).first() }
+        assertEquals(listOf("Café con leche" to 90), stored.map { it.name to it.kcal })
+    }
+
+    @Test
+    fun searchNeedsNoPhotoAndUsesTheEnglishNames() {
+        openNewLunch()
+
+        search("coffee milk")
+
+        composeRule.onNodeWithTag(MealTags.searchResult(0)).assert(hasText("Coffee with milk"))
+    }
+
+    @Test
+    fun aFoodThatIsNotInTheListIsFilledInByHand() {
+        openNewLunch()
+        clickTag(MealTags.SEARCH_OPEN)
+        await(hasTestTag(MealTags.SEARCH_RESULTS))
+        composeRule.onNodeWithTag(MealTags.SEARCH_QUERY).performTextReplacement("Lola's stew")
+        await(hasTestTag(MealTags.SEARCH_NO_RESULTS))
+        composeRule.onNode(hasText("“Lola's stew” is not in the list.")).assertExists()
+
+        composeRule.onNodeWithTag(MealTags.SEARCH_BY_HAND).performClick()
+
+        await(hasTestTag(MealTags.NAME))
+        composeRule.onNodeWithTag(MealTags.NAME).assert(hasEditableText("Lola's stew"))
+        composeRule.onNodeWithTag(MealTags.KCAL).assert(hasEditableText(""))
+    }
+
+    @Test
+    fun systemBackClosesTheSearchAndKeepsTheForm() {
+        openNewLunch()
+        composeRule.onNodeWithTag(MealTags.NAME).performScrollTo().performTextReplacement("Soup")
+        search("coffee")
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        await(hasTestTag(MealTags.NAME))
+        composeRule.onNodeWithTag(MealTags.NAME).assert(hasEditableText("Soup"))
     }
 
     @Test
@@ -205,6 +294,7 @@ class FoodPhotoFlowTest {
 
         await(hasTestTag(MealTags.PHOTO_MESSAGE))
         assertMessage("No dish was recognised in this photo.")
+        composeRule.onNodeWithTag(MealTags.SEARCH_OPEN).assertExists()
         composeRule.onNodeWithTag(MealTags.NAME).assert(hasEditableText(""))
         composeRule.onNodeWithTag(MealTags.KCAL).assert(hasEditableText(""))
         clickTag(MealTags.PHOTO_DISMISS)
@@ -221,6 +311,7 @@ class FoodPhotoFlowTest {
 
         await(hasTestTag(MealTags.PHOTO_MESSAGE))
         assertMessage("The photo could not be read.")
+        composeRule.onNodeWithTag(MealTags.SEARCH_OPEN).assertExists()
         composeRule.onNodeWithTag(MealTags.NAME).assert(hasEditableText(""))
         assertEquals(null, classifier.lastInput)
         // Photos picked from the gallery belong to the user and are never deleted.
@@ -251,6 +342,7 @@ class FoodPhotoFlowTest {
 
         composeRule.onNodeWithTag(MealTags.PHOTO_TAKE).assertDoesNotExist()
         composeRule.onNodeWithTag(MealTags.PHOTO_CHOOSE).assertDoesNotExist()
+        composeRule.onNodeWithTag(MealTags.SEARCH_OPEN).assertDoesNotExist()
     }
 
     private fun assertMessage(start: String) {
@@ -269,6 +361,14 @@ class FoodPhotoFlowTest {
     private fun choosePhoto(file: File) {
         clickTag(MealTags.PHOTO_CHOOSE)
         answer(nextStartedActivity(), Activity.RESULT_OK, Intent().setData(Uri.fromFile(file)))
+    }
+
+    /** Opens the search, waits for the list and types [query]. */
+    private fun search(query: String) {
+        clickTag(MealTags.SEARCH_OPEN)
+        await(hasTestTag(MealTags.SEARCH_RESULTS))
+        composeRule.onNodeWithTag(MealTags.SEARCH_QUERY).performTextReplacement(query)
+        composeRule.waitForIdle()
     }
 
     private fun replaceTextAndSave(
@@ -371,5 +471,11 @@ class FoodPhotoFlowTest {
         const val BACKGROUND = 0
         const val PAELLA = 1660
         const val BLACK_RICE = 1176
+        const val PANNA_COTTA = 780
+
+        // Class indexes of EfficientNet-Lite2 (see files/food/everyday_foods.tsv).
+        const val COFFEE_MUG = 504
+        const val ESPRESSO = 967
+        const val CUP = 968
     }
 }

@@ -179,7 +179,7 @@
     <string name="meal_editor_delete_confirm">Eliminar</string>
     <string name="meal_editor_delete_cancel">Cancelar</string>
     <string name="meal_editor_storage_error">No se ha podido leer o guardar la entrada. Inténtalo de nuevo.</string>
-    <!-- Idioma de los nombres de platos reconocidos: "en" o "es" (los nombres están en files/food/dishes.tsv). -->
+    <!-- Idioma de los nombres de alimentos: "en" o "es" (los nombres están en files/food/*.tsv). -->
     <string name="food_name_language">es</string>
     <string name="meal_photo_title">Rellenar desde una foto</string>
     <string name="meal_photo_take">Hacer foto</string>
@@ -188,10 +188,17 @@
     <string name="meal_photo_suggestions_title">¿Es alguno de estos?</string>
     <string name="meal_photo_suggestion_details">≈ %1$d kcal por ración · %2$d&#160;% de coincidencia</string>
     <string name="meal_photo_approximate_note">Las calorías son una estimación para una ración típica. Revísalas antes de guardar.</string>
-    <string name="meal_photo_nothing_recognized">No se ha reconocido ningún plato en esta foto. Prueba con otra foto o rellena la entrada tú.</string>
+    <string name="meal_photo_nothing_recognized">No se ha reconocido ningún plato en esta foto. Busca en la lista, prueba con otra foto o rellena la entrada tú.</string>
     <string name="meal_photo_failed">No se ha podido leer la foto. Prueba con otra.</string>
     <string name="meal_photo_camera_unavailable">No hay ninguna app de cámara para hacer la foto. Elige una foto.</string>
     <string name="meal_photo_dismiss">Cerrar</string>
+    <string name="meal_search_open">Buscar en la lista</string>
+    <string name="meal_search_title">Buscar alimentos</string>
+    <string name="meal_search_close">Volver a la entrada</string>
+    <string name="meal_search_query_label">Comida o bebida</string>
+    <string name="meal_search_result_details">≈ %1$d kcal por ración</string>
+    <string name="meal_search_no_results">«%1$s» no está en la lista.</string>
+    <string name="meal_search_by_hand">Rellenar a mano</string>
 
     <string name="meal_error_required">Este campo es obligatorio</string>
     <string name="meal_error_name_too_long">Usa como máximo 80 caracteres</string>

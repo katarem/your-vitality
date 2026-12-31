@@ -1,15 +1,20 @@
 package com.katarem.yourvitality.ui.meal.editor
 
+import com.katarem.yourvitality.domain.food.Food
+import com.katarem.yourvitality.domain.food.FoodNameLanguage
 import com.katarem.yourvitality.domain.food.FoodPhoto
+import com.katarem.yourvitality.domain.food.FoodSearch
 import com.katarem.yourvitality.domain.food.FoodSuggestion
 import com.katarem.yourvitality.domain.meal.MealType
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 
 /**
  * Entry form state. [name] and [kcal] hold the raw input; [date] is the day the entry belongs to (`null` while an
  * existing entry is loading). [isSaved], [isDeleted] and [notFound] tell the screen to leave. [photoRecognition] is the
- * dish recognition from a photo, offered for new entries only.
+ * food recognition from a photo and [foodSearch] the open search over the food list (`null` while closed), both offered
+ * for new entries only.
  */
 data class MealEntryEditorUiState(
     val isNew: Boolean,
@@ -26,6 +31,7 @@ data class MealEntryEditorUiState(
     val notFound: Boolean = false,
     val storageError: Boolean = false,
     val photoRecognition: PhotoRecognitionUiState = PhotoRecognitionUiState.Idle,
+    val foodSearch: FoodSearchUiState? = null,
 ) {
     val isFinished: Boolean
         get() = isSaved || isDeleted || notFound
@@ -45,14 +51,45 @@ data class MealEntryFormErrors(
         get() = name != null || kcal != null || mealTypeMissing
 }
 
-/** Recognising the dish in a photo to fill the form. */
+/** Searching the food list by name in [language]. [results] is `null` until the list has been read. */
+data class FoodSearchUiState(
+    val language: FoodNameLanguage,
+    val query: String = "",
+    val results: ImmutableList<Food>? = null,
+)
+
+/** What [search] finds for the query; still loading while there is no search in this language. */
+internal fun FoodSearchUiState.withResultsOf(search: FoodSearch?): FoodSearchUiState =
+    copy(results = search?.takeIf { it.language == language }?.find(query)?.toImmutableList())
+
+/** The form with the name and calories of [food], back from the search if it was open. */
+internal fun MealEntryEditorUiState.filledWith(
+    food: Food,
+    foodName: String,
+): MealEntryEditorUiState =
+    copy(
+        name = foodName,
+        kcal = food.kcalPerServing.toString(),
+        errors = errors.copy(name = null, kcal = null),
+        foodSearch = null,
+    )
+
+/** The form back from the search, with the searched text as the name. */
+internal fun MealEntryEditorUiState.namedAsSearched(): MealEntryEditorUiState =
+    copy(
+        name = foodSearch?.query?.trim() ?: name,
+        errors = errors.copy(name = null),
+        foodSearch = null,
+    )
+
+/** Recognising the food in a photo to fill the form. */
 sealed interface PhotoRecognitionUiState {
     /** No photo is being recognised and nothing is shown. */
     data object Idle : PhotoRecognitionUiState
 
     data object Recognizing : PhotoRecognitionUiState
 
-    /** Dishes the user may pick, most likely first. */
+    /** Foods the user may pick, most likely first. */
     data class Suggestions(
         val suggestions: ImmutableList<FoodSuggestion>,
     ) : PhotoRecognitionUiState
@@ -93,14 +130,32 @@ sealed interface MealEntryEditorEvent {
 
     data object CameraUnavailable : MealEntryEditorEvent
 
-    /** Fills the form with [suggestion], shown to the user as [name] (the dish name in the app language). */
-    data class SuggestionChosen(
-        val suggestion: FoodSuggestion,
+    /** Picking a food instead of typing it: a suggestion, or one found in the food list. */
+    sealed interface FoodPickEvent : MealEntryEditorEvent
+
+    /** Fills the form with a suggested or found [food], shown to the user as [name] (its name in the app language). */
+    data class FoodChosen(
+        val food: Food,
         val name: String,
-    ) : MealEntryEditorEvent
+    ) : FoodPickEvent
 
     /** Hides the suggestions or the recognition message. */
     data object PhotoRecognitionDismissed : MealEntryEditorEvent
+
+    /** Opens the search over the food list, whose names are in [language]. */
+    data class FoodSearchOpened(
+        val language: FoodNameLanguage,
+    ) : FoodPickEvent
+
+    data class FoodSearchQueryChanged(
+        val text: String,
+    ) : FoodPickEvent
+
+    /** Goes back to the form as it was. */
+    data object FoodSearchClosed : FoodPickEvent
+
+    /** The food is not in the list: goes back to the form with the search text as the name. */
+    data object SearchedFoodNamedByHand : FoodPickEvent
 
     /** Only for a stored entry: asks for confirmation before deleting. */
     data object DeleteRequested : MealEntryEditorEvent

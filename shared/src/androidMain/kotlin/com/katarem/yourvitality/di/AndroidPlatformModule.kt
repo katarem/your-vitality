@@ -10,6 +10,7 @@ import com.katarem.yourvitality.data.activity.AndroidStepReadingAlarmScheduler
 import com.katarem.yourvitality.data.activity.AndroidStepSensor
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.data.food.AndroidFoodRecognizer
+import com.katarem.yourvitality.data.food.BundledFoodModel
 import com.katarem.yourvitality.data.food.LiteRtFoodImageClassifier
 import com.katarem.yourvitality.data.reminder.AndroidNotificationPermission
 import com.katarem.yourvitality.data.reminder.AndroidReminderAlarmScheduler
@@ -90,12 +91,18 @@ val androidPlatformModule =
         single<ActivityRecognitionPermission> { AndroidActivityRecognitionPermission(context = androidContext()) }
         single<StepSensor> { AndroidStepSensor(context = androidContext(), permission = get()) }
         single<StepReadingAlarmScheduler> { AndroidStepReadingAlarmScheduler(context = androidContext()) }
-        single<FoodImageClassifier> { LiteRtFoodImageClassifier(context = androidContext()) }
+        single<FoodImageClassifier>(DishClassifier) {
+            LiteRtFoodImageClassifier(context = androidContext(), model = BundledFoodModel.DISHES)
+        }
+        single<FoodImageClassifier>(EverydayFoodClassifier) {
+            LiteRtFoodImageClassifier(context = androidContext(), model = BundledFoodModel.EVERYDAY_FOODS)
+        }
         single<FoodRecognizer> {
             AndroidFoodRecognizer(
                 contentResolver = androidContext().contentResolver,
-                classifier = get(),
-                catalog = get(),
+                dishClassifier = get(DishClassifier),
+                everydayClassifier = get(EverydayFoodClassifier),
+                catalogs = get(),
                 dispatcher = get(IoDispatcher),
             )
         }

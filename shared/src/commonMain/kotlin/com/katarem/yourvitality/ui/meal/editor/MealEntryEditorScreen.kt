@@ -37,6 +37,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.ic_close
@@ -80,6 +83,12 @@ fun MealEntryEditorScreen(
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) onFinished()
     }
+    // While searching, the system back closes the search like its arrow; in the form it navigates back as usual.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = state.foodSearch != null,
+        onBackCompleted = { viewModel.onEvent(MealEntryEditorEvent.FoodSearchClosed) },
+    )
     val photoLauncher =
         rememberFoodPhotoLauncher(
             onPhoto = { viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(it)) },
@@ -105,6 +114,11 @@ fun MealEntryEditorContent(
     onChoosePhoto: () -> Unit,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
+    val foodSearch = state.foodSearch
+    if (foodSearch != null) {
+        FoodSearchContent(state = foodSearch, modifier = modifier, onEvent = onEvent)
+        return
+    }
     Scaffold(
         modifier = modifier,
         topBar = { EditorTopBar(state = state, onNavigateUp = onNavigateUp, onEvent = onEvent) },

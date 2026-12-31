@@ -12,23 +12,23 @@ import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 
 /**
- * Runs the bundled food model with LiteRT. The model is memory-mapped from the APK assets (stored uncompressed, see
+ * Runs a bundled [model] with LiteRT. The model is memory-mapped from the APK assets (stored uncompressed, see
  * `noCompress` in the app build) on the first image and kept open for the life of the app; nothing about it is
  * resolved before then, so the meal form never depends on it.
  */
 class LiteRtFoodImageClassifier(
     private val context: Context,
-    private val modelAssetPath: () -> String = FoodModelAsset::path,
+    private val model: BundledFoodModel,
 ) : FoodImageClassifier {
     private val interpreter: Interpreter by lazy {
         Interpreter(mapModel(), Interpreter.Options().setNumThreads(THREADS)).also(::checkModelShape)
     }
 
-    override val inputSize: Int = INPUT_SIZE
+    override val inputSize: Int = model.inputSize
 
     override fun classify(rgb: ByteArray): FloatArray {
-        require(rgb.size == INPUT_SIZE * INPUT_SIZE * CHANNELS) { "Expected a $INPUT_SIZE px RGB image" }
-        val input = ByteBuffer.allocateDirect(rgb.size).order(ByteOrder.nativeOrder()).put(rgb)
+        require(rgb.size == inputSize * inputSize * CHANNELS) { "Expected a $inputSize px RGB image" }
+        val input = ByteBuffer.allocateDirect(rgb.size).order(ByteOrder.nativeOrder()).put(toModelInput(rgb))
         input.rewind()
         val outputTensor = interpreter.getOutputTensor(0)
         val output = Array(1) { ByteArray(outputTensor.numElements()) }
@@ -37,8 +37,16 @@ class LiteRtFoodImageClassifier(
         return ModelImage.dequantize(output[0], quantization.scale, quantization.zeroPoint)
     }
 
+    private fun toModelInput(rgb: ByteArray): ByteArray =
+        if (model.takesRawPixels) {
+            rgb
+        } else {
+            val quantization = interpreter.getInputTensor(0).quantizationParams()
+            ModelImage.quantizeCentered(rgb, quantization.scale, quantization.zeroPoint)
+        }
+
     private fun mapModel(): MappedByteBuffer =
-        context.assets.openFd(modelAssetPath()).use { descriptor ->
+        context.assets.openFd(model.assetPath()).use { descriptor ->
             FileInputStream(descriptor.fileDescriptor).channel.use { channel ->
                 channel.map(FileChannel.MapMode.READ_ONLY, descriptor.startOffset, descriptor.declaredLength)
             }
@@ -46,7 +54,7 @@ class LiteRtFoodImageClassifier(
 
     private fun checkModelShape(interpreter: Interpreter) {
         val input = interpreter.getInputTensor(0)
-        check(input.shape().contentEquals(intArrayOf(1, INPUT_SIZE, INPUT_SIZE, CHANNELS))) {
+        check(input.shape().contentEquals(intArrayOf(1, inputSize, inputSize, CHANNELS))) {
             "Unexpected food model input shape ${input.shape().contentToString()}"
         }
         check(input.dataType() == DataType.UINT8 && interpreter.getOutputTensor(0).dataType() == DataType.UINT8) {
@@ -55,7 +63,6 @@ class LiteRtFoodImageClassifier(
     }
 
     private companion object {
-        const val INPUT_SIZE = 192
         const val CHANNELS = 3
         const val THREADS = 2
     }

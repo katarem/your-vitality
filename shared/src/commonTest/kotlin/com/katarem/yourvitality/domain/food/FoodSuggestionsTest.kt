@@ -1,51 +1,96 @@
 package com.katarem.yourvitality.domain.food
 
+import com.katarem.yourvitality.domain.food.FoodSuggestions.ModelOutput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FoodSuggestionsTest {
-    private val catalog = DishCatalog(listOf(applePieDish, blackRiceDish, paellaDish, dish(classIndex = 3), dish(5)))
+    private val dishes =
+        FoodCatalog(
+            listOf(
+                FoodCatalog.Entry(applePieDish, setOf(233)),
+                FoodCatalog.Entry(blackRiceDish, setOf(1176)),
+                FoodCatalog.Entry(paellaDish, setOf(1660)),
+                FoodCatalog.Entry(Food(100, "Dish", "Plato"), setOf(3)),
+            ),
+        )
+    private val banana = Food(105, "Banana", "Plátano")
+    private val everydayFoods =
+        FoodCatalog(
+            listOf(
+                FoodCatalog.Entry(milkCoffee, setOf(504, 967, 968)),
+                FoodCatalog.Entry(blackCoffee, setOf(504, 967, 968)),
+                FoodCatalog.Entry(banana, setOf(954)),
+                FoodCatalog.Entry(Food(40, "Carrot", "Zanahoria"), emptySet()),
+            ),
+        )
 
     @Test
     fun suggestsTheThreeMostLikelyDishesMostLikelyFirst() {
-        val probabilities = probabilities(233 to 0.15f, 1176 to 0.2f, 1660 to 0.4f, 3 to 0.12f, 5 to 0.11f)
+        val recognition = suggest(dishes = classes(233 to 0.15f, 1176 to 0.2f, 1660 to 0.4f, 3 to 0.12f))
 
-        val recognition = FoodSuggestions.from(probabilities, catalog)
+        assertRecognized(recognition, paellaDish to 0.4f, blackRiceDish to 0.2f, applePieDish to 0.15f)
+    }
 
-        assertEquals(
-            FoodRecognition.Recognized(
-                listOf(
-                    FoodSuggestion(paellaDish, 0.4f),
-                    FoodSuggestion(blackRiceDish, 0.2f),
-                    FoodSuggestion(applePieDish, 0.15f),
-                ),
-            ),
+    @Test
+    fun aCoffeeIsRecognisedByAllItsClassesTogetherAndOffersItsVariantsInCatalogOrder() {
+        // None of the classes is likely enough by itself.
+        val recognition = suggest(everydayFoods = classes(504 to 0.125f, 967 to 0.125f, 968 to 0.125f))
+
+        assertRecognized(recognition, milkCoffee to 0.375f, blackCoffee to 0.375f)
+    }
+
+    @Test
+    fun everydayFoodsNeverPushOutDishes() {
+        val recognition =
+            suggest(
+                dishes = classes(233 to 0.15f, 1176 to 0.2f, 1660 to 0.4f),
+                everydayFoods = classes(967 to 0.5f, 954 to 0.3f),
+            )
+
+        assertRecognized(
             recognition,
+            milkCoffee to 0.5f,
+            blackCoffee to 0.5f,
+            paellaDish to 0.4f,
+            banana to 0.3f,
+            blackRiceDish to 0.2f,
+            applePieDish to 0.15f,
         )
     }
 
     @Test
-    fun skipsBackgroundAndClassesWithoutADish() {
+    fun skipsBackgroundAndClassesWithoutAFood() {
         // Class 0 is the background and class 12 has no name: neither is in the catalog.
-        val probabilities = probabilities(0 to 0.6f, 12 to 0.25f, 1660 to 0.1f)
+        val recognition =
+            suggest(dishes = classes(0 to 0.6f, 12 to 0.25f, 1660 to 0.1f), everydayFoods = classes(923 to 0.9f))
 
-        val recognition = FoodSuggestions.from(probabilities, catalog)
-
-        assertEquals(FoodRecognition.Recognized(listOf(FoodSuggestion(paellaDish, 0.1f))), recognition)
+        assertRecognized(recognition, paellaDish to 0.1f)
     }
 
     @Test
-    fun nothingIsRecognisedBelowTheMinimumConfidence() {
-        val probabilities = probabilities(0 to 0.5f, 1660 to 0.09f, 233 to 0.08f)
+    fun nothingIsRecognisedBelowTheMinimumConfidenceOfEachModel() {
+        val recognition =
+            suggest(dishes = classes(0 to 0.5f, 1660 to 0.09f, 233 to 0.08f), everydayFoods = classes(954 to 0.14f))
 
-        assertEquals(FoodRecognition.NothingRecognized, FoodSuggestions.from(probabilities, catalog))
+        assertEquals(FoodRecognition.NothingRecognized, recognition)
     }
 
-    private fun probabilities(vararg classes: Pair<Int, Float>): FloatArray =
-        FloatArray(MODEL_CLASSES).also { scores -> classes.forEach { (index, score) -> scores[index] = score } }
+    private fun suggest(
+        dishes: FloatArray = classes(),
+        everydayFoods: FloatArray = classes(),
+    ): FoodRecognition =
+        FoodSuggestions.from(ModelOutput(dishes, this.dishes), ModelOutput(everydayFoods, this.everydayFoods))
 
-    private fun dish(classIndex: Int) =
-        Dish(classIndex, kcalPerServing = 100, englishName = "Dish", spanishName = "Plato")
+    private fun assertRecognized(
+        recognition: FoodRecognition,
+        vararg foods: Pair<Food, Float>,
+    ) {
+        assertEquals(FoodRecognition.Recognized(foods.map { (food, p) -> FoodSuggestion(food, p) }), recognition)
+    }
+
+    private fun classes(vararg classes: Pair<Int, Float>): FloatArray =
+        FloatArray(MODEL_CLASSES).also { scores -> classes.forEach { (index, score) -> scores[index] = score } }
 
     private companion object {
         const val MODEL_CLASSES = 2024

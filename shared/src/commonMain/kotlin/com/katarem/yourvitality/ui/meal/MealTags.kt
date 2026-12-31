@@ -35,6 +35,13 @@ object MealTags {
     const val PHOTO_MESSAGE = "meal_photo_message"
     const val PHOTO_DISMISS = "meal_photo_dismiss"
 
+    const val SEARCH_OPEN = "meal_search_open"
+    const val SEARCH_CLOSE = "meal_search_close"
+    const val SEARCH_QUERY = "meal_search_query"
+    const val SEARCH_RESULTS = "meal_search_results"
+    const val SEARCH_NO_RESULTS = "meal_search_no_results"
+    const val SEARCH_BY_HAND = "meal_search_by_hand"
+
     /** `meal_group_lunch`: the card of a meal type in the day view, with its entries, subtotal and Add button. */
     fun group(mealType: MealType): String = "meal_group_${mealType.tagName()}"
 
@@ -52,6 +59,9 @@ object MealTags {
 
     /** `meal_photo_suggestion_0`: a dish recognised in the photo, most likely first, which fills the form. */
     fun photoSuggestion(position: Int): String = "meal_photo_suggestion_$position"
+
+    /** `meal_search_result_0`: a food found in the list, best match first, which fills the form. */
+    fun searchResult(position: Int): String = "meal_search_result_$position"
 
     private fun MealType.tagName(): String = name.lowercase()
 }

@@ -34,6 +34,15 @@ class ModelImageTest {
     }
 
     @Test
+    fun quantizesPixelsToTheInputRangeOfTheEverydayModel() {
+        // EfficientNet-Lite2's input: black is -127/128 and white is 1.
+        val quantized =
+            ModelImage.quantizeCentered(byteArrayOf(0, 127, -1), scale = 0.012342923320829868f, zeroPoint = 125)
+
+        assertContentEquals(byteArrayOf(45, 125, 206.toByte()), quantized)
+    }
+
+    @Test
     fun dequantizesUnsignedBytes() {
         // The food model's output: scale 1/256, zero point 0.
         val probabilities = ModelImage.dequantize(byteArrayOf(0, 64, -128, -1), scale = 0.00390625f, zeroPoint = 0)
