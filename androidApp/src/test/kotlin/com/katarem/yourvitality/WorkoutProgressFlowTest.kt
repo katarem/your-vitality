@@ -172,7 +172,11 @@ class WorkoutProgressFlowTest {
      */
     private fun <T> onBackgroundThread(block: suspend () -> T): T {
         val result = CoroutineScope(Dispatchers.IO).async { block() }
-        composeRule.waitUntil(TIMEOUT_MILLIS) { result.isCompleted }
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            // waitUntil does not run the main looper by itself, and DataStore may need it to finish its first read.
+            composeRule.waitForIdle()
+            result.isCompleted
+        }
         return result.getCompleted()
     }
 

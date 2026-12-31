@@ -1,5 +1,15 @@
 package com.katarem.yourvitality.ui.meal.editor
 
+import com.katarem.yourvitality.domain.food.FakeFoodRecognizer
+import com.katarem.yourvitality.domain.food.FakeFoodSearchProvider
+import com.katarem.yourvitality.domain.food.FoodNameLanguage
+import com.katarem.yourvitality.domain.food.FoodPhoto
+import com.katarem.yourvitality.domain.food.FoodRecognition
+import com.katarem.yourvitality.domain.food.FoodSuggestion
+import com.katarem.yourvitality.domain.food.blackCoffee
+import com.katarem.yourvitality.domain.food.blackRiceDish
+import com.katarem.yourvitality.domain.food.milkCoffee
+import com.katarem.yourvitality.domain.food.paellaDish
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.ui.meal.FakeMealLogRepository
@@ -10,6 +20,8 @@ import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.KcalChanged
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.MealTypeSelected
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.NameChanged
 import com.katarem.yourvitality.ui.meal.editor.MealEntryEditorEvent.Save
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -39,6 +51,7 @@ class MealEntryEditorViewModelTest {
             kcal = 650,
             loggedAt = Instant.parse("2027-01-04T12:00:00Z"),
         )
+    private val photo = FoodPhoto(uri = "content://photos/1", isTemporary = false)
 
     @BeforeTest
     fun setUp() {
@@ -90,7 +103,13 @@ class MealEntryEditorViewModelTest {
                     monday,
                     MealEntryDraft(name = "Paella", kcal = 650, mealType = MealType.LUNCH),
                 )
-            val viewModel = MealEntryEditorViewModel(target, FakeMealLogRepository())
+            val viewModel =
+                MealEntryEditorViewModel(
+                    target,
+                    FakeMealLogRepository(),
+                    FakeFoodRecognizer(),
+                    FakeFoodSearchProvider(),
+                )
 
             val state = viewModel.state.value
             assertEquals(Triple("Paella", "650", MealType.LUNCH), Triple(state.name, state.kcal, state.mealType))
@@ -288,6 +307,246 @@ class MealEntryEditorViewModelTest {
             assertFalse(viewModel.state.value.isDeleted)
         }
 
+    @Test
+    fun choosingAPhotoShowsTheRecognisedDishes() =
+        runTest {
+            val suggestions = listOf(FoodSuggestion(paellaDish, 0.62f), FoodSuggestion(blackRiceDish, 0.21f))
+            val recognizer = FakeFoodRecognizer(FoodRecognition.Recognized(suggestions))
+            recognizer.answer = CompletableDeferred()
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), foodRecognizer = recognizer)
+
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+            assertEquals(PhotoRecognitionUiState.Recognizing, viewModel.state.value.photoRecognition)
+
+            recognizer.answer?.complete(FoodRecognition.Recognized(suggestions))
+            advanceUntilIdle()
+            assertEquals(
+                PhotoRecognitionUiState.Suggestions(persistentListOf(*suggestions.toTypedArray())),
+                viewModel.state.value.photoRecognition,
+            )
+            assertEquals(listOf(photo), recognizer.recognizedPhotos)
+        }
+
+    @Test
+    fun choosingASuggestionFillsNameAndKcalAndKeepsTheMealType() =
+        runTest {
+            val repository = FakeMealLogRepository()
+            val suggestion = FoodSuggestion(blackRiceDish, 0.4f)
+            val recognizer = FakeFoodRecognizer(FoodRecognition.Recognized(listOf(suggestion)))
+            val viewModel = newEntryViewModel(repository, mealType = MealType.DINNER, foodRecognizer = recognizer)
+            viewModel.onEvent(Save)
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+
+            viewModel.onEvent(MealEntryEditorEvent.FoodChosen(blackRiceDish, name = "Arroz negro"))
+
+            val state = viewModel.state.value
+            assertEquals(Triple("Arroz negro", "500", MealType.DINNER), Triple(state.name, state.kcal, state.mealType))
+            assertEquals(MealEntryFormErrors(), state.errors)
+            assertEquals(PhotoRecognitionUiState.Idle, state.photoRecognition)
+            viewModel.onEvent(Save)
+            advanceUntilIdle()
+            assertEquals(listOf("Arroz negro" to 500), repository.savedEntries.map { it.name to it.kcal })
+        }
+
+    @Test
+    fun aPhotoWithoutFoodLeavesTheFormAsItWas() =
+        runTest {
+            val viewModel =
+                newEntryViewModel(
+                    FakeMealLogRepository(),
+                    foodRecognizer = FakeFoodRecognizer(FoodRecognition.NothingRecognized),
+                )
+            viewModel.fill(name = "Soup", kcal = "200")
+
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(PhotoRecognitionUiState.NothingRecognized, state.photoRecognition)
+            assertEquals("Soup" to "200", state.name to state.kcal)
+            viewModel.onEvent(MealEntryEditorEvent.PhotoRecognitionDismissed)
+            assertEquals(PhotoRecognitionUiState.Idle, viewModel.state.value.photoRecognition)
+        }
+
+    @Test
+    fun aFailedRecognitionLeavesTheFormAsItWas() =
+        runTest {
+            val viewModel =
+                newEntryViewModel(FakeMealLogRepository(), foodRecognizer = FakeFoodRecognizer(FoodRecognition.Failed))
+            viewModel.fill(name = "Soup", kcal = "200")
+
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(PhotoRecognitionUiState.Failed, state.photoRecognition)
+            assertEquals("Soup" to "200", state.name to state.kcal)
+        }
+
+    @Test
+    fun cameraUnavailableIsShownAndDropsThePhotoBeingRecognised() =
+        runTest {
+            val recognizer = FakeFoodRecognizer(FoodRecognition.Recognized(listOf(FoodSuggestion(paellaDish, 0.5f))))
+            recognizer.answer = CompletableDeferred()
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), foodRecognizer = recognizer)
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+
+            viewModel.onEvent(MealEntryEditorEvent.CameraUnavailable)
+            recognizer.answer?.complete(FoodRecognition.Recognized(listOf(FoodSuggestion(paellaDish, 0.5f))))
+            advanceUntilIdle()
+
+            assertEquals(PhotoRecognitionUiState.CameraUnavailable, viewModel.state.value.photoRecognition)
+        }
+
+    @Test
+    fun anExistingEntryIsNotRecognisedFromAPhoto() =
+        runTest {
+            val recognizer = FakeFoodRecognizer(FoodRecognition.Recognized(listOf(FoodSuggestion(paellaDish, 0.5f))))
+            val viewModel = existingEntryViewModel(FakeMealLogRepository(listOf(paella)), foodRecognizer = recognizer)
+            advanceUntilIdle()
+
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+
+            assertEquals(PhotoRecognitionUiState.Idle, viewModel.state.value.photoRecognition)
+            assertEquals(emptyList(), recognizer.recognizedPhotos)
+        }
+
+    @Test
+    fun searchShowsTheWholeListAndThenTheMatches() =
+        runTest {
+            val provider = FakeFoodSearchProvider(listOf(paellaDish, milkCoffee, blackCoffee))
+            provider.gate = CompletableDeferred()
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), foodSearchProvider = provider)
+
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            advanceUntilIdle()
+            assertEquals(FoodSearchUiState(FoodNameLanguage.SPANISH), viewModel.state.value.foodSearch)
+
+            provider.gate?.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(listOf(milkCoffee, blackCoffee, paellaDish), viewModel.searchResults())
+
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchQueryChanged("CAFE"))
+            assertEquals(
+                "CAFE",
+                viewModel.state.value.foodSearch
+                    ?.query,
+            )
+            assertEquals(listOf(milkCoffee, blackCoffee), viewModel.searchResults())
+        }
+
+    @Test
+    fun textTypedWhileTheListIsBeingReadIsSearchedOnceRead() =
+        runTest {
+            val provider = FakeFoodSearchProvider(listOf(paellaDish, milkCoffee))
+            provider.gate = CompletableDeferred()
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), foodSearchProvider = provider)
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchQueryChanged("leche"))
+
+            provider.gate?.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(listOf(milkCoffee), viewModel.searchResults())
+        }
+
+    @Test
+    fun choosingAFoundFoodFillsNameAndKcalKeepsTheMealTypeAndDropsThePhoto() =
+        runTest {
+            val wrongSuggestions = FoodRecognition.Recognized(listOf(FoodSuggestion(paellaDish, 0.5f)))
+            val recognizer = FakeFoodRecognizer(wrongSuggestions).apply { answer = CompletableDeferred() }
+            val viewModel =
+                newEntryViewModel(FakeMealLogRepository(), mealType = MealType.DINNER, foodRecognizer = recognizer)
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            advanceUntilIdle()
+
+            viewModel.onEvent(MealEntryEditorEvent.FoodChosen(milkCoffee, name = "Café con leche"))
+            recognizer.answer?.complete(wrongSuggestions)
+            advanceUntilIdle()
+
+            assertEquals(
+                MealEntryEditorUiState(
+                    isNew = true,
+                    date = monday,
+                    name = "Café con leche",
+                    kcal = "110",
+                    mealType = MealType.DINNER,
+                    isKcalFromFood = true,
+                ),
+                viewModel.state.value,
+            )
+        }
+
+    @Test
+    fun aFoodThatIsNotInTheListIsNamedByHandWithTheTypedText() =
+        runTest {
+            val viewModel = newEntryViewModel(FakeMealLogRepository())
+            viewModel.onEvent(KcalChanged("320"))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            advanceUntilIdle()
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchQueryChanged(" Guiso de Lola "))
+            assertEquals(emptyList(), viewModel.searchResults())
+
+            viewModel.onEvent(MealEntryEditorEvent.SearchedFoodNamedByHand)
+
+            val state = viewModel.state.value
+            assertNull(state.foodSearch)
+            assertEquals("Guiso de Lola" to "320", state.name to state.kcal)
+        }
+
+    @Test
+    fun namingAFoodByHandDropsTheKcalOfTheFoodPickedBefore() =
+        runTest {
+            val viewModel = newEntryViewModel(FakeMealLogRepository())
+            viewModel.onEvent(MealEntryEditorEvent.FoodChosen(paellaDish, name = "Paella"))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchQueryChanged("Guiso de Lola"))
+
+            viewModel.onEvent(MealEntryEditorEvent.SearchedFoodNamedByHand)
+
+            assertEquals("Guiso de Lola" to "", viewModel.state.value.let { it.name to it.kcal })
+        }
+
+    @Test
+    fun closingTheSearchLeavesTheFormAndTheSuggestionsAsTheyWere() =
+        runTest {
+            val recognizer = FakeFoodRecognizer(FoodRecognition.Recognized(listOf(FoodSuggestion(paellaDish, 0.5f))))
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), foodRecognizer = recognizer)
+            viewModel.fill(name = "Soup", kcal = "200")
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+            val before = viewModel.state.value
+
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            advanceUntilIdle()
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchQueryChanged("cafe"))
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchClosed)
+
+            assertEquals(before, viewModel.state.value)
+        }
+
+    @Test
+    fun anExistingEntryHasNoSearch() =
+        runTest {
+            val viewModel = existingEntryViewModel(FakeMealLogRepository(listOf(paella)))
+            advanceUntilIdle()
+
+            viewModel.onEvent(MealEntryEditorEvent.FoodSearchOpened(FoodNameLanguage.SPANISH))
+            advanceUntilIdle()
+
+            assertNull(viewModel.state.value.foodSearch)
+        }
+
+    private fun MealEntryEditorViewModel.searchResults() =
+        state.value.foodSearch
+            ?.results
+            ?.toList()
+
     private fun MealEntryEditorViewModel.fill(
         name: String,
         kcal: String,
@@ -299,13 +558,26 @@ class MealEntryEditorViewModelTest {
     private fun newEntryViewModel(
         repository: FakeMealLogRepository,
         mealType: MealType? = MealType.LUNCH,
+        foodRecognizer: FakeFoodRecognizer = FakeFoodRecognizer(),
+        foodSearchProvider: FakeFoodSearchProvider =
+            FakeFoodSearchProvider(listOf(paellaDish, milkCoffee, blackCoffee)),
     ) = MealEntryEditorViewModel(
         target = MealEntryEditorTarget.New(date = monday, draft = MealEntryDraft(mealType = mealType)),
         repository = repository,
+        foodRecognizer = foodRecognizer,
+        foodSearchProvider = foodSearchProvider,
     )
 
     private fun existingEntryViewModel(
         repository: FakeMealLogRepository,
         entryId: Long = paella.id,
-    ) = MealEntryEditorViewModel(target = MealEntryEditorTarget.Existing(entryId), repository = repository)
+        foodRecognizer: FakeFoodRecognizer = FakeFoodRecognizer(),
+        foodSearchProvider: FakeFoodSearchProvider =
+            FakeFoodSearchProvider(listOf(paellaDish, milkCoffee, blackCoffee)),
+    ) = MealEntryEditorViewModel(
+        target = MealEntryEditorTarget.Existing(entryId),
+        repository = repository,
+        foodRecognizer = foodRecognizer,
+        foodSearchProvider = foodSearchProvider,
+    )
 }

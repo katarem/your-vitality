@@ -37,6 +37,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.resources.Res
 import com.katarem.yourvitality.resources.ic_close
@@ -80,21 +83,42 @@ fun MealEntryEditorScreen(
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) onFinished()
     }
+    // While searching, the system back closes the search like its arrow; in the form it navigates back as usual.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = state.foodSearch != null,
+        onBackCompleted = { viewModel.onEvent(MealEntryEditorEvent.FoodSearchClosed) },
+    )
+    val photoLauncher =
+        rememberFoodPhotoLauncher(
+            onPhoto = { viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(it)) },
+            onCameraUnavailable = { viewModel.onEvent(MealEntryEditorEvent.CameraUnavailable) },
+        )
     MealEntryEditorContent(
         state = state,
         modifier = modifier,
         onNavigateUp = onNavigateUp,
+        onTakePhoto = photoLauncher::takePhoto,
+        onChoosePhoto = photoLauncher::choosePhoto,
         onEvent = viewModel::onEvent,
     )
 }
 
+/** [onTakePhoto] and [onChoosePhoto] open the camera app and the photo picker to fill a new entry from a photo. */
 @Composable
 fun MealEntryEditorContent(
     state: MealEntryEditorUiState,
     modifier: Modifier = Modifier,
     onNavigateUp: () -> Unit,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
+    val foodSearch = state.foodSearch
+    if (foodSearch != null) {
+        FoodSearchContent(state = foodSearch, modifier = modifier, onEvent = onEvent)
+        return
+    }
     Scaffold(
         modifier = modifier,
         topBar = { EditorTopBar(state = state, onNavigateUp = onNavigateUp, onEvent = onEvent) },
@@ -117,6 +141,8 @@ fun MealEntryEditorContent(
             EditorForm(
                 state = state,
                 dateLabel = dayLabel(date, today = false),
+                onTakePhoto = onTakePhoto,
+                onChoosePhoto = onChoosePhoto,
                 onEvent = onEvent,
                 modifier = bodyModifier,
             )
@@ -173,6 +199,8 @@ private fun EditorForm(
     state: MealEntryEditorUiState,
     dateLabel: String,
     modifier: Modifier = Modifier,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
     Column(
@@ -185,6 +213,14 @@ private fun EditorForm(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.testTag(MealTags.DATE),
         )
+        if (state.isNew) {
+            PhotoRecognitionSection(
+                recognition = state.photoRecognition,
+                onTakePhoto = onTakePhoto,
+                onChoosePhoto = onChoosePhoto,
+                onEvent = onEvent,
+            )
+        }
         OutlinedTextField(
             value = state.name,
             onValueChange = { onEvent(MealEntryEditorEvent.NameChanged(it)) },

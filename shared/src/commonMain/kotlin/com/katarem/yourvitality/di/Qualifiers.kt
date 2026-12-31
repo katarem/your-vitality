@@ -16,3 +16,9 @@ val StepTrackingDataStore = named("StepTrackingDataStore")
 
 /** Scope for work that outlives any screen, e.g. handling a reminder alarm; provided by the platform module. */
 val ApplicationScope = named("ApplicationScope")
+
+/** On-device model that names prepared dishes, provided by the platform module. */
+val DishClassifier = named("DishClassifier")
+
+/** On-device model that names drinks, fruit and other everyday foods, provided by the platform module. */
+val EverydayFoodClassifier = named("EverydayFoodClassifier")

@@ -8,13 +8,17 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.data.update.ReleasesSource
 import com.katarem.yourvitality.di.ApplicationScope
+import com.katarem.yourvitality.di.DishClassifier
+import com.katarem.yourvitality.di.EverydayFoodClassifier
 import com.katarem.yourvitality.di.REMINDER_SETTINGS_DATASTORE_FILE
 import com.katarem.yourvitality.di.ReminderSettingsDataStore
 import com.katarem.yourvitality.di.STEP_TRACKING_DATASTORE_FILE
 import com.katarem.yourvitality.di.StepTrackingDataStore
 import com.katarem.yourvitality.di.USER_PROFILE_DATASTORE_FILE
 import com.katarem.yourvitality.di.UserProfileDataStore
+import com.katarem.yourvitality.domain.food.FoodImageClassifier
 import com.katarem.yourvitality.domain.update.UpdateInstaller
+import com.katarem.yourvitality.food.FakeFoodImageClassifier
 import com.katarem.yourvitality.platform.TimeZoneProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,9 +39,9 @@ import kotlin.time.Instant
 /**
  * Application used by every Robolectric test (see `robolectric.properties`): the real app modules
  * plus [testOverridesModule], with a clock and time zone fixed unless a test moves them ([now], [timeZone]), fresh
- * DataStore files and a fresh in-memory database per test. Robolectric calls [onTerminate] after each test, which
- * stops the work still running in the application scope, closes the database, stops the DataStores and deletes
- * their directory.
+ * DataStore files, a fresh in-memory database per test and fake food models ([foodClassifier], [everydayFoodClassifier]). Robolectric calls
+ * [onTerminate] after each test, which stops the work still running in the application scope, closes the database,
+ * stops the DataStores and deletes their directory.
  */
 open class TestYourVitalityApplication : YourVitalityApplication() {
     private val dataStoreDirectory: File = Files.createTempDirectory("your-vitality-test").toFile()
@@ -80,6 +84,10 @@ open class TestYourVitalityApplication : YourVitalityApplication() {
 
     val updateInstaller = FakeUpdateInstaller()
 
+    /** Replace the LiteRT models; photos are still decoded, cropped and scaled by the real recognizer. */
+    val foodClassifier = FakeFoodImageClassifier.dishes()
+    val everydayFoodClassifier = FakeFoodImageClassifier.everydayFoods()
+
     override fun onCreate() {
         // A test that forgot stopKoin() must not break the next one.
         stopKoin()
@@ -116,6 +124,8 @@ open class TestYourVitalityApplication : YourVitalityApplication() {
             // No test reaches the network: the updater sees a fixed list of releases and a fake installer.
             single<ReleasesSource> { ReleasesSource { releasesJson } }
             single<UpdateInstaller> { updateInstaller }
+            single<FoodImageClassifier>(DishClassifier) { foodClassifier }
+            single<FoodImageClassifier>(EverydayFoodClassifier) { everydayFoodClassifier }
         }
 
     private inner class TestClock : Clock {

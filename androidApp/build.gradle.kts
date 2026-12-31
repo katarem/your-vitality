@@ -61,6 +61,11 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // LiteRT memory-maps the food model straight from the APK, which needs it stored uncompressed.
+        noCompress += "tflite"
+    }
+
     lint {
         // All UI lives in :shared, so lint it through the app.
         checkDependencies = true

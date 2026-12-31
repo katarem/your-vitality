@@ -20,6 +20,9 @@ ksp = "2.3.15"
 turbine = "1.2.1"
 junit = "4.13.2"
 robolectric = "4.18.1"
+# On-device food recognition (see ADR 0003). The 1.x line is the bare interpreter; 2.x adds NPU and model
+# delivery services that bring foreground service, wake lock and network state permissions.
+litert = "1.4.2"
 androidx-compose-test = "1.13.0"
 spotless = "8.12.0"
 ktlint = "1.8.0"
@@ -62,6 +65,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "androidx-compose-test" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose-test" }
+litert = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 [plugins]
