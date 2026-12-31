@@ -31,6 +31,9 @@ data class MealEntryEditorUiState(
     val notFound: Boolean = false,
     val storageError: Boolean = false,
     val photoRecognition: PhotoRecognitionUiState = PhotoRecognitionUiState.Idle,
+    val recognitionMode: FoodRecognitionMode = FoodRecognitionMode.BASIC,
+    val isProModelInstalled: Boolean = false,
+    val proModelConsent: ProModelConsentUiState = ProModelConsentUiState.Hidden,
     val foodSearch: FoodSearchUiState? = null,
     val isKcalFromFood: Boolean = false,
 ) {
@@ -86,6 +89,31 @@ internal fun MealEntryEditorUiState.namedAsSearched(): MealEntryEditorUiState =
         foodSearch = null,
     )
 
+/**
+ * How a photo is recognised: [BASIC] with the two bundled models, or [PRO] with the vision-language model the user
+ * downloaded (see ADR 0005).
+ */
+enum class FoodRecognitionMode {
+    BASIC,
+    PRO,
+}
+
+/** The consent dialog of the Pro model and its download; [Hidden] when there is nothing to ask. */
+sealed interface ProModelConsentUiState {
+    data object Hidden : ProModelConsentUiState
+
+    /** Asks before anything is downloaded. */
+    data object Asking : ProModelConsentUiState
+
+    /** Downloading; [downloadedBytes] received so far. */
+    data class Downloading(
+        val downloadedBytes: Long,
+    ) : ProModelConsentUiState
+
+    /** The download failed; the form stays in basic mode and the user may try again. */
+    data object Failed : ProModelConsentUiState
+}
+
 /** Recognising the food in a photo to fill the form. */
 sealed interface PhotoRecognitionUiState {
     /** No photo is being recognised and nothing is shown. */
@@ -93,9 +121,13 @@ sealed interface PhotoRecognitionUiState {
 
     data object Recognizing : PhotoRecognitionUiState
 
-    /** Foods the user may pick, most likely first. */
+    /**
+     * Foods the user may pick, most likely first. [showsMatch] tells whether to show how well each matches; the Pro
+     * model names its foods instead of giving a probability, so it does not.
+     */
     data class Suggestions(
         val suggestions: ImmutableList<FoodSuggestion>,
+        val showsMatch: Boolean = true,
     ) : PhotoRecognitionUiState
 
     data object NothingRecognized : PhotoRecognitionUiState
@@ -161,10 +193,28 @@ sealed interface MealEntryEditorEvent {
     /** The food is not in the list: goes back to the form with the search text as the name. */
     data object SearchedFoodNamedByHand : FoodPickEvent
 
-    /** Only for a stored entry: asks for confirmation before deleting. */
-    data object DeleteRequested : MealEntryEditorEvent
+    /** Events of the Pro model and of the recognition mode. */
+    sealed interface ProModelEvent : MealEntryEditorEvent
 
-    data object DeleteConfirmed : MealEntryEditorEvent
+    /** Switches how photos are recognised; [MealEntryEditorUiState.recognitionMode] tells what applies. */
+    data class RecognitionModeSelected(
+        val mode: FoodRecognitionMode,
+    ) : ProModelEvent
 
-    data object DeleteDismissed : MealEntryEditorEvent
+    /** Accepts the consent dialog: the Pro model is downloaded and used from then on. */
+    data object ProModelDownloadAccepted : ProModelEvent
+
+    data object ProModelDownloadDismissed : ProModelEvent
+
+    /** Removes the Pro model from the device, and goes back to basic mode. */
+    data object ProModelRemoved : ProModelEvent
+
+    /** Deleting a stored entry: asking, confirming and cancelling. Only for a stored entry. */
+    sealed interface DeleteEvent : MealEntryEditorEvent
+
+    data object DeleteRequested : DeleteEvent
+
+    data object DeleteConfirmed : DeleteEvent
+
+    data object DeleteDismissed : DeleteEvent
 }

@@ -10,6 +10,8 @@ import com.katarem.yourvitality.domain.food.blackCoffee
 import com.katarem.yourvitality.domain.food.blackRiceDish
 import com.katarem.yourvitality.domain.food.milkCoffee
 import com.katarem.yourvitality.domain.food.paellaDish
+import com.katarem.yourvitality.domain.food.pro.FakeProFoodModel
+import com.katarem.yourvitality.domain.food.pro.ProFoodModelDownloadException
 import com.katarem.yourvitality.domain.meal.MealEntry
 import com.katarem.yourvitality.domain.meal.MealType
 import com.katarem.yourvitality.ui.meal.FakeMealLogRepository
@@ -105,10 +107,12 @@ class MealEntryEditorViewModelTest {
                 )
             val viewModel =
                 MealEntryEditorViewModel(
-                    target,
-                    FakeMealLogRepository(),
-                    FakeFoodRecognizer(),
-                    FakeFoodSearchProvider(),
+                    target = target,
+                    repository = FakeMealLogRepository(),
+                    foodRecognizer = FakeFoodRecognizer(),
+                    proFoodRecognizer = FakeFoodRecognizer(),
+                    proFoodModel = FakeProFoodModel(),
+                    foodSearchProvider = FakeFoodSearchProvider(),
                 )
 
             val state = viewModel.state.value
@@ -542,6 +546,122 @@ class MealEntryEditorViewModelTest {
             assertNull(viewModel.state.value.foodSearch)
         }
 
+    @Test
+    fun proModeAsksBeforeDownloadingAndDownloadsOnlyWhenAccepted() =
+        runTest {
+            val model = FakeProFoodModel()
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), proFoodModel = model)
+
+            viewModel.onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO))
+            advanceUntilIdle()
+
+            assertEquals(ProModelConsentUiState.Asking, viewModel.state.value.proModelConsent)
+            assertEquals(FoodRecognitionMode.BASIC, viewModel.state.value.recognitionMode)
+            assertEquals(0, model.downloads)
+
+            viewModel.onEvent(MealEntryEditorEvent.ProModelDownloadAccepted)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+            assertEquals(1, model.downloads)
+            assertEquals(ProModelConsentUiState.Hidden, state.proModelConsent)
+            assertEquals(FoodRecognitionMode.PRO, state.recognitionMode)
+            assertTrue(state.isProModelInstalled)
+        }
+
+    @Test
+    fun refusingTheConsentDownloadsNothingAndStaysInBasicMode() =
+        runTest {
+            val model = FakeProFoodModel()
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), proFoodModel = model)
+            viewModel.onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO))
+
+            viewModel.onEvent(MealEntryEditorEvent.ProModelDownloadDismissed)
+            advanceUntilIdle()
+
+            assertEquals(0, model.downloads)
+            assertEquals(ProModelConsentUiState.Hidden, viewModel.state.value.proModelConsent)
+            assertEquals(FoodRecognitionMode.BASIC, viewModel.state.value.recognitionMode)
+            assertFalse(viewModel.state.value.isProModelInstalled)
+        }
+
+    @Test
+    fun aFailedDownloadStaysInBasicModeAndCanBeRetried() =
+        runTest {
+            val model = FakeProFoodModel().apply { downloadFailure = ProFoodModelDownloadException("offline") }
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), proFoodModel = model)
+            viewModel.onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO))
+
+            viewModel.onEvent(MealEntryEditorEvent.ProModelDownloadAccepted)
+            advanceUntilIdle()
+
+            assertEquals(ProModelConsentUiState.Failed, viewModel.state.value.proModelConsent)
+            assertEquals(FoodRecognitionMode.BASIC, viewModel.state.value.recognitionMode)
+            assertFalse(viewModel.state.value.isProModelInstalled)
+
+            model.downloadFailure = null
+            viewModel.onEvent(MealEntryEditorEvent.ProModelDownloadAccepted)
+            advanceUntilIdle()
+
+            assertEquals(FoodRecognitionMode.PRO, viewModel.state.value.recognitionMode)
+            assertEquals(ProModelConsentUiState.Hidden, viewModel.state.value.proModelConsent)
+        }
+
+    @Test
+    fun aModelAlreadyOnTheDeviceSwitchesToProWithoutAsking() =
+        runTest {
+            val model = FakeProFoodModel(installed = true)
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), proFoodModel = model)
+
+            viewModel.onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO))
+            advanceUntilIdle()
+
+            assertEquals(ProModelConsentUiState.Hidden, viewModel.state.value.proModelConsent)
+            assertEquals(FoodRecognitionMode.PRO, viewModel.state.value.recognitionMode)
+            assertEquals(0, model.downloads)
+        }
+
+    @Test
+    fun removingTheProModelDeletesItAndReturnsToBasicMode() =
+        runTest {
+            val model = FakeProFoodModel(installed = true)
+            val viewModel = newEntryViewModel(FakeMealLogRepository(), proFoodModel = model)
+            viewModel.onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO))
+
+            viewModel.onEvent(MealEntryEditorEvent.ProModelRemoved)
+            advanceUntilIdle()
+
+            assertEquals(1, model.deletes)
+            assertFalse(model.isInstalled())
+            assertEquals(FoodRecognitionMode.BASIC, viewModel.state.value.recognitionMode)
+            assertFalse(viewModel.state.value.isProModelInstalled)
+        }
+
+    @Test
+    fun proModeRecognisesWithTheProRecognizerAndDoesNotShowMatchPercentages() =
+        runTest {
+            val proRecognizer =
+                FakeFoodRecognizer(FoodRecognition.Recognized(listOf(FoodSuggestion(milkCoffee, confidence = 1f))))
+            val basicRecognizer = FakeFoodRecognizer()
+            val viewModel =
+                newEntryViewModel(
+                    FakeMealLogRepository(),
+                    foodRecognizer = basicRecognizer,
+                    proFoodRecognizer = proRecognizer,
+                    proFoodModel = FakeProFoodModel(installed = true),
+                )
+            viewModel.onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO))
+
+            viewModel.onEvent(MealEntryEditorEvent.PhotoChosen(photo))
+            advanceUntilIdle()
+
+            assertEquals(listOf(photo), proRecognizer.recognizedPhotos)
+            assertTrue(basicRecognizer.recognizedPhotos.isEmpty())
+            val recognition = viewModel.state.value.photoRecognition as PhotoRecognitionUiState.Suggestions
+            assertEquals(listOf(milkCoffee), recognition.suggestions.map { it.food })
+            assertFalse(recognition.showsMatch)
+        }
+
     private fun MealEntryEditorViewModel.searchResults() =
         state.value.foodSearch
             ?.results
@@ -559,12 +679,16 @@ class MealEntryEditorViewModelTest {
         repository: FakeMealLogRepository,
         mealType: MealType? = MealType.LUNCH,
         foodRecognizer: FakeFoodRecognizer = FakeFoodRecognizer(),
+        proFoodRecognizer: FakeFoodRecognizer = FakeFoodRecognizer(),
+        proFoodModel: FakeProFoodModel = FakeProFoodModel(),
         foodSearchProvider: FakeFoodSearchProvider =
             FakeFoodSearchProvider(listOf(paellaDish, milkCoffee, blackCoffee)),
     ) = MealEntryEditorViewModel(
         target = MealEntryEditorTarget.New(date = monday, draft = MealEntryDraft(mealType = mealType)),
         repository = repository,
         foodRecognizer = foodRecognizer,
+        proFoodRecognizer = proFoodRecognizer,
+        proFoodModel = proFoodModel,
         foodSearchProvider = foodSearchProvider,
     )
 
@@ -578,6 +702,8 @@ class MealEntryEditorViewModelTest {
         target = MealEntryEditorTarget.Existing(entryId),
         repository = repository,
         foodRecognizer = foodRecognizer,
+        proFoodRecognizer = FakeFoodRecognizer(),
+        proFoodModel = FakeProFoodModel(),
         foodSearchProvider = foodSearchProvider,
     )
 }

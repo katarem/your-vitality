@@ -11,7 +11,11 @@ import com.katarem.yourvitality.data.activity.AndroidStepSensor
 import com.katarem.yourvitality.data.database.YourVitalityDatabase
 import com.katarem.yourvitality.data.food.AndroidFoodRecognizer
 import com.katarem.yourvitality.data.food.BundledFoodModel
+import com.katarem.yourvitality.data.food.FoodPhotoReader
 import com.katarem.yourvitality.data.food.LiteRtFoodImageClassifier
+import com.katarem.yourvitality.data.food.pro.AndroidProFoodModel
+import com.katarem.yourvitality.data.food.pro.AndroidProFoodRecognizer
+import com.katarem.yourvitality.data.food.pro.LiteRtLmFoodDescriber
 import com.katarem.yourvitality.data.reminder.AndroidNotificationPermission
 import com.katarem.yourvitality.data.reminder.AndroidReminderAlarmScheduler
 import com.katarem.yourvitality.data.reminder.AndroidReminderNotifier
@@ -22,6 +26,8 @@ import com.katarem.yourvitality.domain.activity.StepReadingAlarmScheduler
 import com.katarem.yourvitality.domain.activity.StepSensor
 import com.katarem.yourvitality.domain.food.FoodImageClassifier
 import com.katarem.yourvitality.domain.food.FoodRecognizer
+import com.katarem.yourvitality.domain.food.pro.ProFoodModel
+import com.katarem.yourvitality.domain.food.pro.VisionFoodDescriber
 import com.katarem.yourvitality.domain.reminder.ReminderAlarmScheduler
 import com.katarem.yourvitality.domain.reminder.ReminderNotifier
 import com.katarem.yourvitality.domain.update.UpdateInstaller
@@ -49,6 +55,9 @@ const val STEP_TRACKING_DATASTORE_FILE = "step_tracking.preferences_pb"
 
 /** File name of the Room database inside the app private `databases/` dir (excluded from cloud backup). */
 const val YOUR_VITALITY_DATABASE_FILE = "your_vitality.db"
+
+/** Directory of the Pro food model inside the app private `filesDir`; removed with the app (see ADR 0005). */
+const val PRO_MODEL_DIRECTORY = "food/pro"
 
 val androidPlatformModule =
     module {
@@ -97,9 +106,26 @@ val androidPlatformModule =
         single<FoodImageClassifier>(EverydayFoodClassifier) {
             LiteRtFoodImageClassifier(context = androidContext(), model = BundledFoodModel.EVERYDAY_FOODS)
         }
+        single { FoodPhotoReader(contentResolver = androidContext().contentResolver) }
+        single<AndroidProFoodModel> {
+            AndroidProFoodModel(
+                modelsDirectory = androidContext().filesDir.resolve(PRO_MODEL_DIRECTORY),
+                ioDispatcher = get(IoDispatcher),
+            )
+        }
+        single<ProFoodModel> { get<AndroidProFoodModel>() }
+        single<VisionFoodDescriber> { LiteRtLmFoodDescriber(model = get(), dispatcher = get(IoDispatcher)) }
+        single<FoodRecognizer>(ProFoodRecognizer) {
+            AndroidProFoodRecognizer(
+                photos = get(),
+                describer = get(),
+                foodSearchProvider = get(),
+                dispatcher = get(IoDispatcher),
+            )
+        }
         single<FoodRecognizer> {
             AndroidFoodRecognizer(
-                contentResolver = androidContext().contentResolver,
+                photos = get(),
                 dishClassifier = get(DishClassifier),
                 everydayClassifier = get(EverydayFoodClassifier),
                 catalogs = get(),

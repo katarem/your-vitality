@@ -192,6 +192,17 @@
     <string name="meal_photo_failed">The photo could not be read. Try another photo.</string>
     <string name="meal_photo_camera_unavailable">There is no camera app to take the photo. Choose a photo instead.</string>
     <string name="meal_photo_dismiss">Dismiss</string>
+    <string name="meal_photo_suggestion_kcal">≈ %1$d kcal per serving</string>
+    <string name="meal_photo_mode_basic">Basic</string>
+    <string name="meal_photo_mode_pro">Pro</string>
+    <string name="meal_photo_mode_pro_note">Pro uses a larger model on this phone. It tells drinks apart and estimates portions.</string>
+    <string name="meal_photo_pro_remove">Remove Pro model</string>
+    <string name="meal_pro_consent_title">Download the Pro model?</string>
+    <string name="meal_pro_consent_message">The Pro model (about 2.5 GB) comes from an outside site, huggingface.co. It is downloaded only if you accept, it stays inside the app and it is removed when you uninstall the app.</string>
+    <string name="meal_pro_consent_accept">Download</string>
+    <string name="meal_pro_consent_later">Not now</string>
+    <string name="meal_pro_downloading">Downloading the Pro model…</string>
+    <string name="meal_pro_download_failed">The download failed. Check the connection and try again. The app stays in basic mode.</string>
     <string name="meal_search_open">Search the food list</string>
     <string name="meal_search_title">Search foods</string>
     <string name="meal_search_close">Back to the entry</string>

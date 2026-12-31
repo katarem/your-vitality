@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,9 +30,14 @@ import com.katarem.yourvitality.resources.meal_photo_camera_unavailable
 import com.katarem.yourvitality.resources.meal_photo_choose
 import com.katarem.yourvitality.resources.meal_photo_dismiss
 import com.katarem.yourvitality.resources.meal_photo_failed
+import com.katarem.yourvitality.resources.meal_photo_mode_basic
+import com.katarem.yourvitality.resources.meal_photo_mode_pro
+import com.katarem.yourvitality.resources.meal_photo_mode_pro_note
 import com.katarem.yourvitality.resources.meal_photo_nothing_recognized
+import com.katarem.yourvitality.resources.meal_photo_pro_remove
 import com.katarem.yourvitality.resources.meal_photo_recognizing
 import com.katarem.yourvitality.resources.meal_photo_suggestion_details
+import com.katarem.yourvitality.resources.meal_photo_suggestion_kcal
 import com.katarem.yourvitality.resources.meal_photo_suggestions_title
 import com.katarem.yourvitality.resources.meal_photo_take
 import com.katarem.yourvitality.resources.meal_photo_title
@@ -51,6 +57,8 @@ private const val PERCENT = 100
 @Composable
 internal fun PhotoRecognitionSection(
     recognition: PhotoRecognitionUiState,
+    recognitionMode: FoodRecognitionMode,
+    isProModelInstalled: Boolean,
     modifier: Modifier = Modifier,
     onTakePhoto: () -> Unit,
     onChoosePhoto: () -> Unit,
@@ -61,6 +69,12 @@ internal fun PhotoRecognitionSection(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = stringResource(Res.string.meal_photo_title), style = MaterialTheme.typography.titleSmall)
             val isRecognizing = recognition == PhotoRecognitionUiState.Recognizing
+            RecognitionModeRow(
+                mode = recognitionMode,
+                isProModelInstalled = isProModelInstalled,
+                enabled = !isRecognizing,
+                onEvent = onEvent,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onTakePhoto,
@@ -83,6 +97,50 @@ internal fun PhotoRecognitionSection(
                 modifier = Modifier.fillMaxWidth().testTag(MealTags.SEARCH_OPEN),
             ) {
                 Text(stringResource(Res.string.meal_search_open))
+            }
+        }
+    }
+}
+
+/** Basic or Pro recognition, and removing the Pro model from the device when it is installed. */
+@Composable
+private fun RecognitionModeRow(
+    mode: FoodRecognitionMode,
+    isProModelInstalled: Boolean,
+    enabled: Boolean,
+    onEvent: (MealEntryEditorEvent) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = mode == FoodRecognitionMode.BASIC,
+                onClick = { onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.BASIC)) },
+                enabled = enabled,
+                label = { Text(stringResource(Res.string.meal_photo_mode_basic)) },
+                modifier = Modifier.testTag(MealTags.PHOTO_MODE_BASIC),
+            )
+            FilterChip(
+                selected = mode == FoodRecognitionMode.PRO,
+                onClick = { onEvent(MealEntryEditorEvent.RecognitionModeSelected(FoodRecognitionMode.PRO)) },
+                enabled = enabled,
+                label = { Text(stringResource(Res.string.meal_photo_mode_pro)) },
+                modifier = Modifier.testTag(MealTags.PHOTO_MODE_PRO),
+            )
+        }
+        if (mode == FoodRecognitionMode.PRO) {
+            Text(
+                text = stringResource(Res.string.meal_photo_mode_pro_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (isProModelInstalled) {
+            TextButton(
+                onClick = { onEvent(MealEntryEditorEvent.ProModelRemoved) },
+                enabled = enabled,
+                modifier = Modifier.testTag(MealTags.PHOTO_PRO_REMOVE),
+            ) {
+                Text(stringResource(Res.string.meal_photo_pro_remove))
             }
         }
     }
@@ -142,6 +200,7 @@ private fun SuggestionList(
             SuggestionItem(
                 suggestion = suggestion,
                 name = suggestion.food.name(language),
+                showsMatch = suggestions.showsMatch,
                 modifier = Modifier.testTag(MealTags.photoSuggestion(position)),
                 onEvent = onEvent,
             )
@@ -159,18 +218,23 @@ private fun SuggestionList(
 private fun SuggestionItem(
     suggestion: FoodSuggestion,
     name: String,
+    showsMatch: Boolean,
     modifier: Modifier = Modifier,
     onEvent: (MealEntryEditorEvent) -> Unit,
 ) {
     ListItem(
         supportingContent = {
-            Text(
-                stringResource(
-                    Res.string.meal_photo_suggestion_details,
-                    suggestion.food.kcalPerServing,
-                    (suggestion.confidence * PERCENT).roundToInt(),
-                ),
-            )
+            if (showsMatch) {
+                Text(
+                    stringResource(
+                        Res.string.meal_photo_suggestion_details,
+                        suggestion.food.kcalPerServing,
+                        (suggestion.confidence * PERCENT).roundToInt(),
+                    ),
+                )
+            } else {
+                Text(stringResource(Res.string.meal_photo_suggestion_kcal, suggestion.food.kcalPerServing))
+            }
         },
         modifier =
             modifier.fillMaxWidth().clickable {

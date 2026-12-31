@@ -36,6 +36,8 @@ val mealLogModule =
                 target = params.get(),
                 repository = get(),
                 foodRecognizer = get(),
+                proFoodRecognizer = get(ProFoodRecognizer),
+                proFoodModel = get(),
                 foodSearchProvider = get(),
             )
         }

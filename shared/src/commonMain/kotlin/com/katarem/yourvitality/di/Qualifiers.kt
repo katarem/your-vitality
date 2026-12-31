@@ -22,3 +22,6 @@ val DishClassifier = named("DishClassifier")
 
 /** On-device model that names drinks, fruit and other everyday foods, provided by the platform module. */
 val EverydayFoodClassifier = named("EverydayFoodClassifier")
+
+/** Recogniser of the Pro food mode, which asks the downloaded vision-language model; from the platform module. */
+val ProFoodRecognizer = named("ProFoodRecognizer")

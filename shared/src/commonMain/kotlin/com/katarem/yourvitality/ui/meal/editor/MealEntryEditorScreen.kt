@@ -151,6 +151,7 @@ fun MealEntryEditorContent(
     if (state.isDeleteConfirmationVisible) {
         DeleteConfirmationDialog(entryName = state.name, onEvent = onEvent)
     }
+    ProModelConsentDialog(consent = state.proModelConsent, onEvent = onEvent)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -216,6 +217,8 @@ private fun EditorForm(
         if (state.isNew) {
             PhotoRecognitionSection(
                 recognition = state.photoRecognition,
+                recognitionMode = state.recognitionMode,
+                isProModelInstalled = state.isProModelInstalled,
                 onTakePhoto = onTakePhoto,
                 onChoosePhoto = onChoosePhoto,
                 onEvent = onEvent,
