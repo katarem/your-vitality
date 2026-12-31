@@ -1,3 +1,19 @@
+## [1.7.0](https://github.com/katarem/your-vitality/compare/v1.6.0...v1.7.0) (2026-12-31)
+
+### Features
+
+* **food:** bundle the AIY food classifier with a dish catalog ([b4a4ecb](https://github.com/katarem/your-vitality/commit/b4a4ecb1331a546e19c0906cf04f5bd9322deb8e))
+* **food:** recognise dishes on the device with LiteRT ([9de8b74](https://github.com/katarem/your-vitality/commit/9de8b741153d2b8cdeaf5eaa57f28747b5ce819a))
+* **food:** recognise everyday foods and search the food list ([09e6536](https://github.com/katarem/your-vitality/commit/09e653604a74c8e8c86ac031000a1c4738d4b076))
+* **meal:** fill a new meal entry from a photo ([e13108c](https://github.com/katarem/your-vitality/commit/e13108c43f3dd1b911fee853488dfe4cb5613308))
+
+### Bug Fixes
+
+* **food:** delete camera photos on cancellation and resolve the model lazily ([592468a](https://github.com/katarem/your-vitality/commit/592468a41564e6a7d638ed40cdd4fcc44826bcc8))
+* **food:** find the cola soft drink first when searching cola ([32dd20b](https://github.com/katarem/your-vitality/commit/32dd20bd54e59248fb7d550506fa547b633dafd3))
+* **food:** search by common aliases and drop the kcal of a replaced food ([de83d9f](https://github.com/katarem/your-vitality/commit/de83d9f83b6ef31335809e0b921e787c7d23bcf9))
+* **food:** translate descriptive dish names into Spanish ([d232d81](https://github.com/katarem/your-vitality/commit/d232d816be8eaca76a776e307b1d13a84da2cb16))
+
 ## [1.6.0](https://github.com/katarem/your-vitality/compare/v1.5.0...v1.6.0) (2026-12-14)
 
 ### Features
